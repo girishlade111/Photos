@@ -1,0 +1,6 @@
+{
+  "name": "Lumina",
+  "description": "Local-first, privacy-focused Android media gallery with intelligent local organization, professional photo and video editors, encrypted Private Locker, Motion Photos, Memories, and optional backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

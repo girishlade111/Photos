@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="shared_exports" path="exports/" />
+    <cache-path name="motion_cache" path="motion/" />
+    <cache-path name="lens_handoff" path="handoff/" />
+    <files-path name="app_backups" path="backups/" />
+</paths>

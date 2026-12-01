@@ -1,0 +1,2943 @@
+
+# ADDITIONAL PRODUCT REQUIREMENTS AND MANDATORY FEATURE EXPANSION
+
+Extend the previously defined Android Gallery application requirements with the following mandatory features, design specifications, integrations, media management capabilities, and advanced editing tools.
+
+These requirements supersede conflicting requirements in the previous specification.
+
+Retain all previously specified features unless explicitly replaced in this document.
+
+The application must become a comprehensive, market-leading Android gallery application combining the best user-facing capabilities of:
+
+- Google Photos
+- OnePlus Gallery
+- OPPO Gallery
+- Samsung Gallery
+- Apple Photos
+- Xiaomi Gallery
+- Professional mobile photo editors
+- Professional mobile video editors
+- Private media vault applications
+- Smart storage management applications
+
+Conduct additional research into these applications before implementation.
+
+Do not select a predefined technology stack. Independently choose the most suitable languages, frameworks, libraries, media processing engines, and local computer vision technologies.
+
+# 52. UPDATED PRODUCT PHILOSOPHY
+
+The application must be local-first, offline-first, privacy-focused, and independent of cloud services.
+
+The following optional external integrations are permitted:
+
+- Google Drive Backup
+- Google Photos Backup through explicitly supported and authorized mechanisms
+- Google Lens
+- User-initiated online map services, if optionally supported
+
+These integrations must remain completely optional.
+
+The user must be able to use every essential gallery feature without creating an account, connecting to Google, or enabling cloud backup.
+
+Do not introduce:
+
+- Generative AI
+- AI chatbots
+- Cloud AI processing
+- AI assistants
+- Paid AI APIs
+- Mandatory subscriptions
+- Remote image classification
+- Remote face processing
+- Remote biometric processing
+- Advertising SDKs
+- Tracking systems
+- Mandatory cloud services
+- Developer-operated cloud storage
+- Developer-operated backend services unless an authorized integration absolutely requires one and receives separate approval
+
+Local computer vision, machine learning, metadata analysis, image processing, and similarity algorithms are permitted exclusively for essential features such as:
+
+- Face grouping
+- Pet grouping
+- Smart categories
+- OCR
+- Scene classification
+- Object recognition
+- Intelligent search
+- Duplicate detection
+- Similar media detection
+- Automatic media organization
+- Local editing operations
+
+These are internal processing technologies, not separate generative AI product features.
+
+All required local processing resources must be available offline.
+
+# 53. PRIMARY APPLICATION NAVIGATION
+
+Implement the following primary navigation structure:
+
+1. Photos
+2. Albums
+3. Search
+4. Create
+
+Provide Settings and Backup management through an appropriate top application bar action or application menu.
+
+The Photos tab must provide chronological media browsing.
+
+The Albums tab must provide all device folders, pinned albums, featured collections, media types, private storage, cleanup tools, and recently deleted media.
+
+The Search tab must provide universal local search.
+
+The Create tab must provide photo and video creation utilities.
+
+Use smooth navigation transitions and preserve screen state, scroll position, selected filters, and grid density.
+
+Do not overcrowd the main navigation.
+
+# 54. MANDATORY ALBUMS SCREEN STRUCTURE
+
+The Albums screen must follow this exact section order:
+
+SECTION 1:
+Six primary pinned albums.
+
+SECTION 2:
+More Albums.
+
+SECTION 3:
+Featured.
+
+SECTION 4:
+Media Types.
+
+SECTION 5:
+More.
+
+Do not arbitrarily change this hierarchy.
+
+Each section must have a clear visual identity while maintaining a consistent design system.
+
+Use actual media thumbnails as album covers.
+
+Display media counts where appropriate.
+
+Provide polished empty states when an album contains no media.
+
+Use adaptive layouts for phones, tablets, foldables, portrait orientation, and landscape orientation.
+
+On standard smartphones, the six primary albums should preferably use a three-column and two-row arrangement, unless screen size or accessibility settings require an adaptive alternative.
+
+# 55. SIX PERMANENT PINNED ALBUMS
+
+Create exactly six permanent primary pinned albums in the following order.
+
+## 55.1 Recent
+
+Display every accessible photo and video in the user's ordinary local media library.
+
+Include:
+
+- Camera photos
+- Camera videos
+- Downloaded images
+- Screenshots
+- Messaging application media
+- Edited media
+- Screen recordings
+- Motion Photos
+- GIFs
+- Other supported media
+
+Sort by the selected chronological preference.
+
+Exclude:
+
+- Private Locker contents
+- Recently Deleted contents
+- Hidden media when configured to be hidden from the gallery
+- Archived media when archive exclusion is enabled
+- Unauthorized media
+
+Recent is a virtual collection, not a physical device folder.
+
+## 55.2 Camera
+
+Display only media identified as camera-captured still photographs.
+
+Include photos from:
+
+- Rear cameras
+- Front cameras
+- Camera applications
+- Supported third-party camera applications
+
+Use folder information, media metadata, available camera metadata, and reliable classification signals.
+
+Do not classify screenshots, downloaded photos, or unrelated images as camera photographs merely because they were copied into a camera directory.
+
+Where provenance cannot be determined reliably, use documented heuristics and permit manual correction.
+
+## 55.3 Videos
+
+Display all accessible ordinary video files.
+
+Include:
+
+- Camera videos
+- Downloaded videos
+- Edited videos
+- Messaging application videos
+- Screen recordings
+- Slow-motion videos
+- Time-lapse videos
+- Other supported videos
+
+Provide duration indicators and video-specific filtering.
+
+Exclude embedded Motion Photo video components from appearing as independent duplicate videos.
+
+## 55.4 Screenshots
+
+Automatically identify and display screenshots.
+
+Use actual device media information and reliable screenshot metadata or naming heuristics.
+
+Support different manufacturer folder structures.
+
+Do not depend exclusively on one hardcoded Screenshots directory.
+
+## 55.5 Favorites
+
+Display all photographs, videos, and supported media marked as favorites by the user.
+
+Support:
+
+- Add to Favorites
+- Remove from Favorites
+- Batch favorite operations
+- Search Favorites
+- Sort Favorites
+- Filter Favorites
+- Favorite synchronization with supported local Android media attributes where appropriate
+
+Favorites must remain persistent across application restarts.
+
+## 55.6 Motion Photos
+
+Display all supported Motion Photos and Live Photo equivalents.
+
+Detect actual motion-enabled photographs rather than relying only on file extensions.
+
+Support recognized formats from compatible:
+
+- Google Pixel devices
+- Samsung devices
+- OnePlus devices
+- OPPO devices
+- Vivo devices
+- Xiaomi devices
+- Other Android manufacturers
+- Imported Apple Live Photos where both required media components and metadata are available
+
+Implement manufacturer-specific format detection when technically necessary.
+
+These six albums must remain visible as the primary album group.
+
+Allow their cover images to be customized.
+
+Additional user-pinned albums may appear in More Albums without replacing the six primary albums.
+
+# 56. MORE ALBUMS SECTION
+
+Display every accessible device media folder dynamically.
+
+Examples:
+
+- Camera folders
+- Downloads
+- Pictures
+- Movies
+- WhatsApp Images
+- WhatsApp Videos
+- Telegram
+- Instagram
+- Bluetooth
+- Edited Images
+- Documents
+- Screen Recordings
+- Restored Media
+- Imported Media
+- Custom Device Folders
+- Other application-created folders
+
+Do not hardcode a fixed list of device folders.
+
+Support:
+
+- Internal storage
+- SD cards
+- Authorized external storage
+- Multiple storage volumes
+- User-created folders
+- Virtual albums
+- Nested folders where supported
+
+Provide:
+
+- Create Album
+- Create Physical Folder
+- Rename Album
+- Rename supported physical folders
+- Delete Album
+- Move Media
+- Copy Media
+- Change Album Cover
+- Hide Album
+- Unhide Album
+- Pin Album
+- Unpin Album
+- Reorder Albums
+- Merge Albums
+- Search Albums
+- Sort Albums
+- Display Album Size
+- Display Media Counts
+- Exclude Album from Timeline
+- Exclude Album from Search
+- Exclude Album from Memories
+- Exclude Album from Intelligent Indexing
+- Exclude Album from Backup
+
+Clearly distinguish actual storage directories from virtual organizational albums.
+
+Virtual albums must never duplicate original media files.
+
+# 57. MAP ALBUM AND LOCATION BROWSING
+
+Add a permanent virtual Map album inside More Albums.
+
+Position the Map album prominently.
+
+The Map album must organize photographs and videos according to available capture location information.
+
+Implement:
+
+- GPS metadata extraction
+- Latitude and longitude reading
+- Location-based grouping
+- Place-based media organization
+- Geographical browsing
+- Location search
+- Date and location filtering
+- Photo count per location
+- Video count per location
+- Location-based memories
+
+The Map experience should support:
+
+- Interactive map browsing
+- Pinch-to-zoom
+- Map panning
+- Location markers
+- Media thumbnail markers
+- Marker clustering
+- Media counts
+- Tap marker to view associated media
+- Region-based browsing
+- Country-based browsing
+- State-based browsing
+- City-based browsing
+- Manual location labels
+
+Prefer locally available geographical data and offline map capabilities.
+
+If offline map resources are unavailable, provide a functional location list, coordinate-based grouping, and manually assigned place labels.
+
+Do not fabricate location names.
+
+An optional online map provider may be offered only if separately enabled by the user.
+
+Do not request current device location merely to read existing photo metadata.
+
+Do not upload photo contents to mapping services.
+
+Allow users to remove or modify local location labels without modifying the original file unless explicitly requested.
+
+Provide an Unknown Location collection for media without usable location metadata.
+
+# 58. FEATURED SECTION
+
+Create exactly three primary Featured categories in the following order:
+
+1. People & Pets
+2. Smart Categories
+3. Memories
+
+These categories must be visually distinct from physical device albums.
+
+They must be automatically maintained using local processing.
+
+# 59. PEOPLE AND PETS
+
+Retain all previous face grouping requirements.
+
+Create the following internal sections:
+
+- People
+- Pets
+- Named People
+- Unnamed People
+- Named Pets
+- Unnamed Pets
+- Hidden People
+- Suggested Matches
+- Review Groups
+
+Automatically organize similar faces into anonymous groups.
+
+Use local face similarity processing rather than simple face detection.
+
+The user must be able to:
+
+- Name a person
+- Rename a person
+- Set a nickname
+- Mark a person as Me
+- Change group cover
+- Merge groups
+- Split groups
+- Remove incorrect media
+- Manually add media
+- Hide a person
+- Unhide a person
+- Search by name
+- Create a custom person collection
+
+A group photo must be associated with all correctly recognized people.
+
+Do not create physical duplicate media files.
+
+Support individual pet grouping wherever reliable local recognition is available.
+
+Provide manual correction and grouping for unsupported animal species.
+
+Face grouping must not infer real-world identities from internet sources.
+
+All facial representations and group data must remain local.
+
+Do not send face information to Google Photos, Google Drive, Google Lens, or external services.
+
+Users must be able to disable face grouping and erase its derived data.
+
+# 60. SMART CATEGORIES
+
+Build an advanced local Smart Categories system.
+
+Automatically classify media using appropriate combinations of:
+
+- Metadata
+- File information
+- Local computer vision
+- Local scene classification
+- Local object recognition
+- Local OCR
+- Image characteristics
+- User-provided labels
+- Available capture information
+
+Support as many useful categories as reliably possible.
+
+## 60.1 People-related categories
+
+- Selfies
+- Portraits
+- Group Photos
+- Solo Photos
+- Family Albums
+- Friends Albums
+- Babies, where explicitly user-labeled or reliably supported
+- Children, using optional broad classification or manual labels
+- Celebrations
+- Weddings
+- Birthdays
+- Parties
+- Crowds
+
+Do not infer family relationships, friendships, or personal identities without user-provided labels.
+
+Do not implement sensitive demographic profiling or precise age estimation.
+
+## 60.2 Nature and scenery
+
+- Scenery
+- Landscapes
+- Mountains
+- Hills
+- Forests
+- Beaches
+- Oceans
+- Rivers
+- Lakes
+- Waterfalls
+- Sunrise
+- Sunset
+- Sky
+- Clouds
+- Rain
+- Snow
+- Flowers
+- Plants
+- Trees
+- Gardens
+- Wildlife
+- Night Scenery
+
+## 60.3 Animals
+
+- Animals
+- Pets
+- Dogs
+- Cats
+- Birds
+- Horses
+- Rabbits
+- Fish
+- Butterflies
+- Insects
+- Wildlife
+
+## 60.4 Food and beverages
+
+- Food
+- Fruits
+- Vegetables
+- Desserts
+- Cakes
+- Restaurants
+- Drinks
+- Coffee
+- Tea
+- Cooking
+- Meals
+
+## 60.5 Transport and travel
+
+- Transportation
+- Cars
+- Motorcycles
+- Bicycles
+- Buses
+- Trucks
+- Trains
+- Aircraft
+- Boats
+- Roads
+- Railway Stations
+- Airports
+- Travel
+- Buildings
+- Landmarks
+
+## 60.6 Documents and information
+
+- Documents
+- Receipts
+- Bills
+- Invoices
+- Notes
+- Handwritten Notes
+- Printed Text
+- Books
+- Whiteboards
+- Presentations
+- Business Cards
+- Greeting Cards
+- Tickets
+- Certificates
+- Forms
+- User-labeled Identity Documents
+- QR Codes
+- Barcodes
+- Posters
+- Signs
+
+Keep document analysis local.
+
+## 60.7 Technology
+
+- Computers
+- Laptops
+- Smartphones
+- Tablets
+- Keyboards
+- Monitors
+- Electronics
+- Software Screenshots
+- Gaming Screenshots
+- Code Screenshots
+- Programming Documents
+
+## 60.8 Activities and events
+
+- Sports
+- Exercise
+- Education
+- Classroom
+- Office
+- Work
+- Concerts
+- Festivals
+- Outdoor Activities
+- Indoor Activities
+- Shopping
+- Architecture
+- Art
+- Design
+
+Do not claim inferred event labels are verified facts.
+
+## 60.9 Image characteristics
+
+- Black and White
+- Colorful Images
+- Low-light Images
+- Night Photos
+- Blurry Photos
+- High-resolution Photos
+- Edited Photos
+- Panoramas
+- Portrait Mode Photos
+- HDR Photos
+- Ultra HDR Photos
+- Animated Images
+- Motion Photos
+
+## 60.10 Category behavior
+
+Allow a single photograph to belong to multiple categories.
+
+For example:
+
+A photograph of a dog on a beach may appear in:
+
+- Dogs
+- Animals
+- Pets
+- Beach
+- Scenery
+- Outdoors
+
+Do not duplicate the original file.
+
+Provide:
+
+- Category cover
+- Media count
+- Search categories
+- Hide categories
+- Unhide categories
+- Pin categories
+- Create custom categories
+- Rename custom categories
+- Merge categories
+- Correct classification
+- Remove incorrect media
+- Manually assign media
+- Disable category processing
+- Rebuild category indexes
+
+Only generate classifications supported by actual evidence.
+
+Do not invent classifications or create fake results.
+
+Use conservative confidence thresholds.
+
+Where automatic classification is unavailable, provide manual categorization.
+
+# 61. ADVANCED MEMORIES SYSTEM
+
+Create a premium local Memories experience inspired by Google Photos and Apple Photos.
+
+Automatically generate chronological and event-based memories.
+
+## Time-based memories
+
+- Today
+- Yesterday
+- This Week
+- Last Week
+- Weekend Memories
+- Previous Weekend
+- Two Weeks Ago
+- Three Weeks Ago
+- This Month
+- Last Month
+- Two Months Ago
+- Monthly Highlights
+- Last Three Months
+- Quarterly Memories
+- Six-Month Highlights
+- This Year
+- Last Year
+- Annual Highlights
+- One Year Ago Today
+- Two Years Ago Today
+- Three Years Ago Today
+- On This Day
+- Year in Review
+
+## Collection-based memories
+
+- Favorite Moments
+- Camera Highlights
+- Recent Highlights
+- People Memories
+- Pet Memories
+- Travel Memories
+- Nature Memories
+- Food Memories
+- Birthday Memories
+- Celebration Memories
+- Best Photos of the Month
+- Memories from a Selected Place
+- Memories from a Selected Album
+
+Use available metadata, image similarity, local quality scoring, user labels, and chronological relationships.
+
+Do not use cloud AI or generative services.
+
+## Memories presentation
+
+Implement:
+
+- Fullscreen story-style viewer
+- Horizontal swipe navigation
+- Automatic slideshow
+- Progress indicator
+- Pause
+- Resume
+- Previous memory
+- Next memory
+- Fullscreen viewing
+- Smooth transitions
+- Optional user-selected local music
+- Memory title
+- Date range
+- Photo count
+- Video count
+- Memory cover
+- Portrait and landscape support
+
+Allow users to:
+
+- Rename memories
+- Save memories as albums
+- Create custom memories
+- Add or remove photos
+- Change cover
+- Reorder media
+- Share selected media
+- Export slideshow
+- Export memory video
+- Hide memories
+- Delete memory collections without deleting original media
+- Disable automatic memories
+
+Provide exclusion controls for:
+
+- Specific people
+- Specific pets
+- Specific dates
+- Specific date ranges
+- Specific albums
+- Specific folders
+- Specific media files
+
+Never include private or recently deleted media.
+
+# 62. MEDIA TYPES SECTION
+
+Create a dedicated Media Types section below Featured.
+
+Required media collections:
+
+1. Motion Photos
+2. GIFs
+
+Additional automatically maintained media collections:
+
+- Photos
+- Videos
+- Live Photos
+- RAW Photos
+- Portraits
+- Panoramas
+- HDR Photos
+- Ultra HDR Photos
+- Screenshots
+- Screen Recordings
+- Slow-Motion Videos
+- Time-Lapse Videos
+- Animated Images
+- Animated WebP
+- Edited Media
+- High-Resolution Images
+- 4K Videos
+- 8K Videos
+- Long Videos
+- Short Videos
+- Transparent Images
+
+Only expose automatically detected collections when their media type or characteristics can be determined reliably.
+
+Do not create unsupported or misleading categories.
+
+Allow users to customize which optional Media Types collections are visible.
+
+# 63. MOTION PHOTO AND LIVE PHOTO ENGINE
+
+Motion Photo support must be treated as a core feature.
+
+Research:
+
+- Official Android Motion Photo specifications
+- Google Motion Photo metadata
+- Legacy Motion Photo formats
+- Samsung Motion Photo formats
+- Other manufacturer-specific implementations
+- Imported Apple Live Photo image/video pairs
+
+Implement:
+
+- Motion Photo detection
+- Embedded video discovery
+- Metadata parsing
+- Still image rendering
+- Motion playback
+- Motion Photo indicators
+- Automatic Motion Photos collection
+- Tap-to-play
+- Long-press-to-play
+- Optional automatic playback
+- Motion playback duration
+- Audio playback where available
+- Loop playback
+
+Provide editing and export operations:
+
+- Extract still image
+- Extract motion video
+- Save as video
+- Save as GIF
+- Select best available frame
+- Save selected frame as image
+- Disable motion on a saved copy
+- Preserve motion metadata when supported
+
+Do not destroy embedded video data while editing the still image.
+
+Always warn the user if an editing or export operation cannot preserve motion functionality.
+
+If a proprietary format cannot be decoded, display the still image and accurately explain that motion playback is unsupported.
+
+Do not expose the embedded video as a duplicate independent file in the normal gallery.
+
+# 64. MORE SECTION
+
+Create the More section below Media Types.
+
+Required primary entries:
+
+1. Private Locker
+2. Cleanup Suggestions
+3. Recently Deleted
+
+Additional entries:
+
+4. Hidden Albums
+5. Archive
+6. Backup & Restore
+7. Storage Information
+
+Each entry must open a dedicated functional screen.
+
+# 65. ADVANCED PRIVATE LOCKER
+
+Build a secure encrypted private media vault.
+
+The Private Locker must support:
+
+- Photos
+- Videos
+- GIFs
+- Supported Motion Photos
+- Private albums
+- Private folders
+
+## Authentication methods
+
+Support the following wherever technically available:
+
+- Fingerprint authentication
+- Face authentication
+- Device PIN
+- Device password
+- Device pattern
+- App-specific PIN
+- App-specific password
+- App-specific pattern
+
+Use the official Android authentication mechanisms for device biometric and credential authentication.
+
+Do not implement a custom selfie-based facial authentication system.
+
+Do not store the user's biometric templates.
+
+Detect available and enrolled biometric methods dynamically.
+
+If device face authentication is unavailable or does not satisfy the required security level, use an appropriate secure credential fallback.
+
+Do not falsely claim that all manufacturer face-unlock systems can protect encrypted application data.
+
+## Private Locker security
+
+Implement:
+
+- Encryption at rest
+- Secure key management
+- Authentication rate limiting
+- Automatic lock timeout
+- Lock when application enters background
+- Lock when device screen turns off
+- Optional immediate lock
+- Secure temporary file handling
+- Screenshot protection where supported
+- Recent-app preview protection
+- Private thumbnail handling
+- Secure deletion where technically supported
+- Protection against unauthorized access
+
+Exclude all private media from:
+
+- Main gallery
+- Recent
+- Search
+- People and Pets
+- Smart Categories
+- Memories
+- Cleanup Suggestions
+- Public caches
+- Normal media sharing
+- Cloud backup
+
+## Private Locker operations
+
+Allow users to:
+
+- Move media into Private Locker
+- Move media out of Private Locker
+- Create private albums
+- Rename private albums
+- Organize private media
+- View private photos
+- Play private videos
+- Change authentication preferences
+- Export selected private media after authentication
+
+Use transactional media operations.
+
+Verify encryption and successful storage before attempting removal of the original public file.
+
+If removal fails, clearly notify the user that the original public copy still exists.
+
+Never claim that a file is private if an accessible public copy remains.
+
+Provide a carefully designed user-controlled recovery or encrypted export mechanism.
+
+Explain the consequences of uninstalling the application, clearing application data, forgetting private credentials, and changing device security settings.
+
+# 66. HIDDEN ALBUMS
+
+Implement Hidden Albums separately from Private Locker.
+
+Hidden Albums are visibility controls, not encrypted storage.
+
+Allow users to:
+
+- Hide physical albums from this application
+- Hide virtual albums
+- Hide individual media items
+- Restore hidden albums
+- Restore hidden media
+- Exclude hidden albums from search
+- Exclude hidden albums from memories
+- Exclude hidden albums from intelligent indexing
+- Exclude hidden albums from backup
+- Protect the Hidden Albums screen with optional authentication
+
+Clearly explain that ordinary hidden media may still be accessible from other applications.
+
+Provide Private Locker as the secure alternative.
+
+# 67. SMART CLEANUP SUGGESTIONS
+
+Create an advanced storage cleanup system.
+
+Automatically discover:
+
+- Exact duplicate photos
+- Exact duplicate videos
+- Similar photographs
+- Near-identical videos where feasible
+- Repeated burst photos
+- Duplicate screenshots
+- Multiple edited copies
+- Blurry photos
+- Accidental-looking captures
+- Large videos
+- Large images
+- Old screenshots
+- Old downloaded media
+- Unused temporary exports
+- Application-generated cache
+- Empty application-managed folders
+
+Do not describe a photo as unnecessary merely because it is old, blurry, or rarely viewed.
+
+All cleanup results are suggestions requiring user review.
+
+## Duplicate detection
+
+Use appropriate content-based verification for exact duplicates.
+
+Do not identify exact duplicates using filenames alone.
+
+Use progressive analysis for large files to reduce unnecessary CPU and storage usage.
+
+## Similar media detection
+
+Use local media similarity techniques.
+
+Support:
+
+- Similar photo groups
+- Similar screenshot groups
+- Burst groups
+- Resized copies
+- Recompressed copies
+- Minor edited variants
+- Similar video groups where reliably supported
+
+Display:
+
+- Thumbnail
+- Filename
+- Resolution
+- File size
+- Capture date
+- Duration
+- Folder
+- Estimated recoverable storage
+
+Allow side-by-side comparison.
+
+## Cleanup selection
+
+Provide:
+
+- Select suggested items
+- Select individual items
+- Keep original
+- Keep highest-resolution version
+- Keep newest version
+- Keep oldest version
+- Keep highest-quality version
+- Exclude favorites
+- Exclude selected albums
+- Exclude selected folders
+- Review before deletion
+- Move to Recently Deleted
+
+Never automatically select every copy in a duplicate group for deletion.
+
+Never automatically delete original media.
+
+Never delete other applications' private files or caches.
+
+# 68. STORAGE MANAGEMENT DASHBOARD
+
+Add a local Storage Information screen.
+
+Display:
+
+- Total accessible media count
+- Total photo count
+- Total video count
+- Total media size
+- Photo storage usage
+- Video storage usage
+- Screenshots storage usage
+- Motion Photos storage usage
+- Downloaded media size
+- Private Locker storage usage
+- Recently Deleted storage usage
+- Application cache size
+- Local index size
+- Installed processing resource size
+- Potential recoverable storage
+
+Provide storage breakdowns by:
+
+- Media type
+- Physical folder
+- Storage volume
+- File size
+- Date range
+
+Provide safe cache clearing.
+
+Cache cleanup must never delete original photos or videos.
+
+# 69. RECENTLY DELETED
+
+Implement a dedicated Recently Deleted collection.
+
+Use official Android trash and restoration mechanisms wherever available.
+
+Provide:
+
+- Deleted photo thumbnails
+- Deleted video thumbnails
+- Deletion date
+- Remaining retention period
+- Restore
+- Restore multiple items
+- Restore all
+- Permanently delete
+- Empty Recently Deleted
+- Sort
+- Search
+
+Use a default 30-day retention preference only for application-managed trash where feasible.
+
+For system-managed trash, display the actual system-controlled expiration period.
+
+Never misrepresent the retention period.
+
+Provide optional retention settings where technically supported.
+
+Distinguish local deletion from cloud deletion.
+
+Deleting a local photo must not automatically delete its cloud backup.
+
+# 70. ADJUSTABLE GALLERY GRID
+
+Implement a highly customizable gallery grid.
+
+Allow users to adjust the number of photos or videos displayed per row.
+
+Support at least:
+
+- 1 column
+- 2 columns
+- 3 columns
+- 4 columns
+- 5 columns
+- 6 columns
+- 7 columns
+- 8 columns
+
+Support additional column counts on larger screens where appropriate.
+
+## Interaction
+
+Implement:
+
+- Pinch-to-zoom in
+- Pinch-to-zoom out
+- Smooth grid density transitions
+- Optional settings-based column selector
+- Adaptive column count
+- Preserve the visible media position during grid changes
+
+When the user zooms in, display fewer and larger thumbnails.
+
+When the user zooms out, display more and smaller thumbnails.
+
+Do not unexpectedly jump to the beginning of the gallery after changing density.
+
+## Grid preferences
+
+Support:
+
+- Square thumbnails
+- Original aspect-ratio layouts
+- Compact grid
+- Comfortable grid
+- Edge-to-edge grid
+- Adjustable spacing
+- Date headings
+- Video duration badges
+- Favorite badges
+- Motion Photo badges
+- Optional filename display
+
+Allow independent grid preferences for:
+
+- Photos
+- Albums
+- Favorites
+- Search results
+- People collections
+- Private Locker
+
+Persist user preferences locally.
+
+# 71. DAY, MONTH AND YEAR TIMELINE
+
+Add three primary chronological browsing modes to the Photos screen:
+
+- Years
+- Months
+- Days
+
+Optionally provide an All Media timeline.
+
+## Years view
+
+Group the accessible media library by capture year.
+
+Display:
+
+- Year
+- Representative photographs
+- Photo count
+- Video count
+- Year highlights
+
+Tapping a year must open the media associated with that year or its month-level groups.
+
+## Months view
+
+Group media by year and month.
+
+Display:
+
+- Month
+- Year
+- Representative thumbnails
+- Monthly media count
+- Monthly highlights
+
+Tapping a month must display all accessible media captured during that month.
+
+## Days view
+
+Group media by calendar day.
+
+Display:
+
+- Date
+- Day of week
+- Photos
+- Videos
+- Available location summaries
+
+Tapping a day must display all accessible media associated with that day.
+
+## Additional timeline controls
+
+- Jump to date
+- Jump to year
+- Calendar date picker
+- Fast date scrollbar
+- Ascending order
+- Descending order
+- Date captured
+- Date added
+- Date modified
+- Date range filters
+
+Respect time zones and available original capture metadata.
+
+Clearly distinguish capture dates from fallback dates.
+
+Maintain scroll position when switching views.
+
+# 72. GOOGLE DRIVE BACKUP
+
+Implement optional direct Google Drive backup and restore functionality.
+
+The user must be able to connect their own Google account from Backup & Restore.
+
+Do not require Google authentication for the main gallery.
+
+Research the current official Google Drive API documentation and authorization requirements.
+
+Use appropriate least-privilege OAuth authorization.
+
+Do not request unrestricted access to unrelated Drive files when narrower scopes are sufficient.
+
+## Backup configuration
+
+Allow the user to select:
+
+- All ordinary accessible photos
+- All ordinary accessible videos
+- Camera album
+- Screenshots
+- Downloads
+- Favorites
+- Motion Photos
+- Specific physical folders
+- Specific virtual albums
+- Custom media selections
+
+Provide:
+
+- Manual backup
+- Automatic backup
+- Backup now
+- Pause backup
+- Resume backup
+- Cancel backup
+- Retry failed uploads
+- Wi-Fi only
+- Mobile data permission
+- Charging-only backup
+- Battery Saver behavior
+- Backup status
+- Upload progress
+- Last successful backup
+- Pending items
+- Failed items
+- Cloud storage information
+
+## Backup architecture
+
+Upload directly to the user's authorized Google Drive storage.
+
+Do not route original media through developer-operated servers.
+
+Create an appropriate application-managed backup folder.
+
+Allow users to customize the backup folder name.
+
+Optionally preserve:
+
+- Original folder hierarchy
+- Filenames
+- Original media formats
+- Capture metadata
+- Motion Photo contents
+- User-created album definitions
+- Favorite information
+- User settings
+
+Do not upload face embeddings, biometric data, OCR databases, semantic indexes, or search history.
+
+Exclude Private Locker media by default and do not upload it through ordinary backup operations.
+
+Use resumable uploads where supported.
+
+Maintain a local backup manifest.
+
+Detect previously backed-up files.
+
+Avoid unnecessary duplicate uploads.
+
+Verify successful upload before marking a file as backed up.
+
+Do not silently upload modified versions or different media under an existing backup identity.
+
+## Restore
+
+Allow users to:
+
+- Browse authorized application backups
+- Restore individual files
+- Restore selected folders
+- Restore selected albums
+- Restore all supported backed-up media
+- Restore original folder structures where possible
+- Restore user-approved application organization metadata
+
+Provide conflict handling:
+
+- Skip existing files
+- Keep both copies
+- Restore with renamed filename
+- Replace only after explicit confirmation
+
+Validate restored media before reporting success.
+
+## Disconnect
+
+Allow users to:
+
+- Disconnect Google Drive
+- Revoke authorization
+- Stop pending backup jobs
+- Remove locally stored authorization information
+- Retain existing cloud backups
+- Explicitly manage application-created cloud backup files
+
+Disconnecting must not delete cloud backups automatically.
+
+# 73. GOOGLE PHOTOS INTEGRATION
+
+Research the official Google Photos APIs, Google Photos partner requirements, and OEM gallery integrations.
+
+Primary reference:
+
+https://support.google.com/photos/answer/14216276
+
+https://developers.google.com/photos/support/updates
+
+https://developers.google.com/photos/support/api-policy
+
+https://developers.google.com/photos/partner-program/overview
+
+Study how OnePlus and other supported manufacturer gallery applications integrate with Google Photos.
+
+Do not assume that OEM gallery privileges are available to ordinary third-party applications.
+
+Google Photos API functionality and permitted use cases have changed.
+
+Do not use restricted or prohibited API functionality to recreate Google Photos or implement an unauthorized general-purpose backup integration.
+
+## Integration strategy
+
+Evaluate the following in order:
+
+1. Officially authorized OEM or partner integration if the project qualifies.
+
+2. Other explicitly permitted and documented Google Photos backup or export mechanisms.
+
+3. Supported Android sharing and external application handoff mechanisms.
+
+4. Open Google Photos backup settings and provide instructions for enabling official Google Photos backup.
+
+If direct Google Photos backup is not authorized, do not fabricate the feature.
+
+Clearly present its actual availability.
+
+For supported external handoff:
+
+- Allow the user to select photos.
+- Allow the user to select videos.
+- Open an appropriate Google Photos action where supported.
+- Preserve the user's media selection when the receiving application permits it.
+- Explain whether Google Photos manages the backup operation externally.
+
+Never mark an item as backed up merely because it was handed to Google Photos.
+
+Only report confirmed backup status when an authorized reliable mechanism provides it.
+
+Do not use:
+
+- Undocumented private APIs
+- Unauthorized OAuth scopes
+- Reverse-engineered Google endpoints
+- Browser automation to simulate unsupported backup functionality
+- OEM identity impersonation
+- Restricted application privileges
+- Scraping
+- Hardcoded private application activities
+
+Google Drive must remain the fully functional direct backup alternative when Google Photos integration is unavailable.
+
+# 74. UNIFIED BACKUP AND RESTORE CENTER
+
+Create a professional Backup & Restore screen.
+
+Display provider options:
+
+- Google Drive
+- Google Photos, where available
+- Local Backup
+- External Storage Backup
+
+Provide:
+
+- Connect account
+- Disconnect account
+- Choose backup destination
+- Choose folders
+- Choose media types
+- Backup schedule
+- Backup quality or original-quality preference where supported
+- Wi-Fi settings
+- Charging preferences
+- Backup progress
+- Backup history
+- Backup errors
+- Available storage where authorized
+- Restore options
+
+Clearly distinguish:
+
+- Not connected
+- Connected
+- Backup disabled
+- Waiting for network
+- Uploading
+- Backup completed
+- Backup partially completed
+- Backup failed
+- Authorization expired
+- Storage limit reached
+- External provider manages backup
+- Provider integration unavailable
+
+All cloud features must be disabled by default.
+
+No media may be uploaded without explicit user authorization.
+
+Do not implement a custom cloud storage service.
+
+# 75. GOOGLE LENS INTEGRATION
+
+Add a Google Lens action to the fullscreen photo viewer.
+
+The action should be positioned near:
+
+- Share
+- Edit
+- Favorite
+- More options
+
+Where supported, allow the user to open the selected image using Google Lens.
+
+Research the current Google Lens capabilities and documented Android integration mechanisms.
+
+Primary references:
+
+https://support.google.com/photos/answer/7539151
+
+https://lens.google/
+
+https://play.google.com/store/apps/details?id=com.google.ar.lens
+
+Evaluate whether official application integration is available.
+
+Do not assume Google Lens provides a public embeddable SDK.
+
+## Supported integration behavior
+
+Where a compatible and supported external handler is available:
+
+- Display the Google Lens action.
+- Pass the selected image using secure temporary content access.
+- Open the supported Google Lens experience.
+- Preserve the gallery navigation position.
+- Return the user to the original image when possible.
+
+Google Lens may provide external functionality such as:
+
+- Visual search
+- Product discovery
+- Object identification
+- Text recognition
+- Text translation
+- Landmark information
+- Plant identification
+- Animal information
+
+These are Google Lens capabilities, not capabilities that should be falsely represented as implemented inside this application.
+
+## Fallback behavior
+
+If direct handoff is unavailable:
+
+- Offer the standard Android share or open-with experience.
+- Offer to open the installed Google Lens or Google application.
+- Explain how the user can select the image.
+- Offer genuine local tools such as OCR and QR code detection under independent labels.
+
+Do not create a fake Google Lens interface.
+
+Do not use unofficial Google Lens APIs.
+
+Do not upload images to Google automatically.
+
+Explain that online Google Lens functionality may process image data externally.
+
+Private Locker images must not be passed to Google Lens by default.
+
+For an explicitly requested export or handoff of private media, require authentication and separate informed confirmation.
+
+# 76. PROFESSIONAL PHOTO EDITOR
+
+Upgrade the previously specified Photo Editor into a complete professional-grade offline photo editing suite.
+
+The editor must have a dedicated fullscreen workspace.
+
+Use intuitive bottom tool navigation, contextual adjustment panels, sliders, previews, undo/redo controls, and export actions.
+
+## 76.1 Crop and Transform
+
+- Free crop
+- Custom aspect ratio
+- Original aspect ratio
+- Square crop
+- Portrait crop
+- Landscape crop
+- Social-media aspect ratios
+- Rotate left
+- Rotate right
+- Arbitrary-angle rotation
+- Horizontal flip
+- Vertical flip
+- Straighten
+- Perspective correction
+- Skew
+- Resize
+- Canvas size
+- Expand canvas using solid colors or existing image content without generative AI
+
+## 76.2 Light Adjustments
+
+- Brightness
+- Exposure
+- Contrast
+- Highlights
+- Shadows
+- Whites
+- Blacks
+- Gamma
+- Black point
+- White point
+- Fade
+- Vignette
+- Tone curves
+- Levels
+
+## 76.3 Color Adjustments
+
+- Saturation
+- Vibrance
+- Temperature
+- Tint
+- Hue
+- White balance
+- Color balance
+- RGB channels
+- HSL adjustments
+- Selective color
+- Color grading
+- Split toning where feasible
+
+## 76.4 Detail Adjustments
+
+- Sharpness
+- Clarity
+- Texture
+- Structure
+- Dehaze
+- Noise reduction
+- Color noise reduction
+- Smoothness
+- Grain
+- Local contrast
+- Edge enhancement
+
+## 76.5 Filters
+
+Provide professionally designed filter categories:
+
+- Original
+- Natural
+- Vivid
+- Warm
+- Cool
+- Vintage
+- Retro
+- Cinematic
+- Film
+- Black and White
+- Matte
+- Soft
+- Landscape
+- Portrait
+- Food
+- Night
+- High Contrast
+- Pastel
+- Moody
+- Sepia
+
+Allow users to:
+
+- Preview filters
+- Adjust filter intensity
+- Save preferred filters
+- Create custom presets
+- Apply presets to multiple photos
+
+Do not alter original files during preview.
+
+## 76.6 Markup
+
+Implement:
+
+- Freehand drawing
+- Pen
+- Pencil
+- Brush
+- Marker
+- Highlighter
+- Eraser
+- Arrow
+- Straight line
+- Rectangle
+- Rounded rectangle
+- Circle
+- Ellipse
+- Shapes
+- Color picker
+- Brush size
+- Opacity
+- Stroke style
+
+## 76.7 Text
+
+Allow users to add multiple editable text elements.
+
+Support:
+
+- Text content
+- Font family
+- Font size
+- Font weight
+- Bold
+- Italic
+- Underline
+- Letter spacing
+- Line spacing
+- Text alignment
+- Text color
+- Text outline
+- Text shadow
+- Background color
+- Opacity
+- Rotation
+- Position
+- Scaling
+
+Support available system fonts and authorized imported fonts.
+
+Support Unicode and multilingual text rendering.
+
+## 76.8 Stickers and Graphic Overlays
+
+Implement:
+
+- Emoji stickers
+- Decorative stickers
+- Shape stickers
+- Labels
+- Custom imported stickers
+- Transparent PNG overlays
+- User-created stickers
+- Sticker resizing
+- Rotation
+- Opacity
+- Layer ordering
+- Duplicate sticker
+- Remove sticker
+
+Bundle sufficient locally available assets.
+
+No sticker download should be mandatory for basic editing.
+
+## 76.9 Watermark Editor
+
+Allow users to add:
+
+- Text watermarks
+- Logo watermarks
+- Image watermarks
+- Copyright notices
+- Custom signatures
+- Date and time watermarks
+- Available location watermarks
+- Camera information watermarks
+
+Provide:
+
+- Position
+- Rotation
+- Scale
+- Opacity
+- Margins
+- Repeated watermark pattern
+- Font customization
+- Color customization
+- Save reusable templates
+- Batch watermark application
+
+Do not fabricate camera or location information.
+
+## 76.10 Blur and Privacy Tools
+
+Implement:
+
+- Gaussian blur
+- Lens-style blur
+- Motion blur
+- Selective blur
+- Background blur
+- Brush-based blur
+- Pixelation
+- Mosaic
+- Adjustable pixel size
+- Adjustable blur intensity
+- Redaction shapes
+- Solid privacy masks
+
+Allow users to obscure:
+
+- Faces
+- License plates
+- Personal information
+- Documents
+- Sensitive image regions
+
+Provide irreversible flattened privacy exports where requested.
+
+Do not leave editable underlying private layers embedded in exported redacted copies.
+
+## 76.11 Retouch Tools
+
+Provide traditional local retouching operations:
+
+- Blemish removal
+- Spot correction
+- Red-eye correction
+- Brush-based smoothing
+- Local brightening
+- Local darkening
+- Dodge
+- Burn
+- Clone stamp
+- Healing brush
+- Texture restoration where feasible
+- Selective sharpening
+
+Provide adjustable strength and brush size.
+
+Do not require cloud AI.
+
+## 76.12 Eraser and Watermark Removal
+
+Implement manual region-selection and image restoration tools using locally executable image processing.
+
+Support:
+
+- Brush-based object selection
+- Manual eraser
+- Clone stamp
+- Healing brush
+- Region filling
+- Traditional content-aware restoration where feasible
+- Removal of user-created watermark layers
+- Removal of unwanted marks from user-owned or authorized media
+
+Do not use remote generative image editing.
+
+Do not promise perfect object or watermark removal.
+
+Results must be previewable before export.
+
+Retain the original image.
+
+Present the feature as an editing and restoration tool for media the user owns or is authorized to modify.
+
+## 76.13 Background and Canvas
+
+- Solid background
+- Gradient background
+- Transparent background where supported
+- Custom image background
+- Blurred image background
+- Manual subject cutout
+- Manual background erase
+- Edge refinement
+- Feathering
+- Mask inversion
+
+Advanced automatic separation may use validated local processing if supported.
+
+Do not fabricate automatic results.
+
+## 76.14 Editor layers
+
+Support multiple editable overlay layers.
+
+Provide:
+
+- Add layer
+- Remove layer
+- Duplicate layer
+- Rename layer
+- Reorder layer
+- Show layer
+- Hide layer
+- Layer opacity
+- Merge selected overlays where supported
+
+Maintain a non-destructive edit history.
+
+## 76.15 Editing workflow
+
+Implement:
+
+- Undo
+- Redo
+- Reset
+- Compare original
+- Before-and-after preview
+- Preview zoom
+- Pan
+- Save draft
+- Resume draft
+- Cancel editing
+- Save a copy
+- Replace original only after explicit authorization
+
+Use reduced-resolution previews during interaction.
+
+Apply final transformations to the full-resolution source during export.
+
+## 76.16 Photo export
+
+Provide:
+
+- Original resolution
+- Custom resolution
+- Quality selection
+- JPEG
+- PNG
+- WebP
+- Supported HEIF/HEIC output
+- Transparency preservation
+- Metadata preservation
+- Remove GPS metadata
+- Remove optional EXIF metadata
+- Custom filename
+- Destination folder
+- Estimated output size
+
+Only list formats supported by the actual encoding implementation.
+
+Preserve HDR and Motion Photo features where supported, or warn when export converts them.
+
+# 77. PROFESSIONAL VIDEO EDITOR
+
+Upgrade the Video Editor into a comprehensive local video editing application.
+
+Provide a fullscreen preview and interactive timeline.
+
+Support both simple single-video editing and multi-clip editing projects.
+
+## 77.1 Timeline editing
+
+- Import video
+- Import multiple clips
+- Import photos
+- Trim
+- Split
+- Cut
+- Delete segment
+- Reorder clips
+- Duplicate clip
+- Merge clips
+- Join videos
+- Insert image
+- Insert blank canvas
+- Timeline zoom
+- Frame-level seeking where supported
+- Undo
+- Redo
+
+## 77.2 Video transformation
+
+- Crop
+- Rotate
+- Horizontal flip
+- Vertical flip
+- Straighten where feasible
+- Resize
+- Aspect ratio
+- Canvas size
+- Fit
+- Fill
+- Position
+- Scale
+- Picture-in-picture
+- Video overlays
+
+## 77.3 Playback speed
+
+- Slow motion
+- Fast motion
+- Custom speed
+- Freeze frame
+- Reverse playback where feasible
+- Per-clip speed
+- Speed ramping where supported
+
+Preserve audio quality and synchronization where possible.
+
+## 77.4 Video color and effects
+
+- Brightness
+- Exposure
+- Contrast
+- Highlights
+- Shadows
+- Saturation
+- Vibrance
+- Temperature
+- Tint
+- Sharpness
+- Fade
+- Vignette
+- Color grading
+- Black and white
+- Cinematic filters
+- Vintage filters
+- Adjustable filter intensity
+
+## 77.5 Video text and overlays
+
+- Text
+- Titles
+- Captions
+- Subtitles
+- Custom fonts
+- Stickers
+- Emojis
+- Logos
+- Watermarks
+- Image overlays
+- Shapes
+- Markup
+- Overlay positioning
+- Overlay duration
+- Overlay animation
+- Layer ordering
+- Opacity
+- Keyframe positioning where feasible
+
+Support manually created subtitle tracks and supported imported subtitle files.
+
+Do not introduce cloud transcription.
+
+## 77.6 Video privacy tools
+
+- Blur selected regions
+- Pixelate selected regions
+- Mosaic
+- Solid redaction
+- Manual region tracking
+- Local automatic tracking where reliable
+
+Ensure privacy effects remain correctly positioned throughout exported video segments.
+
+Allow manual correction of tracking.
+
+## 77.7 Audio editing
+
+- Mute video
+- Extract audio
+- Add local audio files
+- Add music
+- Trim audio
+- Volume control
+- Audio fade-in
+- Audio fade-out
+- Replace audio
+- Separate audio tracks
+- Basic equalization where feasible
+- Audio synchronization
+- Voice recording with contextual microphone permission
+
+Use user-provided or authorized local audio.
+
+Do not require online music services.
+
+## 77.8 Transitions
+
+Support locally rendered transitions:
+
+- Cut
+- Fade
+- Crossfade
+- Dissolve
+- Slide
+- Wipe
+- Zoom
+- Dip to black
+
+Allow duration adjustment.
+
+## 77.9 Additional video utilities
+
+- Extract frames
+- Save selected frame as image
+- Convert video to GIF
+- Convert supported video formats
+- Compress video
+- Change resolution
+- Change bitrate
+- Change frame rate
+- Remove audio
+- Create short clips
+- Create slideshow videos
+- Local stabilization where feasible
+
+## 77.10 Video export
+
+Allow supported export resolutions:
+
+- 480p
+- 720p
+- 1080p
+- 1440p
+- 4K
+- Original resolution
+- Custom resolution
+
+Allow supported frame rates:
+
+- 24 FPS
+- 25 FPS
+- 30 FPS
+- 50 FPS
+- 60 FPS
+- Original frame rate
+
+Provide:
+
+- Format selection
+- Codec selection where supported
+- Bitrate control
+- Quality presets
+- Hardware acceleration where available
+- Export progress
+- Cancel export
+- Estimated output size
+- Insufficient storage handling
+- Background export behavior where permitted
+- Thermal safeguards
+
+Do not offer unsupported output formats merely to increase the apparent feature count.
+
+Preserve source files.
+
+# 78. CREATE STUDIO
+
+Expand the Create screen into a comprehensive offline creative utilities center.
+
+Provide:
+
+- Photo Collage
+- Video Collage
+- Photo Slideshow
+- Highlight Video
+- GIF Maker
+- Photo Montage
+- Video Merge
+- Image Stitching
+- Screenshot Stitching
+- Photo Compressor
+- Video Compressor
+- Image Resizer
+- Image Converter
+- Video Converter
+- Batch Watermark
+- Batch Rename
+- Extract Video Frames
+- Motion Photo Export
+- Document PDF Creation
+- Contact Sheet Creation
+
+Use actual local media processing.
+
+## Collage tools
+
+- Multiple grid layouts
+- Adjustable borders
+- Adjustable spacing
+- Corner radius
+- Background color
+- Aspect ratio
+- Reposition photos
+- Resize photos
+- Swap photos
+- Add text
+- Add stickers
+- Export collage
+
+## Screenshot stitching
+
+- Vertical stitching
+- Horizontal stitching
+- Manual alignment
+- Automatic overlap detection where reliable
+- Remove overlapping sections
+- Export as a long image
+
+## Document PDF creation
+
+- Select multiple images
+- Reorder pages
+- Rotate pages
+- Crop pages
+- Page size selection
+- PDF quality settings
+- Local PDF export
+
+No cloud document conversion.
+
+# 79. UNIVERSAL SEARCH EXPANSION
+
+Retain all previously specified Universal Search features.
+
+Extend search to cover:
+
+- Filename
+- Album
+- Folder
+- Capture date
+- Date added
+- Month
+- Year
+- Time range
+- Favorite status
+- Person name
+- Pet name
+- Place
+- GPS information
+- Scene
+- Object
+- Smart Category
+- Image text
+- QR Codes
+- Barcodes
+- Media type
+- Motion Photos
+- GIFs
+- Camera metadata
+- File extension
+- File size
+- Video duration
+- Resolution
+- User tags
+
+Support combined filters.
+
+Example queries:
+
+- Rahul's photos from January 2025
+- Videos from Pune
+- Screenshots containing programming code
+- Dogs at the beach
+- Favorite photos from last year
+- Motion Photos taken in December
+- Photos larger than 10 MB
+- Videos longer than five minutes
+- Receipts from last month
+
+Use local deterministic filtering and local visual search technologies.
+
+Do not use cloud language models.
+
+Provide a functional advanced filter builder even when natural-language parsing is limited.
+
+# 80. ADVANCED FAVORITES AND CUSTOM ALBUMS
+
+Improve Favorites and custom album functionality.
+
+Allow users to:
+
+- Create unlimited practical local virtual albums
+- Create physical folders where authorized
+- Customize album covers
+- Pin albums
+- Hide albums
+- Reorder albums
+- Group albums into collections
+- Create nested virtual collections
+- Assign descriptions
+- Add custom tags
+- Add multiple media files
+- Remove media without deleting originals
+- Search album contents
+- Export selected album media
+
+Provide optional smart album rules.
+
+Examples:
+
+- All favorite videos
+- Camera photos from 2025
+- Photos of a named person
+- Screenshots from the last 30 days
+- Videos longer than ten minutes
+- Photos captured in a selected city
+- All Motion Photos
+
+Smart albums must update automatically.
+
+# 81. ADDITIONAL MARKET-DIFFERENTIATING FEATURES
+
+Implement the following additional features to make the gallery more competitive.
+
+## 81.1 Metadata Editor
+
+- View EXIF metadata
+- Edit supported capture dates
+- Edit descriptions
+- Edit local tags
+- Modify supported GPS metadata with explicit authorization
+- Remove GPS metadata
+- Export metadata
+- Copy metadata
+- Batch metadata operations where safe
+
+Clearly distinguish local catalog metadata from original embedded metadata.
+
+## 81.2 Batch Media Toolkit
+
+- Batch rename
+- Batch resize
+- Batch compress
+- Batch convert
+- Batch rotate
+- Batch watermark
+- Batch remove location metadata
+- Batch add tags
+- Batch move
+- Batch copy
+
+Provide preview and confirmation for all destructive operations.
+
+## 81.3 Image Comparison
+
+- Compare two or more photos
+- Synchronized zoom
+- Side-by-side view
+- Before-and-after comparison
+- File size comparison
+- Resolution comparison
+- Metadata comparison
+
+## 81.4 QR and Barcode Tools
+
+- Detect QR Codes from local images
+- Detect supported barcode formats
+- Copy decoded content
+- Display decoded content
+- Open links only after user confirmation
+- Share decoded information
+
+Do not automatically open unknown QR Code links.
+
+## 81.5 Private Sharing
+
+Provide privacy-aware export and sharing options:
+
+- Remove GPS metadata
+- Remove selected EXIF fields
+- Reduce image resolution
+- Compress media
+- Remove embedded descriptions where supported
+- Apply permanent privacy masks
+- Share edited copies rather than originals
+- Preview the outgoing media
+
+## 81.6 Document Viewer Mode
+
+Optimize browsing of document images.
+
+Support:
+
+- Fit width
+- Read mode
+- High contrast
+- Perspective correction
+- Document crop
+- Text extraction
+- Copy text
+- Convert image to PDF
+- Multi-page document collections
+
+## 81.7 Advanced Slideshow
+
+- Select albums
+- Select individual media
+- Adjustable interval
+- Random order
+- Chronological order
+- Repeat
+- Fullscreen mode
+- Local background music
+- Transition selection
+- Keep screen awake while viewing
+
+## 81.8 Media Organization History
+
+Maintain a local, privacy-conscious history of supported organizational operations.
+
+Examples:
+
+- Album creation
+- Album membership changes
+- Media moves
+- Media renames
+- Favorite changes
+- Archive changes
+
+Provide undo for reversible operations.
+
+Do not claim permanently deleted media can be recovered.
+
+## 81.9 Global Trash Protection
+
+Add configurable safeguards:
+
+- Confirm bulk deletion
+- Protect favorites from automatic cleanup selection
+- Protect specified albums
+- Protect specified media
+- Require authentication for permanent deletion if enabled
+- Warn before deleting the final known local copy
+
+## 81.10 Local Library Migration
+
+Support user-initiated migration of application organization data between devices.
+
+Allow:
+
+- Export settings
+- Import settings
+- Export album definitions
+- Restore album organization
+- Export permitted user tags
+- Export favorites
+- Import compatible local catalog data
+
+Use secure local transfer mechanisms.
+
+Do not automatically export sensitive biometric representations.
+
+## 81.11 Offline Mode
+
+Add an explicit Offline Mode or equivalent privacy control.
+
+When enabled:
+
+- Pause cloud backup.
+- Prevent optional online integrations from initiating requests.
+- Disable external visual search actions until the user explicitly exits Offline Mode.
+- Keep all core gallery features available.
+- Keep local editing available.
+- Keep local search available.
+- Keep local categorization available.
+
+## 81.12 Widgets and Shortcuts
+
+Where supported, provide:
+
+- Favorite Photos widget
+- Memories widget
+- Recent Photos widget
+- Open Gallery shortcut
+- Open Camera shortcut
+- Open Search shortcut
+- Open Favorites shortcut
+- Open Recently Added shortcut
+
+Never display Private Locker contents in widgets or shortcuts.
+
+## 81.13 Additional Viewing Tools
+
+- Display original image resolution
+- Fullscreen pixel-level zoom
+- Image histogram
+- Optional capture information overlay
+- Orientation lock
+- Screen brightness control within viewer where appropriate
+- Video subtitle support
+- Video playback speed
+- Loop video
+- Picture-in-picture
+- Save video frame
+- Immersive slideshow mode
+
+# 82. UPDATED SETTINGS
+
+Expand application Settings to include:
+
+## Gallery Appearance
+
+- Theme
+- AMOLED theme
+- Dynamic colors
+- Grid columns
+- Thumbnail spacing
+- Album layout
+- Album cover preferences
+- Timeline mode
+- Date grouping
+- Animation preferences
+
+## Album Management
+
+- Pinned albums
+- Hidden albums
+- Custom albums
+- Album exclusions
+- Smart album preferences
+- Media type visibility
+
+## Media Playback
+
+- GIF autoplay
+- Motion Photo autoplay
+- Video autoplay
+- Default video speed
+- Loop playback
+- Audio preferences
+
+## Local Media Organization
+
+- Face grouping
+- Pet grouping
+- Smart Categories
+- OCR
+- Location organization
+- Memories
+- Similar media detection
+- Background indexing
+- Rebuild local indexes
+
+## Private Locker
+
+- Authentication methods
+- Face authentication where supported
+- Fingerprint authentication
+- App-specific PIN
+- App-specific password
+- App-specific pattern
+- Auto-lock timeout
+- Screenshot protection
+- Encrypted export
+- Recovery information
+
+## Backup and Restore
+
+- Google Drive
+- Google Photos availability
+- Local backup
+- Backup folders
+- Backup media types
+- Automatic backup
+- Network restrictions
+- Charging restrictions
+- Backup history
+- Restore options
+
+## Cleanup
+
+- Duplicate detection
+- Similar photos
+- Large files
+- Old screenshots
+- Protected albums
+- Recently Deleted retention
+- Cleanup exclusions
+
+## Editing
+
+- Default export format
+- Default export quality
+- Preserve metadata
+- Remove location metadata
+- Default save destination
+- Preserve originals
+- Watermark templates
+
+## Privacy
+
+- Offline Mode
+- Permission management
+- External integration consent
+- Clear search history
+- Clear processing indexes
+- Delete facial representations
+- Delete pet grouping representations
+- Delete extracted text
+- Backup exclusions
+- Privacy policy
+
+# 83. PERFORMANCE AND RESOURCE REQUIREMENTS
+
+The expanded feature set must not result in a bloated, slow, unstable application.
+
+Create a modular architecture.
+
+Load advanced components only when required.
+
+Separate:
+
+- Core gallery
+- Media viewer
+- Search
+- Local indexing
+- Face grouping
+- Pet grouping
+- Smart Categories
+- Photo editing
+- Video editing
+- Private Locker
+- Backup providers
+- Motion Photo support
+- Creation tools
+
+Implement resource-aware processing.
+
+The normal photo grid must never wait for advanced indexing.
+
+The normal gallery must remain usable when:
+
+- Backup is running
+- Face grouping is running
+- Smart Categories are being processed
+- OCR is running
+- Duplicate detection is running
+- Thumbnail generation is running
+- A video export is running in an allowed background workflow
+
+Provide:
+
+- Lazy initialization
+- Bounded caches
+- Adaptive worker counts
+- Memory-aware image decoding
+- Resumable processing
+- Cancellation
+- Job prioritization
+- Low-battery safeguards
+- Thermal safeguards
+- Low-storage safeguards
+
+Use CPU fallback where technically feasible.
+
+Avoid loading all processing models simultaneously.
+
+Support low-end Android devices through capability-based feature degradation.
+
+Basic gallery operation must not depend on advanced hardware.
+
+# 84. MANDATORY ADDITIONAL RESEARCH REFERENCES
+
+Research the latest official documentation before implementing external integrations or security-sensitive operations.
+
+Google Photos default gallery integration:
+
+https://support.google.com/photos/answer/14216276
+
+Google Photos backup:
+
+https://support.google.com/photos/answer/6193313
+
+Google Photos API changes:
+
+https://developers.google.com/photos/support/updates
+
+Google Photos API policies:
+
+https://developers.google.com/photos/support/api-policy
+
+Google Photos Partner Program:
+
+https://developers.google.com/photos/partner-program/overview
+
+Google Drive authorization:
+
+https://developers.google.com/workspace/drive/api/guides/api-specific-auth
+
+Google Drive uploads:
+
+https://developers.google.com/workspace/drive/api/guides/manage-uploads
+
+Google Lens:
+
+https://support.google.com/photos/answer/7539151
+
+https://lens.google/
+
+Android Motion Photo format:
+
+https://developer.android.com/media/platform/motion-photo-format
+
+Android biometric authentication:
+
+https://developer.android.com/identity/sign-in/biometric-auth
+
+Android media storage:
+
+https://developer.android.com/training/data-storage/shared/media
+
+Android partial photo access:
+
+https://developer.android.com/about/versions/14/changes/partial-photo-video-access
+
+Research additional sources as necessary.
+
+These references define relevant platform capabilities and restrictions, not mandatory technology choices.
+
+# 85. UPDATED IMPLEMENTATION PRIORITIES
+
+PRIORITY 0 — CORE PRODUCT
+
+- Application architecture
+- Android permissions
+- Media discovery
+- Photos timeline
+- Six pinned albums
+- More Albums
+- Adjustable grid
+- Day, Month, Year browsing
+- Photo viewer
+- Video player
+- Physical and virtual album management
+
+PRIORITY 1 — PRIMARY INTELLIGENT ORGANIZATION
+
+- People grouping
+- Pet grouping
+- Smart Categories
+- Universal Search
+- OCR
+- Map album
+- Motion Photos
+- Memories
+
+PRIORITY 2 — PRIVACY AND STORAGE
+
+- Private Locker
+- Biometric authentication
+- PIN/password/pattern authentication
+- Hidden Albums
+- Cleanup Suggestions
+- Duplicate detection
+- Recently Deleted
+- Storage dashboard
+
+PRIORITY 3 — ADVANCED EDITING
+
+- Professional Photo Editor
+- Professional Video Editor
+- Markup
+- Text
+- Stickers
+- Watermarks
+- Blur and Pixelation
+- Retouch
+- Eraser
+- Manual restoration
+- Batch editing
+- Export engine
+
+PRIORITY 4 — EXTERNAL INTEGRATIONS
+
+- Google Drive Backup
+- Google Drive Restore
+- Unified Backup Center
+- Local Backup
+- Google Photos authorized integration or fallback
+- Google Lens supported integration or fallback
+
+PRIORITY 5 — COMPETITIVE ADDITIONAL FEATURES
+
+- Create Studio
+- Collage
+- Slideshow
+- GIF Maker
+- Screenshot Stitching
+- PDF Creation
+- Metadata Toolkit
+- Privacy Sharing
+- Image Comparison
+- Widgets
+- Shortcuts
+- Local Library Migration
+
+PRIORITY 6 — PRODUCTION QUALITY
+
+- Performance optimization
+- Battery optimization
+- Low-RAM device support
+- Security testing
+- Compatibility testing
+- Accessibility
+- Full integration testing
+- Release build generation
+
+Adjust implementation sequencing only when justified by technical dependencies.
+
+# 86. ADDITIONAL ACCEPTANCE TESTS
+
+Verify the following scenarios before declaring the expanded product complete.
+
+1. The Albums screen displays the six required pinned albums in the specified order.
+
+2. More Albums dynamically discovers actual authorized device folders.
+
+3. Featured contains People & Pets, Smart Categories, and Memories.
+
+4. Media Types contains Motion Photos and GIFs.
+
+5. More contains Private Locker, Cleanup Suggestions, and Recently Deleted.
+
+6. The user can smoothly change the photo grid between one and eight columns.
+
+7. Changing grid density preserves the current viewing position.
+
+8. Years, Months, and Days navigation correctly displays corresponding media.
+
+9. A supported Motion Photo plays its embedded video.
+
+10. Motion Photo editing does not silently destroy embedded motion content.
+
+11. The Map album groups media using actual available capture locations.
+
+12. People grouping creates meaningful anonymous person collections without internet access.
+
+13. Users can name, rename, merge, and correct person groups.
+
+14. Smart Categories work without cloud processing.
+
+15. Weekly, monthly, annual, and historical Memories are generated locally.
+
+16. Private Locker contents are encrypted and excluded from ordinary gallery views.
+
+17. Supported fingerprint and face authentication work through Android authentication.
+
+18. PIN, password, and pattern access work according to the configured secure authentication strategy.
+
+19. Unsupported biometrics produce a secure fallback.
+
+20. Exact duplicate detection works for both photos and videos.
+
+21. Cleanup Suggestions never automatically delete originals.
+
+22. Recently Deleted correctly restores recoverable media.
+
+23. The Photo Editor performs every implemented adjustment locally.
+
+24. The Photo Editor supports markup, text, stickers, watermark, blur, and pixelation.
+
+25. Manual eraser and restoration operations produce genuine editable results.
+
+26. Photo export preserves the original source by default.
+
+27. The Video Editor supports trimming, splitting, cropping, filters, overlays, audio, and export.
+
+28. Interrupted or failed exports do not damage source media.
+
+29. Google Drive backup works using authorized test credentials and supported scopes.
+
+30. Google Drive restore correctly restores backed-up media.
+
+31. Google Photos integration displays its true availability and restrictions.
+
+32. External Google Photos handoff is not falsely reported as a confirmed backup.
+
+33. Google Lens opens through a supported integration where available.
+
+34. Unsupported Google Lens integration provides an honest fallback.
+
+35. Disabling cloud backup leaves every core gallery feature operational.
+
+36. Offline Mode prevents optional external network operations.
+
+37. Private media is excluded from ordinary cloud backup.
+
+38. Hidden albums are not falsely represented as encrypted private media.
+
+39. The core gallery remains usable on memory-constrained Android devices.
+
+40. Every visible button performs a genuine supported action.
+
+# 87. FINAL DEVELOPMENT INSTRUCTIONS
+
+Merge all requirements from this feature expansion into the original application specification.
+
+Do not remove previously specified capabilities.
+
+Resolve conflicting requirements using this updated specification.
+
+Update:
+
+- Product requirements
+- Feature parity matrix
+- Application architecture
+- Screen hierarchy
+- Navigation design
+- Data architecture
+- Permission strategy
+- Security architecture
+- Privacy policy
+- Offline functionality strategy
+- Backup integration strategy
+- Photo editing architecture
+- Video editing architecture
+- Device compatibility matrix
+- Development roadmap
+- Testing requirements
+- Release requirements
+
+Do not stop after research, planning, or creating UI mockups.
+
+Proceed with real implementation.
+
+Do not ask the user to choose a technology stack.
+
+Do not introduce unnecessary technical complexity.
+
+If an external integration is unavailable because of provider policies, missing credentials, partnership requirements, or device limitations:
+
+- Document the precise blocker.
+- Implement an officially supported fallback.
+- Do not fabricate successful integration.
+- Continue developing all independent functionality.
+
+Use independent branding and a polished visual identity.
+
+The application must look and feel familiar to users of Google Photos and OnePlus Gallery while providing its own distinctive capabilities.
+
+The final product must be:
+
+- Beautiful
+- Fast
+- Responsive
+- Highly customizable
+- Privacy-focused
+- Offline-first
+- Secure
+- Feature-rich
+- Compatible with a broad range of Android devices
+- Suitable for public release
+
+The goal is not merely to build another image gallery.
+
+The goal is to build an all-in-one Android media management platform that combines intelligent local organization, professional editing, secure private storage, flexible backup, powerful search, and exceptional everyday usability.

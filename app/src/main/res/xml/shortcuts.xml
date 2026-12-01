@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_search"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_search">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.luminagallery.qxvmtk"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="lumina_shortcut" android:value="search" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_favorites"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_favorites">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.luminagallery.qxvmtk"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="lumina_shortcut" android:value="favorites" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_recent"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_recent">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.luminagallery.qxvmtk"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="lumina_shortcut" android:value="recent" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_camera"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_camera">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.aistudio.luminagallery.qxvmtk"
+            android:targetClass="com.example.MainActivity">
+            <extra android:name="lumina_shortcut" android:value="camera" />
+        </intent>
+    </shortcut>
+</shortcuts>
