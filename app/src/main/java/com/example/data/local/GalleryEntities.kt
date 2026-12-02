@@ -163,19 +163,67 @@ data class PrivateVaultItemEntity(
     val height: Int = 0,
     val durationMillis: Long = 0L,
     val isMotionPhoto: Boolean = false,
-    val addedAtMillis: Long = System.currentTimeMillis()
+    val addedAtMillis: Long = System.currentTimeMillis(),
+    val originalBucketId: String = "",
+    val originalBucketName: String = "",
+    val isFavorite: Boolean = false
+)
+
+@Entity(tableName = "creation_records")
+data class CreationRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val mediaId: Long? = null,
+    val outputUri: String,
+    val displayName: String,
+    val mimeType: String,
+    val creationType: String, // CreationType.id
+    val sourceMediaIdsCsv: String = "",
+    val outputPath: String = "",
+    val createdAtMillis: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "document_classifications")
+data class DocumentClassificationEntity(
+    @PrimaryKey val mediaId: Long,
+    val categoryId: String, // DocumentCategory.id
+    val confidence: Float = 0.7f,
+    val sourceLevel: String = "RULES", // OCR, RULES, SCORER, USER
+    val isUserVerified: Boolean = false,
+    val updatedAtMillis: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "local_models")
+data class LocalModelEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val modelType: String, // TEXT, VISION
+    val repoId: String,
+    val fileName: String,
+    val mmprojFileName: String = "",
+    val quantization: String = "Q4_K_M",
+    val sizeBytes: Long = 0L,
+    val estimatedRamMb: Int = 600,
+    val localPath: String = "",
+    val mmprojLocalPath: String = "",
+    val sha256: String = "",
+    val status: String = "NOT_DOWNLOADED", // NOT_DOWNLOADED, DOWNLOADING, PAUSED, DOWNLOADED, CORRUPT, FAILED
+    val downloadedBytes: Long = 0L,
+    val isCustomImport: Boolean = false,
+    val isEnabled: Boolean = false,
+    val compatibilityNote: String = "",
+    val updatedAtMillis: Long = System.currentTimeMillis()
 )
 
 @Entity(tableName = "backup_records")
 data class BackupRecordEntity(
-    @PrimaryKey val recordKey: String, // "$provider:$mediaId"
+    @PrimaryKey val recordKey: String,
     val mediaId: Long,
     val displayName: String,
-    val provider: String, // GOOGLE_DRIVE, LOCAL_BACKUP, SAF_EXTERNAL
+    val provider: String,
     val remoteFileId: String,
     val localSha256: String,
     val sizeBytes: Long,
-    val status: String, // COMPLETED, FAILED, PENDING
+    val status: String,
     val errorMessage: String = "",
     val backedUpAtMillis: Long = System.currentTimeMillis()
 )
@@ -201,7 +249,7 @@ data class SearchHistoryEntity(
 data class EditorPresetEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
-    val presetType: String, // PHOTO_FILTER, WATERMARK
+    val presetType: String,
     val configJson: String,
     val createdAtMillis: Long = System.currentTimeMillis()
 )

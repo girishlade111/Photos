@@ -10,8 +10,77 @@ enum class MediaKind {
     RAW
 }
 
-enum class ThemePreference {
-    SYSTEM, LIGHT, DARK, AMOLED
+enum class ThemePreference(val label: String) {
+    SYSTEM("System"),
+    LIGHT("Light"),
+    DARK("Dark"),
+    AMOLED("AMOLED Black")
+}
+
+enum class AccentMode(val label: String) {
+    DEFAULT("Default Blue"),
+    DYNAMIC("Dynamic Color"),
+    CURATED("Curated Preset"),
+    CUSTOM("Custom Color")
+}
+
+enum class CuratedAccent(val label: String, val previewHex: Long) {
+    BLUE("Blue", 0xFF1A73E8),
+    GREEN("Green", 0xFF1E8E3E),
+    PURPLE("Purple", 0xFF7B57E0),
+    PINK("Pink", 0xFFD81B60),
+    ORANGE("Orange", 0xFFE37400),
+    TEAL("Teal", 0xFF00897B),
+    NEUTRAL("Neutral Gray", 0xFF5F6368)
+}
+
+enum class PrivateAlbumVisibility(val label: String, val description: String) {
+    VISIBLE("Visible in Albums", "Shown inside the More section on the Albums tab."),
+    HIDDEN_FROM_ALBUMS("Hidden from Albums", "Hidden from Albums. Always accessible from Privacy & Security settings."),
+    GESTURE_ACCESS("Gesture Access", "Hidden from Albums. Long-press the Albums title or open from Privacy & Security settings.")
+}
+
+enum class CreationType(val id: String, val label: String) {
+    EDITED_PHOTO("edited_photo", "Edited Photos"),
+    EDITED_VIDEO("edited_video", "Edited Videos"),
+    COLLAGE("collage", "Collages"),
+    GIF("gif", "GIFs"),
+    MOVIE("movie", "Movies"),
+    STITCH("stitch", "Stitches"),
+    PDF("pdf", "PDFs"),
+    CONTACT_SHEET("contact_sheet", "Contact Sheets"),
+    EXTRACTED_FRAME("extracted_frame", "Extracted Frames"),
+    BATCH_EXPORT("batch_export", "Batch Exports"),
+    OTHER("other", "Other Creations");
+
+    companion object {
+        fun fromId(id: String): CreationType = entries.firstOrNull { it.id == id } ?: OTHER
+    }
+}
+
+enum class DocumentCategory(val id: String, val label: String) {
+    SCREENSHOTS("screenshots", "Screenshots"),
+    IDENTITY("identity", "Identity"),
+    RECEIPTS("receipts", "Receipts"),
+    INVOICES_BILLS("invoices_bills", "Invoices & Bills"),
+    PAYMENT_BANKING("payment_banking", "Payment & Banking"),
+    NOTES("notes", "Notes"),
+    BOOKS_STUDY("books_study", "Books & Study Material"),
+    FORMS_APPLICATIONS("forms_applications", "Forms & Applications"),
+    CERTIFICATES("certificates", "Certificates"),
+    TICKETS_BOOKINGS("tickets_bookings", "Tickets & Bookings"),
+    EVENT_INFO("event_info", "Event Information"),
+    MENUS("menus", "Menus"),
+    RECIPES("recipes", "Recipes"),
+    WORK_OFFICE("work_office", "Work & Office"),
+    MEDICAL_HEALTH("medical_health", "Medical & Health"),
+    SOCIAL_CHATS("social_chats", "Social & Chats"),
+    QR_BARCODES("qr_barcodes", "QR & Barcodes"),
+    OTHER_DOCUMENTS("other_documents", "Other Documents");
+
+    companion object {
+        fun fromId(id: String): DocumentCategory = entries.firstOrNull { it.id == id } ?: OTHER_DOCUMENTS
+    }
 }
 
 enum class TimelineMode {
@@ -109,7 +178,19 @@ data class MediaItem(
     val is8kVideo: Boolean get() = isVideo && maxOf(width, height) >= 7680
     val isLongVideo: Boolean get() = isVideo && durationMillis >= 5 * 60 * 1000L
     val isShortVideo: Boolean get() = isVideo && durationMillis in 1L..30_000L
-    val effectiveDateMillis: Long get() = if (dateTakenMillis > 0L) dateTakenMillis else if (dateModifiedMillis > 0L) dateModifiedMillis else dateAddedMillis
+
+    /**
+     * Date priority:
+     * 1. Valid original capture date (dateTakenMillis)
+     * 2. Date added (dateAddedMillis)
+     * 3. Modification date only when better metadata is unavailable
+     */
+    val effectiveDateMillis: Long
+        get() = when {
+            dateTakenMillis > 0L -> dateTakenMillis
+            dateAddedMillis > 0L -> dateAddedMillis
+            else -> dateModifiedMillis
+        }
 }
 
 data class AlbumCollection(

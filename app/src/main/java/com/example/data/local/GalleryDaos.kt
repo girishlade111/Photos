@@ -66,6 +66,9 @@ interface GalleryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPinnedCover(cover: PinnedCoverOverrideEntity)
 
+    @Query("DELETE FROM pinned_cover_overrides")
+    suspend fun clearPinnedCovers()
+
     // People & Pets
     @Query("SELECT * FROM person_groups ORDER BY isMe DESC, name ASC, id ASC")
     fun observePersonGroups(): Flow<List<PersonGroupEntity>>
@@ -141,7 +144,7 @@ interface GalleryDao {
     @Query("DELETE FROM memory_media_cross_ref WHERE memoryId = :memoryId AND mediaId = :mediaId")
     suspend fun removeMediaFromMemory(memoryId: String, mediaId: Long)
 
-    // Private Locker Vault
+    // Unified Private Album Vault
     @Query("SELECT * FROM private_vault_albums ORDER BY createdAtMillis DESC")
     fun observeVaultAlbums(): Flow<List<PrivateVaultAlbumEntity>>
 
@@ -160,8 +163,56 @@ interface GalleryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertVaultItem(item: PrivateVaultItemEntity): Long
 
+    @Query("UPDATE private_vault_items SET isFavorite = :isFavorite WHERE id = :itemId")
+    suspend fun updateVaultItemFavorite(itemId: Long, isFavorite: Boolean)
+
     @Query("DELETE FROM private_vault_items WHERE id = :itemId")
     suspend fun deleteVaultItem(itemId: Long)
+
+    // Creations Virtual Collection
+    @Query("SELECT * FROM creation_records ORDER BY createdAtMillis DESC")
+    fun observeCreationRecords(): Flow<List<CreationRecordEntity>>
+
+    @Query("SELECT * FROM creation_records ORDER BY createdAtMillis DESC")
+    suspend fun getAllCreationRecords(): List<CreationRecordEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertCreationRecord(record: CreationRecordEntity): Long
+
+    @Query("DELETE FROM creation_records WHERE id = :id")
+    suspend fun deleteCreationRecord(id: Long)
+
+    // Offline Document Classifications (18 categories)
+    @Query("SELECT * FROM document_classifications")
+    fun observeDocumentClassifications(): Flow<List<DocumentClassificationEntity>>
+
+    @Query("SELECT * FROM document_classifications WHERE mediaId = :mediaId")
+    suspend fun getDocumentClassification(mediaId: Long): DocumentClassificationEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertDocumentClassification(classification: DocumentClassificationEntity)
+
+    @Query("DELETE FROM document_classifications WHERE mediaId = :mediaId")
+    suspend fun deleteDocumentClassification(mediaId: Long)
+
+    @Query("DELETE FROM document_classifications WHERE isUserVerified = 0")
+    suspend fun clearAutoDocumentClassifications()
+
+    // Optional Local Models
+    @Query("SELECT * FROM local_models ORDER BY isCustomImport ASC, name ASC")
+    fun observeLocalModels(): Flow<List<LocalModelEntity>>
+
+    @Query("SELECT * FROM local_models")
+    suspend fun getAllLocalModels(): List<LocalModelEntity>
+
+    @Query("SELECT * FROM local_models WHERE id = :id")
+    suspend fun getLocalModel(id: String): LocalModelEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLocalModel(model: LocalModelEntity)
+
+    @Query("DELETE FROM local_models WHERE id = :id")
+    suspend fun deleteLocalModel(id: String)
 
     // Backup Records
     @Query("SELECT * FROM backup_records ORDER BY backedUpAtMillis DESC")

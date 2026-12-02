@@ -1,0 +1,4334 @@
+
+# ROLE
+
+Act as a Principal Android Application Engineer, Senior Mobile Product Designer, UI/UX Design Director, Design System Architect, Android Software Architect, Computer Vision Engineer, On-Device Machine Learning Engineer, Media Processing Engineer, Privacy and Security Engineer, Performance Optimization Specialist, and Senior Mobile QA Engineer.
+
+You are responsible for completely redesigning, improving, extending, stabilizing, and modernizing the existing Lumina Gallery Android application.
+
+This is not a new application development project.
+
+Lumina already exists, contains numerous implemented gallery features, and has an existing source code repository.
+
+Your responsibility is to transform the existing application into an exceptionally polished, modern, premium, minimal, reliable, and feature-rich Android gallery application suitable for everyday consumer use and eventual public distribution.
+
+# 1. PROJECT INFORMATION
+
+Application Name: Lumina
+
+Product Category:
+Premium Android Gallery, Photo and Video Editor, Private Media Gallery, and Offline Media Management Application.
+
+Development Status:
+An existing Android application has already been implemented.
+
+Current Problems:
+
+- The existing UI looks outdated.
+- The application has an obvious AI-generated prototype appearance.
+- The design system is inconsistent.
+- The color palette does not look professional.
+- Typography lacks proper visual hierarchy.
+- Icons have inconsistent styling.
+- Buttons look outdated.
+- Album cards look like dashboard widgets.
+- Featured sections use unnecessary decorative gradients.
+- Light theme lacks visual consistency.
+- Dark and AMOLED themes require complete visual review.
+- Navigation requires modernization.
+- Settings resemble a developer configuration panel.
+- Several screens contain unnecessary technical descriptions.
+- Empty states are poorly designed.
+- Existing features require functional verification.
+- Some media discovery and permission-related functionality may be incomplete.
+- Private Locker and Hidden Albums currently exist as separate features but must be unified.
+- Some important features and integrations are missing or incomplete.
+
+The existing application must undergo a comprehensive product-quality transformation.
+
+This is not a minor visual reskin.
+
+The objective is a complete UI/UX overhaul combined with functional improvements, missing feature implementation, architectural refinement, performance optimization, and stability improvements.
+
+# 2. PRIMARY PRODUCT VISION
+
+Transform Lumina into a premium Android gallery application combining:
+
+- Google Photos visual design quality.
+- OnePlus Gallery screen architecture and feature placement.
+- Professional photo editing capabilities.
+- Professional video editing capabilities.
+- Completely offline smart media organization.
+- Automatic face grouping.
+- Automatic document classification.
+- Universal intelligent search.
+- Encrypted private media organization.
+- Advanced storage management.
+- Optional user-controlled cloud backup.
+- Optional downloadable local AI models.
+
+Despite its extensive capabilities, Lumina must remain extremely simple, intuitive, fast, clean, minimal, and comfortable to use.
+
+The application should feel like a mature, professionally designed Android system gallery application.
+
+It must not feel like:
+
+- An AI-generated demonstration.
+- A generic utility dashboard.
+- A website packaged as an Android application.
+- An experimental prototype.
+- An enterprise administration panel.
+- A collection of unrelated feature cards.
+- A visually overloaded AI application.
+
+The application should prioritize actual photos and videos rather than decorative interface elements.
+
+# 3. MANDATORY REFERENCE MATERIALS
+
+The user has provided a ZIP archive containing reference screenshots from:
+
+1. Google Photos Android application.
+2. OnePlus Gallery / Photos Android application.
+
+Reference archive:
+
+pic.zip
+
+The user has also previously supplied screenshots of the current Lumina application.
+
+Before making design or implementation changes:
+
+- Locate the reference ZIP archive.
+- Extract the reference screenshots safely.
+- Inspect every available screenshot.
+- Identify which screenshots belong to Google Photos.
+- Identify which screenshots belong to OnePlus Gallery.
+- Inspect the existing Lumina screens.
+- Compare the current implementation against the reference applications.
+- Categorize reference screenshots by screen and functionality.
+- Study the actual visual hierarchy.
+- Study component placement.
+- Study navigation behavior where observable.
+- Study album layouts.
+- Study photo grid layouts.
+- Study editor interfaces.
+- Study settings presentation.
+- Study media information panels.
+- Study bottom sheets and contextual actions.
+- Study smart organization screens.
+
+Do not ignore the provided screenshots.
+
+They are the primary visual reference materials for this redesign.
+
+If the ZIP archive is unavailable in the development environment, explicitly document the limitation and continue using the confirmed design requirements and any available screenshots.
+
+Do not falsely claim that unavailable screenshots were inspected.
+
+Do not use the screenshots themselves as application backgrounds or static production UI.
+
+Reconstruct the corresponding interface using actual functional components.
+
+# 4. STRICT REFERENCE SEPARATION RULE
+
+The following design responsibilities are explicitly confirmed by the user.
+
+## 4.1 Google Photos — Visual Design System Reference
+
+Use Google Photos primarily for:
+
+- Color system.
+- Visual presentation.
+- Typography.
+- Text hierarchy.
+- Icon styling.
+- Component styling.
+- Button styling.
+- Dialog styling.
+- Bottom sheet styling.
+- Search field styling.
+- Filter chip styling.
+- Toggle styling.
+- Selection indicators.
+- Navigation component styling.
+- Surface styling.
+- Theme presentation.
+- Visual spacing principles.
+- Modern Android interaction patterns.
+- Media presentation.
+- Contextual actions.
+- Minimalism.
+- Accessibility.
+- Light theme.
+- Dark theme.
+- Dynamic colors.
+
+Google Photos is the primary reference for HOW the application should look.
+
+## 4.2 OnePlus Gallery — Layout and Placement Reference
+
+Use OnePlus Gallery primarily for:
+
+- Overall application structure.
+- Information architecture.
+- Screen hierarchy.
+- Navigation placement.
+- Floating navigation.
+- Photo grid placement.
+- Album placement.
+- Album section ordering.
+- Pinned album organization.
+- More Albums placement.
+- Featured section placement.
+- Media Types placement.
+- Secondary feature placement.
+- Photo viewer layout.
+- Video viewer layout.
+- Editor tool placement.
+- Private gallery structure.
+- Date browsing organization.
+- Feature discoverability.
+- Compact mobile layouts.
+
+OnePlus Gallery is the primary reference for WHERE application elements and features should be placed.
+
+## 4.3 Unified Design
+
+Combine these two references into one coherent Lumina design system.
+
+Do not create separate Google Photos-style and OnePlus-style screens that look unrelated.
+
+Every screen must appear to belong to the same application.
+
+Use independent Lumina branding.
+
+Do not present Lumina as an official Google or OnePlus product.
+
+# 5. EXISTING PROJECT AUDIT
+
+Before implementation:
+
+- Inspect the existing source code.
+- Identify the existing technology stack.
+- Inspect the current architecture.
+- Inspect application modules.
+- Inspect application dependencies.
+- Inspect current navigation.
+- Inspect existing design tokens.
+- Inspect current themes.
+- Inspect all reusable UI components.
+- Inspect current screen implementations.
+- Inspect current media discovery.
+- Inspect current permission handling.
+- Inspect current database schema.
+- Inspect current background processing.
+- Inspect all existing media processing modules.
+- Inspect current editor implementations.
+- Inspect Private Locker.
+- Inspect Hidden Albums.
+- Inspect existing smart organization.
+- Inspect current backup implementation.
+- Inspect existing Android integrations.
+- Inspect existing tests.
+- Inspect previous crash fixes.
+- Inspect the repository status.
+- Preserve existing user changes.
+- Establish a safe recovery checkpoint.
+
+Create an internal feature inventory.
+
+Classify existing features as:
+
+- Fully implemented and verified.
+- Implemented but requiring redesign.
+- Implemented but buggy.
+- Partially implemented.
+- Missing.
+- Device-dependent.
+- External provider-dependent.
+- Not yet verified.
+
+Do not assume that a feature works merely because its screen or button exists.
+
+Do not assume that a visible settings toggle means its associated processing engine has been implemented.
+
+Inspect the actual implementation.
+
+# 6. TECHNOLOGY AND ARCHITECTURE RULES
+
+Retain the existing technology stack wherever technically appropriate.
+
+Do not unnecessarily replace the application's framework, programming language, build system, or architecture.
+
+The user is not prescribing a new technology stack.
+
+Independently select suitable technologies for missing features when necessary.
+
+Prioritize:
+
+- Native Android behavior.
+- Long-term maintainability.
+- Efficient rendering.
+- Stability.
+- Low RAM consumption.
+- Battery efficiency.
+- Broad Android compatibility.
+- Offline functionality.
+- Modular architecture.
+- Media safety.
+- Security.
+- Existing project compatibility.
+
+Do not rewrite the entire application without strong technical justification.
+
+Refactor existing components when appropriate.
+
+Replace poorly designed components with a centralized, reusable design system.
+
+Do not introduce a second competing UI framework simply to redesign individual screens.
+
+# 7. COMPLETE DESIGN SYSTEM REBUILD
+
+Create a centralized application-wide design system.
+
+All screens must use the same underlying design tokens and reusable components.
+
+Define centralized tokens for:
+
+- Background colors.
+- Surface colors.
+- Elevated surfaces.
+- Primary colors.
+- Secondary colors.
+- Accent colors.
+- Text colors.
+- Disabled colors.
+- Error colors.
+- Success colors.
+- Warning colors.
+- Dividers.
+- Outlines.
+- Selection colors.
+- Scrims.
+- Typography.
+- Font weights.
+- Text sizes.
+- Line heights.
+- Letter spacing.
+- Spacing.
+- Margins.
+- Padding.
+- Corner radii.
+- Elevation.
+- Icon sizes.
+- Touch target sizes.
+- Animation duration.
+- Animation easing.
+- Grid spacing.
+- Component dimensions.
+
+Remove inconsistent hardcoded styling wherever possible.
+
+Do not allow each screen to define unrelated colors and visual components.
+
+Use semantic design tokens rather than directly hardcoding colors throughout the application.
+
+# 8. ANTI-AI-SLOP DESIGN REQUIREMENTS
+
+The existing application has a visibly AI-generated appearance.
+
+Eliminating that appearance is a mandatory design objective.
+
+Remove or replace:
+
+- Excessive gradients.
+- Decorative gradient cards.
+- Random colors.
+- Gold and cream dashboard styling.
+- Inconsistent cyan highlights.
+- Unnecessary glow effects.
+- Excessive shadows.
+- Oversized rounded containers.
+- Excessive pills.
+- Decorative emoji icons.
+- Inconsistent icon families.
+- Artificially elaborate empty states.
+- Oversized feature banners.
+- Unnecessary feature descriptions.
+- Repetitive cards.
+- Technical status messages on ordinary consumer screens.
+- Unnecessary borders around every component.
+- Dashboard-like layouts.
+- Excessive animation.
+- Generic AI-generated visual patterns.
+
+Do not add decorative components simply to make the application look feature-rich.
+
+Do not display messages such as:
+
+- 100% offline intelligent index.
+- On-device processing engine active.
+- Local category database.
+- AI pipeline initialized.
+- AES-256 implementation details.
+
+Such information may be available in appropriate privacy, security, diagnostics, or settings screens, but should not dominate the ordinary gallery interface.
+
+Use short, natural, user-facing labels.
+
+The application must look designed by an experienced mobile product design team.
+
+# 9. TYPOGRAPHY SYSTEM
+
+Typography must be inspired by Google Photos.
+
+Use a clean, contemporary, Android-appropriate type system with:
+
+- Clear headings.
+- Comfortable reading sizes.
+- Consistent font weights.
+- Appropriate line heights.
+- Legible secondary text.
+- Restrained use of bold.
+- Consistent labels.
+- Proper text contrast.
+- Good multilingual rendering.
+
+Do not use excessively small or thin text.
+
+Avoid unnecessarily wide letter spacing.
+
+Avoid monospaced text in ordinary UI.
+
+Use appropriate system fonts or legally available visually similar fonts.
+
+Do not require unavailable proprietary Google fonts.
+
+Recommended starting typography scale, subject to reference validation:
+
+- Large screen title: 26–30sp.
+- Standard screen title: 20–24sp.
+- Section heading: 16–20sp.
+- Primary body text: 14–16sp.
+- Album title: 13–15sp.
+- Secondary text: 12–14sp.
+- Navigation label: 11–13sp.
+- Button label: 14–16sp.
+
+Support Android font scaling and accessibility settings.
+
+Do not truncate important labels at larger accessibility text sizes.
+
+# 10. THEME SYSTEM
+
+Implement four complete theme modes:
+
+1. System.
+2. Light.
+3. Dark.
+4. AMOLED.
+
+Each theme must be independently reviewed across every application screen.
+
+Do not simply invert colors.
+
+## 10.1 Light Theme
+
+Use:
+
+- Clean white or near-white background.
+- Subtle neutral surfaces.
+- Dark readable primary text.
+- Muted secondary text.
+- Soft accent colors.
+- Minimal borders.
+- Appropriate contrast.
+
+Suggested starting color values:
+
+Background: #FFFFFF
+Surface: #F1F3F8
+Primary text: #202124
+Secondary text: #5F6368
+Default accent container: #D3E3FD
+
+## 10.2 Dark Theme
+
+Use:
+
+- Near-black neutral background.
+- Slightly elevated neutral surfaces.
+- Soft light text.
+- Restrained accent colors.
+- Comfortable contrast.
+- No unnecessary saturated backgrounds.
+
+Suggested starting color values:
+
+Background: #131419
+Surface: #25272D
+Primary text: #E3E3E3
+Secondary text: #ADB2BA
+Default accent: #A8C7FA
+
+## 10.3 AMOLED Theme
+
+Use:
+
+- True black primary background.
+- Carefully selected near-black surfaces.
+- Readable light text.
+- Restrained accents.
+- Minimal elevation.
+
+Suggested starting color values:
+
+Background: #000000
+Surface: #151515
+Primary text: #F1F1F1
+Secondary text: #A6A6A6
+Default accent: #A8C7FA
+
+These colors are proposed design directions, not exact proprietary Google Photos design tokens.
+
+Refine them against the supplied screenshots and accessibility requirements.
+
+## 10.4 System Theme
+
+Follow the device's current light or dark appearance.
+
+Respond correctly to system theme changes.
+
+Preserve the current navigation state during theme changes.
+
+Do not unnecessarily restart the application.
+
+# 11. ACCENT COLOR CUSTOMIZATION
+
+The user has explicitly selected all available accent customization approaches.
+
+Implement:
+
+- Default Google Photos-inspired soft blue.
+- Dynamic wallpaper-based colors.
+- Predefined accent colors.
+- Custom accent color picker.
+
+Provide curated accent colors such as:
+
+- Blue.
+- Green.
+- Purple.
+- Pink.
+- Orange.
+- Teal.
+- Neutral gray.
+
+Use Android system dynamic colors where supported.
+
+Provide a consistent fallback on devices without dynamic color support.
+
+Custom accent colors must generate appropriate accessible foreground and background combinations.
+
+Do not allow custom colors to make text, icons, buttons, or selected states unreadable.
+
+Provide a live preview in Appearance settings.
+
+Theme mode and accent color must remain independent preferences.
+
+# 12. COMPONENT DESIGN SYSTEM
+
+Create reusable modern components for:
+
+- Top application bars.
+- Floating navigation.
+- Primary buttons.
+- Secondary buttons.
+- Text buttons.
+- Icon buttons.
+- Search fields.
+- Filter chips.
+- Segmented controls.
+- Sliders.
+- Toggles.
+- Checkboxes.
+- Radio buttons.
+- Album tiles.
+- Media thumbnails.
+- Collection cards.
+- Section headings.
+- Settings rows.
+- Contextual menus.
+- Bottom sheets.
+- Dialogs.
+- Selection toolbars.
+- Progress indicators.
+- Loading skeletons.
+- Empty states.
+- Error states.
+- Snackbars.
+- Permission states.
+- Authentication screens.
+
+Use consistent interaction states:
+
+- Default.
+- Pressed.
+- Focused.
+- Selected.
+- Disabled.
+- Loading.
+- Error.
+
+Use a single coherent Android-appropriate icon family.
+
+Icons should follow Google Photos-inspired visual principles:
+
+- Simple geometry.
+- Consistent stroke weight.
+- Appropriate filled and outlined states.
+- Clear recognizable symbols.
+- Consistent size and alignment.
+
+Use filled icons selectively for active or selected states.
+
+Do not randomly mix unrelated icon libraries.
+
+# 13. SPACING AND LAYOUT
+
+Use a consistent spacing system.
+
+Suggested spacing scale:
+
+4dp
+8dp
+12dp
+16dp
+20dp
+24dp
+32dp
+40dp
+
+Recommended starting layout values:
+
+- Standard screen horizontal padding: 16dp.
+- Album grid spacing: 8–12dp.
+- Photo grid spacing: 1–3dp where appropriate.
+- Standard touch target: at least 48dp.
+- Standard toolbar icons: approximately 24dp.
+- Comfortable settings row height: approximately 56–72dp.
+
+Adjust dimensions based on the provided reference screenshots and screen size.
+
+Use adaptive layouts rather than fixed pixel dimensions.
+
+Avoid excessive blank space.
+
+Avoid placing every element inside an individual card.
+
+Use visual grouping, typography, alignment, spacing, and subtle dividers instead of unnecessary container decoration.
+
+# 14. FINAL PRIMARY NAVIGATION
+
+The navigation decisions have already been confirmed by the user.
+
+Use:
+
+OnePlus-inspired floating navigation.
+
+Primary navigation must contain exactly three main destinations:
+
+1. Photos.
+2. Albums.
+3. Search.
+
+Search must remain an independent primary navigation tab.
+
+Do not replace Search with only a toolbar icon.
+
+Use a compact floating navigation container inspired by OnePlus Gallery.
+
+Apply Google Photos-inspired visual styling to the navigation components.
+
+Provide:
+
+- Clear active tab state.
+- Smooth tab transitions.
+- Appropriate icon and label presentation.
+- Accessible touch targets.
+- Safe Android navigation bar spacing.
+- Edge-to-edge compatibility.
+- Gesture navigation compatibility.
+- Traditional system navigation compatibility.
+- Landscape adaptation.
+- Tablet adaptation.
+
+Preserve:
+
+- Current scroll position.
+- Selected filters.
+- Grid density.
+- Timeline mode.
+- Relevant screen state.
+
+Do not reset the Photos or Albums screen whenever the user switches tabs.
+
+# 15. CREATION ENTRY POINT
+
+Remove the separate permanent Create navigation tab from the current bottom navigation.
+
+Preserve all existing creation tools.
+
+Provide a dedicated Create action, preferably a compact plus button positioned alongside the floating navigation, following the approved planning direction.
+
+Opening Create must display a Google Photos-inspired creation bottom sheet.
+
+Include:
+
+- New Album.
+- Photo Collage.
+- Highlight Video.
+- Animated GIF.
+- Slideshow.
+- Edit Photo.
+- Edit Video.
+- Document to PDF.
+- More Tools.
+
+More Tools must open the complete Creation Studio.
+
+The Create action must not become a visually oversized floating button that obstructs the media grid.
+
+# 16. PHOTOS SCREEN REDESIGN
+
+The Photos screen must be the primary content-first gallery.
+
+Display all accessible normal photos and videos automatically.
+
+Do not require manual media import for ordinary gallery usage when the user has granted full media access.
+
+Use OnePlus Gallery-inspired photo grid placement.
+
+Use Google Photos-inspired visual presentation.
+
+Provide:
+
+- Chronological media timeline.
+- Years view.
+- Months view.
+- Days view.
+- All Media view.
+- Date headings.
+- Adjustable photo grid.
+- Smooth scrolling.
+- Fast scrolling.
+- Date-based navigation.
+- Calendar jump.
+- Sorting.
+- Filtering.
+- Multi-selection.
+- Drag-to-select.
+- Select date group.
+- Favorite indicators.
+- Video duration indicators.
+- Motion Photo indicators.
+
+Do not add unnecessary cards between media items.
+
+Photos and videos must occupy most of the available screen.
+
+Keep toolbar actions minimal.
+
+Place secondary actions inside contextual menus.
+
+Preserve the user's selected timeline mode and grid density.
+
+# 17. YEARS, MONTHS, DAYS AND ALL VIEWS
+
+Implement four chronological browsing modes:
+
+- Years.
+- Months.
+- Days.
+- All.
+
+## Years
+
+Group media by capture year.
+
+Display representative thumbnails and year labels.
+
+Tapping a year opens the corresponding year collection or month groups.
+
+## Months
+
+Group media by year and month.
+
+Display representative thumbnails.
+
+Tapping a month opens all associated media.
+
+## Days
+
+Group photos and videos by capture date.
+
+Tapping a day displays all associated media.
+
+## All
+
+Display the complete accessible ordinary media timeline.
+
+Use a reliable date fallback hierarchy:
+
+1. Valid original capture date.
+2. Available media creation date.
+3. Date added.
+4. Modification date only when better metadata is unavailable.
+
+Do not misrepresent modification time as original capture time.
+
+Handle time zones correctly.
+
+Provide smooth transitions between timeline scales.
+
+# 18. ADJUSTABLE MEDIA GRID
+
+Provide dynamic grid adjustment.
+
+Support at least:
+
+- 1 column.
+- 2 columns.
+- 3 columns.
+- 4 columns.
+- 5 columns.
+- 6 columns.
+- 7 columns.
+- 8 columns.
+
+Support additional columns on appropriate tablet and foldable layouts.
+
+Allow pinch-to-zoom gestures:
+
+- Pinch inward to increase grid density.
+- Pinch outward to decrease grid density.
+
+Preserve the visible media position during resizing.
+
+Do not jump to the beginning of the gallery.
+
+Provide a manual grid density selector where useful.
+
+Support:
+
+- Square thumbnails.
+- Original aspect-ratio presentation where appropriate.
+- Compact grid.
+- Comfortable grid.
+- Configurable spacing.
+- Optional filenames.
+- Optional badges.
+
+Use efficient thumbnail loading.
+
+Never decode full-resolution source files for every visible grid item.
+
+# 19. ALBUMS SCREEN — EXACT STRUCTURE
+
+The Albums screen must follow the OnePlus-inspired hierarchy.
+
+Required section order:
+
+1. Pinned.
+2. More Albums.
+3. Featured.
+4. Media Types.
+5. More.
+
+Integrate Google Photos-inspired collection presentation into this hierarchy.
+
+Do not create redundant sections that display the same collections unnecessarily.
+
+The default structure must remain consistent.
+
+Allow users to customize supported secondary sections through the Adjust functionality.
+
+# 20. SIX DEFAULT PINNED ALBUMS
+
+The default pinned area must contain the following six albums in the specified order:
+
+1. Recent.
+2. Camera.
+3. Videos.
+4. Screenshots.
+5. Favorites.
+6. Motion Photos.
+
+On ordinary smartphones, use a balanced three-column and two-row arrangement where practical.
+
+Use actual photo or video thumbnails as album covers.
+
+Do not use solid cream cards and decorative gold icons as the normal album presentation.
+
+Use neutral placeholders only when an album is empty.
+
+Display:
+
+- Album cover.
+- Album name.
+- Media count where appropriate.
+- Minimal relevant badges.
+
+## Recent
+
+Display all accessible normal photos and videos.
+
+This is the equivalent of the complete ordinary media collection.
+
+## Camera
+
+Display camera-captured photographs using available metadata and reliable folder-based classification.
+
+Permit manual correction when provenance cannot be established reliably.
+
+## Videos
+
+Display ordinary accessible videos.
+
+Do not expose embedded Motion Photo video data as duplicate standalone videos.
+
+## Screenshots
+
+Display recognized screenshots from supported device folders and media sources.
+
+## Favorites
+
+Display all user-favorited photos and videos.
+
+## Motion Photos
+
+Display all recognized supported Motion Photos and Live Photo equivalents.
+
+The six default collections must always remain available.
+
+Allow users to customize their cover images.
+
+# 21. PIN AND ADJUST FUNCTIONALITY
+
+Implement album pinning inspired by Google Photos Collections.
+
+The user must be able to:
+
+- Pin a device folder.
+- Pin a custom album.
+- Pin a virtual album.
+- Pin a supported smart collection.
+- Unpin additional albums.
+- Reorder additional pinned albums.
+- Customize pinned album covers.
+- Restore default pinned configuration.
+
+Keep the six default pinned albums available.
+
+Additional pinned albums must not silently replace the six default collections.
+
+Provide an Adjust action near the Pinned section or through an appropriate menu.
+
+Adjust mode should support:
+
+- Drag-and-drop reordering.
+- Pin and unpin controls.
+- Supported section visibility.
+- Supported section ordering.
+- Reset to default layout.
+
+Allow customization of secondary sections such as More Albums, Featured, Media Types, and More.
+
+Protect essential access paths.
+
+For example, hiding a secondary section must not make existing private media permanently inaccessible.
+
+Unpinning an album must not delete its files.
+
+# 22. MORE ALBUMS
+
+More Albums must dynamically display actual authorized device folders.
+
+Include folders such as:
+
+- Downloads.
+- Camera folders.
+- DCIM.
+- Pictures.
+- Movies.
+- WhatsApp.
+- Telegram.
+- Screenshots.
+- Screen Recordings.
+- Edited Media.
+- Documents.
+- Other device-specific folders.
+- User-created folders.
+
+Do not hardcode a fixed folder list.
+
+Discover actual media folders from the device.
+
+Support:
+
+- Internal storage.
+- Removable SD cards.
+- Authorized external storage.
+- Multiple storage volumes.
+- Custom physical folders.
+- Virtual albums.
+- Nested folder structures where supported.
+
+Provide:
+
+- Create album.
+- Create physical folder.
+- Rename.
+- Delete.
+- Move.
+- Copy.
+- Pin.
+- Unpin.
+- Reorder.
+- Change cover.
+- Sort.
+- Search albums.
+- View folder details.
+- Exclude from memories.
+- Exclude from indexing.
+- Exclude from backup.
+
+Clearly distinguish physical folders and virtual collections.
+
+Virtual album operations must not unnecessarily duplicate media files.
+
+# 23. MAP AND PLACES COLLECTION
+
+Retain the Map collection.
+
+Place it prominently within More Albums.
+
+Use available capture location metadata.
+
+Provide:
+
+- Location-based grouping.
+- GPS coordinate extraction.
+- Photo and video counts by place.
+- Map markers.
+- Thumbnail markers.
+- Marker clustering.
+- Pinch-to-zoom.
+- Region browsing.
+- Place search.
+- Date and location filtering.
+- User-defined place labels.
+
+Use offline geographical data where technically practical.
+
+If offline map resources are unavailable, maintain a functional coordinate-based and manually labeled location browser.
+
+Do not fabricate place names.
+
+Do not require current device location to read existing photo location metadata.
+
+Optional online map functionality must be separately authorized and disabled in Offline Mode.
+
+# 24. FEATURED SECTION
+
+Featured must contain three primary collections:
+
+1. People & Pets.
+2. Smart Categories.
+3. Memories.
+
+Replace the existing decorative gradient banners.
+
+Use actual representative photo thumbnails, simple collage previews where necessary, and restrained Google Photos-inspired components.
+
+Keep the presentation compact and visually consistent with the rest of the Albums screen.
+
+Do not use unrelated dark gradients, glow effects, or long technical descriptions.
+
+Display relevant collection counts.
+
+Use elegant empty states when processing has not yet produced results.
+
+# 25. MEDIA TYPES
+
+Retain Motion Photos and GIFs.
+
+Additionally support reliably detected media collections such as:
+
+- RAW Photos.
+- Portraits.
+- Panoramas.
+- HDR Photos.
+- Ultra HDR Photos.
+- Animated WebP.
+- Screen Recordings.
+- Slow-Motion Videos.
+- Time-Lapse Videos.
+- High-Resolution Photos.
+- Edited Photos.
+- Long Videos.
+- 4K Videos.
+
+Only display optional categories when they are relevant to the accessible library or explicitly enabled.
+
+Use a compact icon-and-label presentation or actual media covers according to the reference hierarchy.
+
+Allow customization of optional Media Types visibility.
+
+# 26. MORE AND SECONDARY COLLECTIONS
+
+Integrate the useful Google Photos Other Collections concepts into the existing OnePlus-inspired Albums architecture.
+
+Avoid unnecessary duplication.
+
+Required secondary collections and tools:
+
+- Creations.
+- Documents.
+- Archive.
+- Private Album.
+- Cleanup Suggestions.
+- Recently Deleted.
+- Storage Information.
+- Backup & Restore.
+
+Existing Favorites, Screenshots, Videos, and Recent collections remain in their primary locations.
+
+Do not unnecessarily repeat them in a separate Other Collections section unless a specific navigation benefit exists.
+
+# 27. CREATIONS COLLECTION
+
+Implement a new automatic virtual collection named Creations.
+
+This is separate from the Creation Studio.
+
+Whenever the user creates a new photo or video output using Lumina, record that output in Creations.
+
+Examples:
+
+- Edited photo saved as a copy.
+- Edited video saved as a copy.
+- Photo collage.
+- Video collage.
+- Animated GIF.
+- Slideshow video.
+- Highlight video.
+- Screenshot stitching.
+- Photo montage.
+- Batch watermark output.
+- Converted image.
+- Compressed media output.
+- Extracted video frame.
+
+The original media must remain unchanged by default.
+
+When a user edits a video and saves a second copy, the edited copy must appear in Creations.
+
+The original video remains in its existing folder and ordinary gallery collection.
+
+Provide filters:
+
+- All.
+- Edited Photos.
+- Edited Videos.
+- Collages.
+- GIFs.
+- Movies.
+- Other Creations.
+
+Use reliable creation provenance.
+
+Record:
+
+- Generated media identifier.
+- Source media reference where appropriate.
+- Creation timestamp.
+- Creation type.
+- Output location.
+- Editing operation category.
+
+Do not classify random downloaded files as Lumina-generated creations.
+
+Do not physically duplicate an output file merely to make it appear in Creations.
+
+Use virtual collection references.
+
+# 28. FULLSCREEN PHOTO VIEWER
+
+The user has confirmed:
+
+OnePlus Viewer Layout + Google Photos Components.
+
+Use OnePlus-inspired placement and Google Photos-inspired visual styling.
+
+Provide:
+
+- Fullscreen media display.
+- Edge-to-edge presentation.
+- Smooth horizontal swipe navigation.
+- Pinch-to-zoom.
+- Double-tap zoom.
+- Pan while zoomed.
+- Swipe down to dismiss.
+- Tap to hide or show controls.
+- Shared thumbnail-to-viewer transitions.
+- Orientation support.
+- High-resolution loading.
+- Animated image support.
+
+Top toolbar:
+
+- Back.
+- Date and time information where appropriate.
+- Favorite action.
+- More options.
+
+Primary bottom actions should prioritize:
+
+- Share.
+- Edit.
+- Google Lens where supported.
+- Move or Add to Album.
+- Delete.
+
+Adapt actions according to media type and available functionality.
+
+Secondary menu actions:
+
+- Rename.
+- Hide.
+- Archive.
+- Copy.
+- Move.
+- Add to Album.
+- Set as Wallpaper.
+- Slideshow.
+- Details.
+- Export.
+- Supported metadata operations.
+
+Provide an optional compact thumbnail filmstrip.
+
+Do not overcrowd the viewer.
+
+Keep the actual media as the dominant visual element.
+
+# 29. MEDIA INFORMATION PANEL
+
+Use a Google Photos-inspired swipe-up information panel or bottom sheet.
+
+Display available metadata:
+
+- Filename.
+- Capture date.
+- Capture time.
+- File size.
+- Resolution.
+- Aspect ratio.
+- Media type.
+- Storage folder.
+- Camera manufacturer.
+- Camera model.
+- Aperture.
+- ISO.
+- Shutter speed.
+- Focal length.
+- Location information.
+- Associated people.
+- Associated pets.
+- Smart categories.
+- Album membership.
+- Extracted text.
+- Video duration.
+- Frame rate.
+- Codec information where useful.
+
+Do not display technical metadata that does not exist.
+
+Allow supported metadata operations and manual correction.
+
+Clearly distinguish original embedded metadata from local catalog information.
+
+# 30. VIDEO VIEWER
+
+Create a polished local video playback experience.
+
+Retain and improve:
+
+- Play and pause.
+- Seek bar.
+- Playback progress.
+- Duration.
+- Fullscreen mode.
+- Volume.
+- Mute.
+- Playback speed.
+- Landscape mode.
+- Loop.
+- Frame extraction.
+- Resume playback.
+- Picture-in-picture where supported.
+- Subtitle support where available.
+
+Use efficient native-compatible media playback.
+
+Handle unsupported codecs without crashing.
+
+Preserve navigation position when returning from the editor.
+
+Release playback resources correctly.
+
+# 31. COMPLETE PRIVATE FEATURE UNIFICATION
+
+This is a critical functional requirement.
+
+The existing application currently contains:
+
+1. Private Locker.
+2. Hidden Albums.
+
+Remove the separate user-facing distinction.
+
+Merge both into one unified secure feature named:
+
+Private Album
+
+Alternative wording may be used consistently if required by existing Lumina branding, but there must be only one unified private media system.
+
+Whenever the user selects Hide for any photo or video, the selected media must be transferred into the encrypted Private Album.
+
+Hiding must no longer mean merely excluding a public file from the gallery interface.
+
+It must represent a secure, authenticated private media operation.
+
+Do not expose a duplicate non-encrypted Hidden Albums feature.
+
+# 32. PRIVATE ALBUM STRUCTURE
+
+After successful authentication, display a private gallery with three mandatory permanent collections:
+
+1. All.
+2. Photos.
+3. Videos.
+
+All is the equivalent of the private Recent collection.
+
+Below these permanent collections, dynamically display original-folder-based private albums.
+
+Examples:
+
+- Downloads.
+- Camera.
+- Screenshots.
+- WhatsApp Images.
+- WhatsApp Videos.
+- Telegram.
+- Pictures.
+- Other original source folders.
+
+Only create a private source-folder collection when relevant hidden media exists.
+
+## Example Scenario
+
+The public Downloads folder contains:
+
+photo_01.jpg
+photo_02.jpg
+video_01.mp4
+
+The user hides:
+
+photo_01.jpg
+video_01.mp4
+
+After successful private transfer:
+
+The public Downloads folder contains:
+
+photo_02.jpg
+
+Private Album contains:
+
+All:
+- photo_01.jpg
+- video_01.mp4
+
+Photos:
+- photo_01.jpg
+
+Videos:
+- video_01.mp4
+
+Downloads:
+- photo_01.jpg
+- video_01.mp4
+
+The same private photo appears in All, Photos, and Downloads.
+
+The same private video appears in All, Videos, and Downloads.
+
+Do not create three physical copies of each file.
+
+Maintain one securely stored encrypted media file with multiple logical collection references.
+
+The original public Downloads folder must remain available according to ordinary folder discovery, containing its remaining public media.
+
+Preserve the original folder identity.
+
+Different folders with the same name on different storage volumes must remain distinguishable internally.
+
+# 33. PRIVATE MEDIA OPERATIONS
+
+The Private Album must behave like a complete private gallery.
+
+Provide:
+
+- Private All collection.
+- Private Photos collection.
+- Private Videos collection.
+- Original source folders.
+- Private custom albums.
+- Private favorites.
+- Private search.
+- Sorting.
+- Grid adjustment.
+- Multi-selection.
+- Fullscreen photo viewer.
+- Video player.
+- Rename.
+- Private organization.
+- Restore.
+- Unhide.
+- Delete with confirmation.
+
+Private search must use an isolated secure local catalog.
+
+Do not expose private search content to the ordinary search index.
+
+Do not include private media in ordinary machine learning processing by default.
+
+## Restore behavior
+
+When a user unhides a photo or video:
+
+- Restore it to its original source folder when available.
+- Preserve the original filename where possible.
+- Handle filename conflicts safely.
+- Request Android authorization where required.
+- Offer a destination selector if the original folder is unavailable.
+- Verify successful restoration before removing the encrypted copy.
+- Update the gallery.
+- Update the private collections.
+
+Never lose a file during the transfer process.
+
+# 34. PRIVATE ALBUM SECURITY
+
+Use strong, appropriate local encryption.
+
+Use secure Android-compatible key management.
+
+Support authentication through:
+
+- Fingerprint.
+- Supported device face authentication.
+- Device PIN.
+- Device password.
+- Device pattern.
+- App-specific PIN.
+- App-specific password.
+- App-specific pattern.
+
+Use official device authentication mechanisms.
+
+Do not implement an insecure custom selfie-based face authentication system.
+
+Do not store raw biometric templates.
+
+Biometric availability must be determined at runtime.
+
+Some manufacturer face-unlock systems may not satisfy the required Android security level.
+
+Provide secure fallback authentication.
+
+Implement:
+
+- Encryption at rest.
+- Secure private thumbnails.
+- Secure key management.
+- Authentication rate limiting.
+- Automatic locking.
+- Lock on background.
+- Lock on screen-off where supported.
+- Optional screenshot protection.
+- Recent-app preview protection.
+- Secure temporary file handling.
+- Secure private catalog storage.
+
+Private media must never appear in:
+
+- Public Photos.
+- Public Albums.
+- Public Search.
+- Public Memories.
+- People & Pets.
+- Smart Categories.
+- Documents.
+- Public Creations.
+- Cleanup Suggestions.
+- Normal thumbnails.
+- Ordinary cloud backups.
+- Widgets.
+- Public share previews.
+
+Remove or securely isolate all existing derived data when media is moved into Private Album.
+
+Do not claim secure deletion guarantees beyond what the operating system and storage hardware support.
+
+# 35. PRIVATE TRANSFER SAFETY
+
+Private transfer must be transactional and recoverable.
+
+Required transfer workflow:
+
+1. Validate source access.
+2. Preserve original media information.
+3. Create a secure encrypted copy.
+4. Verify successful encryption.
+5. Verify file integrity.
+6. Request authorized removal of the original public file.
+7. Confirm public file removal.
+8. Update private catalog.
+9. Remove or isolate ordinary thumbnails and indexes.
+10. Update normal gallery.
+
+If removal of the original public copy fails:
+
+- Preserve media safely.
+- Report that the public copy still exists.
+- Do not claim that the media is completely private.
+- Allow the user to retry safely.
+- Avoid duplicate encrypted copies.
+
+Account for interruption caused by:
+
+- Process termination.
+- Device restart.
+- Permission cancellation.
+- Storage failure.
+- Insufficient storage.
+- Unexpected exceptions.
+
+Never sacrifice media safety to simplify private transfers.
+
+# 36. PRIVATE ALBUM CONFIGURABLE ACCESS
+
+The user has confirmed configurable access.
+
+Provide three visibility modes.
+
+## Visible
+
+Private Album appears under:
+
+Albums → More → Private Album
+
+## Hidden from Albums
+
+Private Album is removed from the ordinary Albums screen.
+
+Access remains available through an appropriate application menu or settings entry.
+
+## Gesture Access
+
+Provide a discreet supported gesture-based access method.
+
+Gesture access is only a navigation mechanism.
+
+It must never replace authentication.
+
+Always provide a documented recovery access route.
+
+Users must not become permanently locked out merely because they forget a gesture.
+
+Require authentication regardless of the visibility mode.
+
+# 37. OFFLINE PEOPLE AND PETS ORGANIZATION
+
+People & Pets is a primary Lumina feature.
+
+It must function locally without requiring a downloadable large language model.
+
+Do not depend on:
+
+- ChatGPT API.
+- Gemini API.
+- Cloud face recognition.
+- Remote identity services.
+- External photo analysis.
+- Paid AI APIs.
+
+Implement a dedicated local face organization pipeline.
+
+Required processing stages:
+
+1. Discover eligible authorized media.
+2. Load an appropriately resized image.
+3. Detect faces.
+4. Assess face quality.
+5. Align detected faces where appropriate.
+6. Generate local facial representations.
+7. Compare representations locally.
+8. Identify similarity relationships.
+9. Create anonymous face groups.
+10. Generate representative thumbnails.
+11. Store secure local group relationships.
+12. Update People collections.
+13. Update local search.
+14. Process future media incrementally.
+15. Preserve manual user corrections.
+
+Simple face detection is insufficient.
+
+The application must distinguish face detection from face similarity and clustering.
+
+The system should group similar faces without identifying anyone using internet databases.
+
+User-defined names provide the identity labels.
+
+Potential technical approaches include suitable lightweight face detection and face embedding models.
+
+Independently evaluate compatible models, weights, licenses, and inference runtimes.
+
+Do not mandate a particular model without evaluating the existing application and target devices.
+
+# 38. PEOPLE MANAGEMENT
+
+Create a polished People & Pets screen.
+
+Use:
+
+- Actual representative face thumbnails.
+- Clean circular or appropriately rounded face covers.
+- User-defined names.
+- Media counts where useful.
+- Named people.
+- Unnamed people.
+- Pets.
+- Suggested matches.
+- Hidden people management.
+
+Provide:
+
+- Name person.
+- Rename person.
+- Add nickname.
+- Mark as Me.
+- Change cover.
+- Merge groups.
+- Split groups.
+- Remove incorrect photos.
+- Reassign a detected face.
+- Manually add media.
+- Hide a person from suggestions.
+- Search by name.
+- Review uncertain matches.
+
+A photo containing multiple people must appear in each corresponding person collection without physical duplication.
+
+Use conservative matching thresholds.
+
+Do not forcibly assign uncertain faces to existing people.
+
+Allow ungrouped faces.
+
+Preserve corrections across reindexing and application upgrades.
+
+Do not infer sensitive personal characteristics.
+
+Face grouping must be optional and require appropriate user consent.
+
+Allow users to erase all derived facial data without deleting original media.
+
+# 39. PET GROUPING
+
+Support:
+
+- Animal classification.
+- Dog detection.
+- Cat detection.
+- Other supported animal categories.
+- Individual pet grouping where validated.
+- User-defined pet names.
+- Manual grouping.
+- Merge and split.
+- Cover customization.
+- Pet-based search.
+
+Distinguish animal category detection from recognizing an individual pet.
+
+Do not claim that generic animal classification can reliably distinguish two individual animals of the same breed.
+
+Use dedicated validated local pet similarity methods where available.
+
+Provide manual pet grouping when automatic individual grouping is unreliable.
+
+# 40. OFFLINE SMART CATEGORIES
+
+Build a modular local Smart Categories system.
+
+Do not make a large downloadable AI model mandatory.
+
+Use appropriate combinations of:
+
+- File metadata.
+- Local image classification.
+- Object detection.
+- Scene classification.
+- Image embeddings.
+- Face detection.
+- OCR.
+- QR and barcode decoding.
+- User-defined labels.
+- Deterministic rules.
+
+Support useful categories including:
+
+## People and composition
+
+- Selfies.
+- Portraits.
+- Group Photos.
+- Solo Photos.
+- Children, where reliable and appropriate or manually labeled.
+- Celebrations.
+- User-defined family collections.
+
+Do not infer relationships between people without user-provided information.
+
+## Nature and scenery
+
+- Scenery.
+- Landscapes.
+- Mountains.
+- Beaches.
+- Rivers.
+- Lakes.
+- Forests.
+- Sky.
+- Clouds.
+- Sunsets.
+- Flowers.
+- Plants.
+- Trees.
+- Gardens.
+- Wildlife.
+
+## Animals
+
+- Animals.
+- Dogs.
+- Cats.
+- Birds.
+- Other supported animals.
+
+## Food
+
+- Food.
+- Fruits.
+- Drinks.
+- Desserts.
+- Meals.
+- Cooking.
+
+## Transportation
+
+- Cars.
+- Motorcycles.
+- Bicycles.
+- Buses.
+- Trains.
+- Aircraft.
+- Boats.
+- Roads.
+- Travel-related images.
+
+## Documents and technology
+
+- Documents.
+- Receipts.
+- Cards.
+- Notes.
+- QR Codes.
+- Barcodes.
+- Screenshots.
+- Computers.
+- Laptops.
+- Mobile phones.
+- Electronics.
+- Programming screenshots.
+
+## Image characteristics
+
+- Black and White.
+- Night Photos.
+- High-resolution Photos.
+- Blurry Photos.
+- Panoramas.
+- Portrait Mode.
+- Motion Photos.
+- Edited Photos.
+
+Support multiple category assignments.
+
+A photo of a dog on a beach may appear in Animals, Dogs, Beach, Scenery, and Outdoors.
+
+Do not duplicate the original media file.
+
+Only create automatic category assignments from actual evidence.
+
+Use confidence thresholds.
+
+Provide manual corrections.
+
+Do not generate fake classifications.
+
+# 41. ADVANCED DOCUMENTS COLLECTION
+
+Create a dedicated Documents collection inspired by Google Photos.
+
+This is an important everyday-use feature.
+
+Automatically organize document-related photographs, screenshots, and supported media into meaningful local categories.
+
+Required categories:
+
+- Screenshots & Recordings.
+- Books & Magazines.
+- Events & Information.
+- Identity.
+- Notes.
+- Receipts.
+- Menus.
+- Recipes.
+- Social.
+- Payment Methods.
+- Bills & Invoices.
+- Tickets.
+- Certificates.
+- Business Cards.
+- Forms.
+- QR Codes.
+- Barcodes.
+- Other Documents.
+
+Create categories dynamically based on available media.
+
+Do not display a large number of meaningless empty categories.
+
+Use actual representative thumbnails.
+
+Allow:
+
+- Search Documents.
+- Open Category.
+- Sort.
+- Filter.
+- Pin Category.
+- Hide Category.
+- Manual categorization.
+- Correct classification.
+- Assign multiple categories.
+- Copy recognized text.
+- Export selected document images.
+- Convert selected documents to PDF.
+
+# 42. DOCUMENT CLASSIFICATION ARCHITECTURE
+
+Implement document classification using three local processing levels.
+
+## Level 1 — Offline OCR
+
+Extract readable text from authorized images.
+
+Prioritize:
+
+- English.
+- Hindi.
+- Marathi.
+- Latin script.
+- Devanagari script.
+
+Evaluate additional supported languages where practical.
+
+Use locally available OCR resources.
+
+No mandatory network requests.
+
+## Level 2 — Rules and Metadata
+
+Use:
+
+- Extracted text.
+- Keywords.
+- Document layout.
+- Image geometry.
+- File metadata.
+- Folder information.
+- Recognized QR codes.
+- Recognized barcodes.
+- Available contextual information.
+
+Example indicators:
+
+Invoice, GST, Tax, Total:
+Possible Bills & Invoices.
+
+Menu, Food Items, Price:
+Possible Menus.
+
+Ingredients, Instructions:
+Possible Recipes.
+
+Transaction ID, UPI, Amount:
+Possible Payment Information.
+
+Certificate, Award:
+Possible Certificates.
+
+Venue, Invitation, Event Date:
+Possible Events & Information.
+
+ISBN, Chapter, Publisher:
+Possible Books & Magazines.
+
+Booking ID, Seat, Departure:
+Possible Tickets.
+
+These indicators are evidence, not guaranteed classifications.
+
+## Level 3 — Lightweight Local Classifier
+
+For ambiguous documents, evaluate a small local classifier.
+
+Use a suitable text classifier, layout classifier, image classifier, or combined approach.
+
+Do not make a 1B language model mandatory for ordinary document categorization.
+
+Use conservative confidence thresholds.
+
+Allow uncertain documents to remain in Other Documents.
+
+Provide manual correction.
+
+Protect Identity and Payment-related information.
+
+Do not automatically expose sensitive document details in notifications, public previews, logs, or unrelated search suggestions.
+
+# 43. UNIVERSAL SEARCH
+
+Search must be an independent primary tab.
+
+Use Google Photos-inspired search presentation.
+
+Provide:
+
+- Prominent search field.
+- Recent searches.
+- Search suggestions.
+- People & Pets previews.
+- Places previews.
+- Documents previews.
+- Things and Objects.
+- Smart Categories.
+- Advanced filters.
+- Search results.
+
+Support local searches by:
+
+- Filename.
+- Folder.
+- Album.
+- Person.
+- Pet.
+- Date.
+- Time.
+- Month.
+- Year.
+- Location.
+- GPS metadata.
+- Media type.
+- Scene.
+- Object.
+- Document category.
+- Recognized text.
+- QR content.
+- Favorite status.
+- Camera information.
+- Resolution.
+- File format.
+- File size.
+- Video duration.
+- User tags.
+- Motion Photos.
+- GIFs.
+
+Support combined filters.
+
+Example queries:
+
+Photos of Rahul from January 2025.
+
+Videos from Pune.
+
+Screenshots containing programming code.
+
+Dogs at the beach.
+
+Favorite photos from last year.
+
+Payment receipts from last month.
+
+Photos larger than 10 MB.
+
+Videos longer than five minutes.
+
+Implement a reliable local search foundation using indexed metadata, text search, category relationships, and visual embeddings where appropriate.
+
+Natural-language parsing may use deterministic rules or optional local models.
+
+Do not run a large vision model over the entire photo library for every search query.
+
+Use precomputed indexes.
+
+Clearly distinguish exact matches from uncertain semantic matches.
+
+Keep search usable while background indexing is incomplete.
+
+# 44. MEMORIES
+
+Retain and redesign Memories.
+
+Use Google Photos-inspired visual presentation and OnePlus-inspired Featured placement.
+
+Generate memories locally.
+
+Support:
+
+- This Week.
+- Last Week.
+- Weekend Memories.
+- Previous Weekend.
+- Two Weeks Ago.
+- Three Weeks Ago.
+- This Month.
+- Last Month.
+- Monthly Highlights.
+- Quarterly Highlights.
+- This Year.
+- Last Year.
+- One Year Ago Today.
+- On This Day.
+- Year in Review.
+- Favorite Moments.
+- People Memories.
+- Pet Memories.
+- Travel Memories.
+- Selected Album Memories.
+- Selected Place Memories.
+
+Use:
+
+- Capture dates.
+- Local metadata.
+- Available location information.
+- User-provided names.
+- Local visual similarity.
+- Quality scoring.
+- Chronological grouping.
+
+Do not require cloud AI.
+
+Provide:
+
+- Fullscreen memory viewer.
+- Story-style playback.
+- Progress indicators.
+- Swipe navigation.
+- Pause.
+- Resume.
+- Smooth transitions.
+- Save as album.
+- Rename.
+- Change cover.
+- Add or remove media.
+- Hide memory.
+- Export slideshow.
+- Optional local music.
+
+Respect exclusions for:
+
+- People.
+- Pets.
+- Dates.
+- Folders.
+- Albums.
+- Individual media.
+
+Never include private or deleted media.
+
+# 45. LOCAL INTELLIGENCE ARCHITECTURE
+
+The application must implement three independent processing layers.
+
+## Layer 1 — Lumina Core
+
+Mandatory functionality.
+
+No downloadable AI models required.
+
+Includes:
+
+- Gallery.
+- Photos.
+- Albums.
+- Media viewing.
+- Metadata.
+- Favorites.
+- Private Album.
+- Basic Search.
+- Timeline.
+- Creations.
+- Editing.
+- File operations.
+- Exact duplicate detection.
+- Ordinary media organization.
+
+## Layer 2 — Built-in Smart Organization
+
+Lightweight, locally executable processing resources.
+
+Includes:
+
+- Face detection.
+- Face grouping.
+- Pet classification.
+- Smart Categories.
+- OCR.
+- Document classification.
+- Visual similarity.
+- Semantic embeddings.
+- Photo stacks.
+- Smart memories.
+- QR and barcode recognition.
+
+Required resources for advertised offline functionality should be available locally without requiring a large user-initiated model download.
+
+Where a device cannot support a particular optional processing feature, maintain the functional core gallery and provide an honest fallback.
+
+## Layer 3 — Optional Local AI Models
+
+User-controlled downloadable models.
+
+Includes only genuinely useful advanced gallery functionality.
+
+Examples:
+
+- Advanced natural-language search.
+- Automatic image descriptions.
+- Suggested photo captions.
+- Complex document interpretation.
+- Suggested custom album names.
+- Advanced image tagging.
+- Questions about selected photos where supported.
+
+The core gallery must never depend on Layer 3.
+
+# 46. OPTIONAL LOCAL MODEL MANAGER
+
+The user has confirmed:
+
+Curated Model Catalog + Compatible Custom GGUF Import.
+
+Implement a dedicated Settings section named:
+
+Local Models
+
+Do not turn Lumina into a generic AI chatbot application.
+
+The Model Manager exists exclusively to enhance useful gallery-related functionality.
+
+Provide:
+
+- Verified model catalog.
+- Model details.
+- Model download.
+- Download progress.
+- Pause.
+- Resume.
+- Cancel.
+- Retry.
+- Wi-Fi-only downloads.
+- Model storage usage.
+- Model deletion.
+- Model switching.
+- Compatibility checks.
+- Local inference tests.
+- Custom compatible GGUF import.
+
+Separate model types:
+
+- Text models.
+- Vision-language models.
+- Other explicitly supported processing models.
+
+Clearly explain what each model can do.
+
+A text-only model must not be presented as capable of directly understanding images.
+
+# 47. HUGGING FACE MODEL DOWNLOADS
+
+Allow supported curated models to be downloaded directly from their authorized Hugging Face repositories.
+
+The user should be able to:
+
+1. Open Local Models.
+2. Browse the curated catalog.
+3. Select a model.
+4. View capabilities.
+5. View actual download size.
+6. View compatibility information.
+7. Select an available supported quantization.
+8. Download required model files.
+9. Verify downloaded files.
+10. Run a local compatibility test.
+11. Enable the supported functionality.
+
+After downloading, inference must occur on the user's device.
+
+Do not use Hugging Face remote inference APIs for ordinary local model processing.
+
+Do not upload user photos or documents to model repositories.
+
+Support resumable downloads where practical.
+
+Use validated repository revisions and file integrity verification.
+
+Do not automatically execute repository scripts or untrusted code.
+
+Do not add a model merely because it belongs to a popular AI company.
+
+# 48. GGUF AND MODEL COMPATIBILITY
+
+GGUF is a model file format, not a standalone inference engine.
+
+Select a compatible local inference runtime after evaluating the existing Android project.
+
+Possible candidates may include llama.cpp-compatible implementations or other suitable local runtimes.
+
+Do not blindly assume every GGUF file is supported.
+
+Validate:
+
+- Architecture.
+- Quantization.
+- Runtime compatibility.
+- Model version.
+- Context requirements.
+- CPU compatibility.
+- Hardware acceleration.
+- Available RAM.
+- Available storage.
+- Vision encoder requirements.
+- Required projector files.
+- Model license.
+- Distribution suitability.
+
+Multimodal models may require:
+
+- Main GGUF weights.
+- Compatible vision encoder.
+- Compatible mmproj file.
+- Appropriate image preprocessing.
+- Supported prompt format.
+
+Validate the complete required model bundle.
+
+Custom model import must reject or gracefully report unsupported files.
+
+Do not crash the application when an incompatible model is imported.
+
+# 49. INITIAL MODEL CANDIDATES
+
+Research and evaluate small models suitable for Android.
+
+Potential candidates from previous planning include:
+
+- SmolVLM 500M.
+- SmolVLM2 500M.
+- Qwen3 0.6B.
+- Qwen3.5 0.8B.
+- Qwen3.5 2B where appropriate.
+
+These are evaluation candidates, not mandatory production selections.
+
+Verify their actual current availability, supported formats, licenses, quantizations, and Android runtime compatibility before adding them.
+
+Evaluate appropriate small variants from other model families where genuinely beneficial.
+
+Do not unnecessarily include large DeepSeek, Gemma, Mistral, Kimi, GLM, or other models simply to increase the catalog size.
+
+Prioritize approximately 0.5B–1B parameter models where they provide adequate functionality.
+
+Evaluate larger models only for capable devices.
+
+Start with approximately two or three genuinely validated models.
+
+Avoid an excessively large untested model catalog.
+
+# 50. DEVICE-AWARE MODEL MANAGEMENT
+
+Do not load optional AI models during normal application startup.
+
+Only initialize a model when the relevant functionality is requested.
+
+Implement:
+
+- Available-memory checks.
+- Storage checks.
+- Runtime compatibility checks.
+- Model size information.
+- Estimated memory requirements.
+- Context limits.
+- Thermal safeguards.
+- Cancellation.
+- Model unloading.
+- Worker limits.
+- CPU fallback where supported.
+
+A model with 1B parameters at 4-bit quantization has approximately 500 MB of theoretical raw weight data before additional overhead.
+
+Actual model size and runtime RAM requirements can be significantly higher.
+
+Do not advertise theoretical weight size as total required RAM.
+
+Use measured results from actual devices or clearly labeled estimates.
+
+Do not rely solely on total advertised device RAM.
+
+Consider currently available memory.
+
+Do not make optional models available on incompatible devices without an appropriate warning.
+
+# 51. PRACTICAL OPTIONAL AI FEATURES
+
+Only implement useful, high-value gallery-related AI functionality.
+
+Prioritize:
+
+## High Priority
+
+- Advanced natural-language photo search.
+- Better document classification for ambiguous images.
+- Suggested searchable tags.
+- Automatic image descriptions.
+- Suggested album names.
+
+## Secondary Priority
+
+- Caption generation.
+- Questions about a selected image.
+- Document summaries.
+- Selected video-frame descriptions.
+
+Do not prioritize rarely used experimental functionality over core gallery quality.
+
+Do not add:
+
+- Generic AI chatbot.
+- AI character conversations.
+- AI image generation.
+- AI video generation.
+- Cloud AI assistants.
+- Unrelated productivity tools.
+- Paid inference services.
+
+Photo enhancement, background removal, retouching, object restoration, and face grouping should use task-appropriate image processing or specialized local models rather than forcing those operations through a generic language model.
+
+Do not promise that a GGUF language model can directly perform pixel-level image editing.
+
+# 52. LOCAL INDEXING ENGINE
+
+Create or improve a resilient local indexing architecture.
+
+Processing priority:
+
+1. Media discovery.
+2. Essential metadata.
+3. Thumbnails.
+4. Basic search.
+5. Optional OCR.
+6. Optional face processing.
+7. Optional Smart Categories.
+8. Optional visual embeddings.
+9. Optional duplicate and similarity analysis.
+10. Optional Memories generation.
+
+The gallery must become usable before advanced processing finishes.
+
+Provide:
+
+- Incremental indexing.
+- Resumable checkpoints.
+- Background processing.
+- Progress information in appropriate settings.
+- Pause.
+- Resume.
+- Cancel.
+- Rebuild.
+- Retry failed items.
+- Folder exclusions.
+- Derived data removal.
+
+Do not repeatedly process unchanged media.
+
+Do not block the main thread.
+
+Do not launch every model and worker simultaneously.
+
+Respect:
+
+- Low battery.
+- Low storage.
+- Memory pressure.
+- Thermal throttling.
+- Permission revocation.
+- Device restart.
+- Process termination.
+
+Prioritize immediate gallery responsiveness.
+
+# 53. PROFESSIONAL PHOTO EDITOR REDESIGN
+
+The user has confirmed:
+
+OnePlus Editor Tool Placement + Google Photos Component Styling.
+
+Retain all existing functional editing capabilities.
+
+Audit every tool.
+
+Combine the useful capabilities observed in Google Photos and OnePlus Gallery with the previously specified Lumina editing requirements.
+
+Create one coherent professional photo editing interface.
+
+Use:
+
+- Fullscreen editing workspace.
+- Large media preview.
+- Restrained top toolbar.
+- Bottom tool navigation.
+- Contextual sliders.
+- Filter previews.
+- Undo.
+- Redo.
+- Before-and-after comparison.
+- Clear Save action.
+
+Recommended primary tool groups:
+
+- Crop.
+- Adjust.
+- Filters.
+- Markup.
+- Tools.
+
+Place advanced operations in contextual panels.
+
+Do not display every editing tool simultaneously.
+
+# 54. PHOTO EDITOR — CROP AND TRANSFORM
+
+Implement or retain:
+
+- Free crop.
+- Custom aspect ratio.
+- Original aspect ratio.
+- Square.
+- Portrait.
+- Landscape.
+- Common aspect-ratio presets.
+- Rotate.
+- Flip.
+- Straighten.
+- Perspective correction.
+- Resize.
+- Canvas size.
+
+Provide interactive crop handles.
+
+Use accurate previews.
+
+Preserve the original image by default.
+
+# 55. PHOTO EDITOR — ADJUSTMENTS
+
+Support appropriate local image adjustments:
+
+- Brightness.
+- Exposure.
+- Brilliance where implemented.
+- Contrast.
+- Highlights.
+- Shadows.
+- Whites.
+- Blacks.
+- Saturation.
+- Vibrance.
+- Warmth.
+- Temperature.
+- Tint.
+- Hue.
+- Sharpness.
+- Clarity.
+- Texture.
+- Dehaze.
+- Fade.
+- Vignette.
+- Grain.
+- Noise reduction.
+- Color balance.
+- Tone curves where supported.
+- Levels where supported.
+- HSL adjustments where supported.
+
+Provide:
+
+- Smooth sliders.
+- Numeric values where useful.
+- Reset individual adjustment.
+- Reset all adjustments.
+- Real-time previews.
+
+Do not simulate adjustments that are not applied to exported media.
+
+# 56. PHOTO EDITOR — FILTERS
+
+Provide high-quality filter presets.
+
+Examples:
+
+- Natural.
+- Vivid.
+- Warm.
+- Cool.
+- Vintage.
+- Retro.
+- Cinematic.
+- Film.
+- Black and White.
+- Matte.
+- Soft.
+- Landscape.
+- Portrait.
+- Food.
+- Night.
+- Sepia.
+
+Display actual previews.
+
+Provide adjustable intensity.
+
+Allow users to save custom presets where supported.
+
+Do not include an excessive number of nearly identical low-quality filters.
+
+Prioritize quality over quantity.
+
+# 57. PHOTO EDITOR — MARKUP, TEXT AND STICKERS
+
+Implement:
+
+- Pen.
+- Pencil.
+- Brush.
+- Highlighter.
+- Eraser.
+- Arrows.
+- Lines.
+- Rectangles.
+- Circles.
+- Shapes.
+- Color picker.
+- Brush size.
+- Opacity.
+
+Text tools:
+
+- Add text.
+- Edit text.
+- Font selection.
+- Font size.
+- Color.
+- Alignment.
+- Bold.
+- Italic.
+- Text outline.
+- Background.
+- Rotation.
+- Scaling.
+- Positioning.
+
+Sticker tools:
+
+- Built-in stickers.
+- Emoji stickers.
+- Imported PNG stickers.
+- User-created stickers.
+- Resize.
+- Rotate.
+- Position.
+- Opacity.
+- Layer ordering.
+
+Use local assets.
+
+Do not require internet downloads for essential editing tools.
+
+# 58. WATERMARK TOOLS
+
+Provide:
+
+- Text watermark.
+- Logo watermark.
+- Image watermark.
+- Date watermark.
+- Camera information watermark.
+- Custom signature.
+- Adjustable position.
+- Size.
+- Opacity.
+- Rotation.
+- Margins.
+- Reusable templates.
+- Batch watermark.
+
+Use actual available camera and date metadata.
+
+Do not fabricate camera branding or capture information.
+
+# 59. RETOUCH, BLUR, PIXELATE AND ERASER
+
+Implement appropriate local editing tools:
+
+- Spot correction.
+- Blemish correction.
+- Red-eye correction.
+- Healing brush.
+- Clone stamp.
+- Selective smoothing.
+- Dodge.
+- Burn.
+- Selective sharpening.
+- Gaussian blur.
+- Brush-based blur.
+- Pixelation.
+- Mosaic.
+- Solid redaction.
+- Manual object selection.
+- Manual eraser.
+- Local region restoration.
+- Background removal where validated.
+- Manual background erase.
+- Edge refinement.
+- Authorized watermark removal.
+- Removal of user-created watermark layers.
+
+Use task-appropriate local image processing.
+
+Do not require a large language model.
+
+Do not use remote generative image editing.
+
+Do not promise perfect object or watermark removal.
+
+Provide genuine previews.
+
+For privacy redaction, ensure the exported image does not retain recoverable underlying editable private content.
+
+# 60. NON-DESTRUCTIVE PHOTO EDITING
+
+Preserve original media by default.
+
+Provide:
+
+- Undo.
+- Redo.
+- Reset.
+- Compare original.
+- Save draft.
+- Resume draft where supported.
+- Cancel.
+- Save a copy.
+- Replace original only after explicit authorization.
+
+Use appropriate reduced-resolution previews for interactive editing.
+
+Apply final edits at the selected export resolution.
+
+Support available output formats:
+
+- JPEG.
+- PNG.
+- WebP.
+- Other genuinely supported formats.
+
+Provide:
+
+- Resolution.
+- Quality.
+- Filename.
+- Destination.
+- Metadata preservation.
+- Remove location metadata.
+- Estimated file size.
+
+Automatically record new edited copies in Creations.
+
+Warn users before exporting a Motion Photo or HDR image into a format that loses its special capabilities.
+
+# 61. PROFESSIONAL VIDEO EDITOR
+
+Redesign the existing Video Editor using the same design system.
+
+Use OnePlus-inspired tool placement and Google Photos-inspired components.
+
+Because complete reference video editor screens may not be available, independently design missing interactions using the confirmed product principles.
+
+Create:
+
+- Fullscreen video preview.
+- Interactive timeline.
+- Bottom editing tools.
+- Contextual controls.
+- Undo and redo.
+- Clear export workflow.
+
+Prioritize everyday editing operations.
+
+# 62. VIDEO EDITOR FEATURES
+
+Retain or implement:
+
+## Core
+
+- Trim.
+- Split.
+- Cut.
+- Merge.
+- Reorder clips.
+- Crop.
+- Rotate.
+- Flip.
+- Resize.
+- Aspect ratio.
+- Playback speed.
+- Mute.
+- Volume.
+- Filters.
+- Adjustments.
+
+## Advanced
+
+- Multi-clip timeline.
+- Text overlays.
+- Stickers.
+- Watermarks.
+- Overlay timing.
+- Local music.
+- Audio trimming.
+- Fade in and out.
+- Transitions.
+- Frame extraction.
+- Freeze frame.
+- Video compression.
+- Picture-in-picture where supported.
+- Keyframes where supported.
+- Stabilization where supported.
+- Blur.
+- Pixelation.
+- Privacy redaction.
+- Manual region tracking.
+- Supported local automatic tracking.
+
+Do not add visible controls that have no real implementation.
+
+Use existing stable media processing components wherever appropriate.
+
+Ensure audio and video synchronization.
+
+Verify exported file integrity.
+
+# 63. VIDEO EXPORT
+
+Provide supported:
+
+- Resolution selection.
+- Quality selection.
+- Frame rate selection.
+- Bitrate selection.
+- Codec selection where appropriate.
+- Original resolution where supported.
+- Export progress.
+- Cancel.
+- Background export where permitted.
+- Estimated file size.
+
+Support available resolutions such as:
+
+480p
+720p
+1080p
+1440p
+4K
+
+Do not advertise unsupported encoder capabilities.
+
+Preserve the original video by default.
+
+Automatically record newly exported videos in Creations.
+
+Handle:
+
+- Insufficient storage.
+- Unsupported codecs.
+- Encoder failure.
+- Thermal limitations.
+- Interrupted export.
+- Permission cancellation.
+
+Do not allow failed exports to damage original media.
+
+# 64. MOTION PHOTOS
+
+Retain and improve Motion Photo support.
+
+Research official and manufacturer-specific formats.
+
+Support compatible formats from:
+
+- Google Pixel.
+- Samsung.
+- OnePlus.
+- OPPO.
+- Vivo.
+- Xiaomi.
+- Other Android manufacturers.
+- Imported Apple Live Photo pairs where supported.
+
+Implement:
+
+- Motion Photo detection.
+- Metadata parsing.
+- Embedded video discovery.
+- Still image display.
+- Motion playback.
+- Motion indicators.
+- Tap-to-play.
+- Optional autoplay.
+- Audio playback where available.
+- Loop.
+- Extract still frame.
+- Extract motion video.
+- Save as video.
+- Save as GIF.
+- Select cover frame where supported.
+- Save a still copy.
+
+Preserve motion data whenever technically possible.
+
+Warn before operations that discard motion content.
+
+Unsupported proprietary formats must fall back to still image display without crashing.
+
+# 65. CREATION STUDIO
+
+Preserve the existing Creation Studio functionality.
+
+Redesign the existing long utility-style list.
+
+Group tools logically.
+
+## Photo Creation
+
+- Photo Collage.
+- Photo Montage.
+- GIF Maker.
+- Screenshot Stitching.
+- Image Stitching.
+
+## Video Creation
+
+- Highlight Video.
+- Slideshow.
+- Video Merge.
+- Video Collage.
+- Extract Frames.
+
+## Document Tools
+
+- Images to PDF.
+- Document Crop.
+- Perspective Correction.
+- Contact Sheet.
+
+## Media Utilities
+
+- Image Compression.
+- Video Compression.
+- Batch Resize.
+- Batch Convert.
+- Batch Rename.
+- Batch Watermark.
+- Metadata Removal.
+
+Use consistent modern components.
+
+Do not add another permanent bottom navigation tab.
+
+Expose the complete Studio through Create → More Tools.
+
+# 66. CLEANUP SUGGESTIONS
+
+Redesign and retain Cleanup Suggestions.
+
+Provide meaningful categories:
+
+- Exact duplicate photos.
+- Exact duplicate videos.
+- Similar photographs.
+- Burst photos.
+- Duplicate screenshots.
+- Large videos.
+- Large images.
+- Old screenshots.
+- Old downloads.
+- Blurry photo suggestions.
+- Temporary exports.
+- Safe application cache.
+
+Use actual local analysis.
+
+Exact duplicates must be verified using content-based comparison.
+
+Do not rely solely on filenames.
+
+For similar media, use suitable perceptual similarity methods.
+
+Provide:
+
+- Comparison previews.
+- File size.
+- Resolution.
+- Capture date.
+- Media count.
+- Estimated recoverable storage.
+- Keep selected item.
+- Select suggested items.
+- Protect Favorites.
+- Protect albums.
+- Exclude folders.
+- Review before deletion.
+
+Do not automatically delete original media.
+
+Never select every copy in a duplicate group for deletion.
+
+Do not analyze or expose Private Album media in ordinary cleanup.
+
+# 67. RECENTLY DELETED
+
+Retain Recently Deleted.
+
+Use a clean Google Photos-inspired collection presentation.
+
+Provide:
+
+- Photo and video thumbnails.
+- Deletion date.
+- Actual remaining retention period.
+- Restore.
+- Restore multiple.
+- Restore all.
+- Permanently delete.
+- Empty collection.
+- Sort.
+- Search.
+
+Use official Android trash mechanisms where appropriate.
+
+Do not falsely represent permanently deleted files as recoverable.
+
+Require explicit confirmation for permanent deletion.
+
+Keep local deletion independent from cloud backup deletion unless the user explicitly authorizes a separate cloud operation.
+
+# 68. GOOGLE DRIVE BACKUP
+
+Retain or complete optional direct Google Drive backup.
+
+The user must be able to connect their own Google account.
+
+Cloud backup remains disabled by default.
+
+Provide:
+
+- Connect.
+- Disconnect.
+- Select folders.
+- Select media types.
+- Manual backup.
+- Automatic backup.
+- Wi-Fi only.
+- Charging preferences.
+- Pause.
+- Resume.
+- Retry.
+- Upload progress.
+- Backup status.
+- Restore.
+- Conflict handling.
+
+Use official Google authorization and upload mechanisms.
+
+Request only necessary permissions.
+
+Upload directly to the user's authorized storage.
+
+Do not route original media through unnecessary developer-operated servers.
+
+Do not upload:
+
+- Face embeddings.
+- Biometric information.
+- Private media.
+- OCR databases.
+- Private search history.
+- Unnecessary local indexes.
+
+The normal gallery must work without any Google account.
+
+Missing OAuth configuration must not crash the application.
+
+# 69. GOOGLE PHOTOS INTEGRATION
+
+Preserve Google Photos backup as a desired optional integration.
+
+Research current official Google Photos API policies and partner requirements.
+
+Do not assume that OnePlus OEM gallery integration privileges are available to Lumina.
+
+If direct Google Photos backup is officially authorized and technically available, implement the supported mechanism.
+
+Otherwise:
+
+- Provide an honest supported handoff.
+- Allow opening Google Photos where appropriate.
+- Provide instructions for enabling Google Photos-managed backup.
+- Preserve Google Drive as the direct backup alternative.
+
+Do not use undocumented private APIs.
+
+Do not impersonate an OEM application.
+
+Do not falsely report successful backup.
+
+Do not mark media as backed up unless completion can actually be verified.
+
+# 70. GOOGLE LENS
+
+Preserve Google Lens as an optional viewer action.
+
+Use officially supported Android integration or external handoff mechanisms where available.
+
+Do not assume a publicly available embeddable Google Lens SDK exists.
+
+Provide:
+
+- Secure selected image handoff.
+- Supported external Lens opening.
+- Safe return navigation.
+- Standard share or open-with fallback.
+- Clear unavailable state.
+
+Do not automatically upload images.
+
+Explain that external Google Lens functionality may involve online processing.
+
+Private media must not be transferred without authentication and explicit user authorization.
+
+Retain genuine offline OCR and QR recognition as independent local functionality.
+
+Do not label those local features as Google Lens.
+
+# 71. OFFLINE-FIRST PRIVACY
+
+All essential gallery functionality must remain available without internet.
+
+Offline features include:
+
+- Media browsing.
+- Albums.
+- Favorites.
+- Private Album.
+- Photo editing.
+- Video editing.
+- Basic search.
+- Local OCR.
+- Face grouping on supported devices.
+- Smart Categories on supported devices.
+- Documents.
+- Memories.
+- Duplicate detection.
+- Motion Photos.
+
+Optional network activities:
+
+- User-authorized Google Drive backup.
+- Authorized Google Photos integration.
+- Google Lens handoff.
+- Optional online map features.
+- User-initiated local model downloads.
+
+Provide an explicit Offline Mode.
+
+When enabled:
+
+- Pause optional cloud operations.
+- Disable external visual search actions.
+- Prevent optional online integrations.
+- Prevent model downloads.
+- Maintain all available local functionality.
+
+Do not introduce cloud AI APIs.
+
+Do not introduce advertising or unnecessary tracking.
+
+Do not collect personal photos or analytics through hidden mechanisms.
+
+# 72. DIRECT FIRST LAUNCH
+
+The user has explicitly selected direct permission onboarding.
+
+Do not create long onboarding slides.
+
+Do not add welcome carousels or feature advertisements.
+
+Required flow:
+
+1. User installs Lumina.
+2. User opens Lumina.
+3. Lumina renders a lightweight application state.
+4. Lumina requests appropriate Android media permissions.
+5. Lumina discovers authorized media.
+6. Lumina displays the functional gallery.
+7. Optional background processing begins only when appropriate.
+
+Provide contextual explanations only when necessary.
+
+Request separate feature-specific authorization when the user enables:
+
+- Face grouping.
+- Location metadata access.
+- Google account integration.
+- Private Album security.
+- Optional online functionality.
+- Other genuinely necessary permissions.
+
+Do not request unrelated permissions at startup.
+
+# 73. MEDIA DISCOVERY AND PERMISSION REPAIR
+
+Previous Lumina screenshots showed empty galleries, zero media counts, and a manual Photo Picker import option.
+
+Investigate the actual cause.
+
+Possible causes include:
+
+- Missing media permissions.
+- Partial media authorization.
+- Empty test device.
+- Incorrect media queries.
+- Broken media discovery.
+- Incorrect storage handling.
+- Photo Picker-only architecture.
+
+Do not assume any specific cause without evidence.
+
+After full authorized media access, Lumina must automatically discover accessible photos, videos, and device folders.
+
+Manual import must not be mandatory.
+
+Implement correct version-aware Android permissions.
+
+Handle:
+
+- Full access.
+- Partial access.
+- Selected photos.
+- Denied access.
+- Permanently denied access.
+- Revoked permission.
+- Automatically reset permission.
+- External storage.
+- Removable media.
+- Media modification authorization.
+- Media deletion authorization.
+
+Use official Android storage and media mechanisms.
+
+Do not bypass scoped storage.
+
+Do not request unrestricted all-files access as an unnecessary shortcut.
+
+Refresh media when:
+
+- New photos are captured.
+- Videos are recorded.
+- Files are downloaded.
+- Media is edited.
+- Files are moved.
+- Files are renamed.
+- Files are deleted.
+- Permissions change.
+- Storage volumes are connected or removed.
+
+A denied permission must never crash the application.
+
+# 74. SETTINGS REDESIGN
+
+Replace the existing long developer-style settings screen.
+
+Create a categorized Google Photos-inspired settings architecture.
+
+Required categories:
+
+1. Appearance.
+2. Gallery Preferences.
+3. Media Playback.
+4. Smart Organization.
+5. Memories.
+6. Privacy & Security.
+7. Backup & Restore.
+8. Local Models.
+9. Editing Preferences.
+10. Storage & Cache.
+11. Permissions.
+12. About Lumina.
+
+Use clean settings rows.
+
+Provide concise descriptions.
+
+Open dedicated subpages.
+
+Do not display every application switch on the main Settings screen.
+
+# 75. APPEARANCE SETTINGS
+
+Provide:
+
+- System theme.
+- Light theme.
+- Dark theme.
+- AMOLED theme.
+- Default accent.
+- Dynamic wallpaper colors.
+- Predefined accent colors.
+- Custom accent color picker.
+- Live theme preview.
+- Grid density.
+- Grid spacing.
+- Album layout.
+- Thumbnail preferences.
+- Animation preferences.
+- Reduced motion.
+- Relevant typography and accessibility preferences.
+
+Preserve theme and color settings across application restarts.
+
+# 76. GALLERY PREFERENCES
+
+Provide:
+
+- Default opening screen.
+- Default timeline mode.
+- Default sorting.
+- Grid density.
+- Date headings.
+- Favorite badges.
+- Video duration badges.
+- Motion Photo badges.
+- Filename visibility.
+- Album sorting.
+- Pinned album configuration.
+- Section adjustment.
+- Folder exclusions.
+- Cover preferences.
+- Gallery refresh behavior.
+
+# 77. SMART ORGANIZATION SETTINGS
+
+Provide separate controls for:
+
+- Face grouping.
+- Pet grouping.
+- Smart Categories.
+- Document classification.
+- OCR.
+- QR recognition.
+- Semantic search.
+- Duplicate analysis.
+- Memories.
+- Background processing.
+- Processing mode.
+- Rebuild indexes.
+- Pause processing.
+- Resume processing.
+- Delete derived data.
+
+Display meaningful processing progress.
+
+Do not clutter ordinary gallery screens with technical diagnostics.
+
+Allow users to disable individual processing capabilities.
+
+# 78. PRIVACY AND SECURITY SETTINGS
+
+Provide:
+
+- Private Album configuration.
+- Private Album visibility mode.
+- Biometric authentication.
+- Device credential authentication.
+- App-specific PIN.
+- App-specific password.
+- App-specific pattern.
+- Auto-lock timeout.
+- Background locking.
+- Screenshot protection.
+- Offline Mode.
+- External integration permissions.
+- Clear search history.
+- Clear facial data.
+- Clear OCR data.
+- Clear optional visual indexes.
+- Backup exclusions.
+- Private export and recovery information.
+
+Explain the consequences of uninstalling the application or clearing its private application data.
+
+Provide a safe user-controlled encrypted export or recovery mechanism where feasible.
+
+Never silently upload private files.
+
+# 79. ADDITIONAL DAILY-USE UX IMPROVEMENTS
+
+Implement or retain practical interaction improvements:
+
+- Drag-to-select.
+- Long-press selection.
+- Contextual selection toolbar.
+- Undo for reversible actions.
+- Fast date scrolling.
+- Scroll position restoration.
+- Shared element transitions.
+- Predictive back where supported.
+- Edge-to-edge layouts.
+- Subtle haptic feedback.
+- Clear loading states.
+- Meaningful empty states.
+- Contextual bottom sheets.
+- Accessible dialogs.
+- Adaptive tablet layouts.
+- Foldable layouts.
+- Screen rotation handling.
+- Reduced motion.
+- Background export where supported.
+- Metadata-aware sharing.
+- Share without location data.
+- Image comparison.
+- Side-by-side zoom.
+- Batch operations.
+
+Prioritize features that improve ordinary daily usage.
+
+Do not add experimental features at the expense of usability.
+
+# 80. EMPTY STATES AND ERROR STATES
+
+Redesign all empty states.
+
+Examples:
+
+- No photos.
+- No videos.
+- Empty album.
+- No favorites.
+- No search results.
+- No matching documents.
+- No people groups yet.
+- Indexing incomplete.
+- No internet for an optional integration.
+- Permission required.
+- Unsupported media.
+- Missing file.
+
+Use:
+
+- Minimal relevant icon.
+- Concise heading.
+- Short supporting text.
+- One useful primary action when appropriate.
+
+Do not use huge illustrations.
+
+Do not use excessive decorative containers.
+
+Do not display a manual import button as the default solution to every empty gallery state.
+
+Distinguish an actually empty device library from a permission problem or media discovery failure.
+
+# 81. ANIMATIONS AND INTERACTIONS
+
+Implement natural, smooth, restrained animations.
+
+Use animations for:
+
+- Navigation.
+- Screen transitions.
+- Thumbnail opening.
+- Thumbnail dismissal.
+- Grid resizing.
+- Bottom sheets.
+- Selection.
+- Favorite action.
+- Album reordering.
+- Contextual controls.
+- Theme transitions where appropriate.
+
+Use short, consistent animation durations.
+
+Suggested starting ranges:
+
+- Small state transitions: 100–180ms.
+- Component transitions: 180–250ms.
+- Screen transitions: 220–350ms.
+
+Validate on low-end devices.
+
+Do not animate every visible element.
+
+Do not introduce unnecessary bouncing, glowing, excessive spring effects, or decorative movement.
+
+Respect Android animation scaling and reduced-motion preferences.
+
+# 82. ACCESSIBILITY
+
+Implement:
+
+- Screen reader support.
+- Semantic accessibility labels.
+- Logical navigation order.
+- Large touch targets.
+- Font scaling.
+- High contrast.
+- Accessible focus states.
+- Keyboard navigation where applicable.
+- Reduced motion.
+- Clear error messages.
+- Non-color-only selected states.
+- Accessible private authentication.
+- Accessible media selection.
+- Accessible editing controls.
+
+Verify all themes.
+
+Do not allow custom accent colors to reduce accessibility.
+
+Do not use tiny labels or excessive truncation.
+
+# 83. PERFORMANCE AND LOW-END DEVICE SUPPORT
+
+Lumina contains many advanced modules.
+
+The expanded feature set must not produce another startup crash or an excessively slow gallery.
+
+Implement:
+
+- Lazy initialization.
+- Efficient thumbnail decoding.
+- Bounded image caches.
+- Paginated media queries.
+- Incremental indexing.
+- Memory-aware worker concurrency.
+- Resource cancellation.
+- Lifecycle-aware processing.
+- Model unloading.
+- CPU-compatible fallbacks.
+- Hardware acceleration where supported.
+- Thermal safeguards.
+- Battery safeguards.
+- Storage safeguards.
+
+Do not initialize:
+
+- Every AI model.
+- Every editing engine.
+- Every background worker.
+- Every backup provider.
+- Every media index.
+
+at application startup.
+
+The gallery must remain usable while:
+
+- Indexing.
+- OCR.
+- Face grouping.
+- Smart classification.
+- Backup.
+- Similarity detection.
+- Video export.
+
+are running in supported background workflows.
+
+Unsupported optional modules must fail independently.
+
+The core application must remain stable.
+
+# 84. ANDROID COMPATIBILITY
+
+Aim for broad practical Android device compatibility.
+
+Preserve the existing minimum supported version unless a change is technically justified.
+
+Research current Android compatibility requirements.
+
+Support major manufacturer environments where technically possible:
+
+- OnePlus.
+- Google Pixel.
+- Samsung.
+- Xiaomi.
+- Redmi.
+- POCO.
+- OPPO.
+- Vivo.
+- Realme.
+- Motorola.
+- Nothing.
+- Other compatible manufacturers.
+
+Support:
+
+- Entry-level devices.
+- Mid-range devices.
+- Flagship devices.
+- Tablets.
+- Foldables.
+- Different screen sizes.
+- Different screen densities.
+- Devices without Google Play Services.
+- Devices without biometric hardware.
+- Devices without hardware acceleration.
+
+Use runtime capability detection.
+
+Do not claim support for every historical Android device.
+
+Document the actual supported Android version range, tested architectures, and device-specific limitations.
+
+# 85. APPLICATION STARTUP STABILITY
+
+The existing application previously experienced an immediate launch crash.
+
+Do not reintroduce that problem.
+
+Preserve and verify previous startup fixes.
+
+The application startup sequence must remain lightweight.
+
+Required order:
+
+1. Essential application initialization.
+2. Lightweight application shell.
+3. Permission state evaluation.
+4. Basic media discovery.
+5. Initial gallery rendering.
+6. Optional asynchronous background organization.
+7. Lazy feature-specific initialization.
+
+Audit:
+
+- Launcher activity.
+- Application initialization.
+- Database migrations.
+- Dependency initialization.
+- Native libraries.
+- Model loading.
+- Manifest configuration.
+- Resource availability.
+- Runtime permissions.
+- Processor architecture compatibility.
+- Memory usage.
+
+Use actual runtime logs when investigating crashes.
+
+Do not hide exceptions to make the application appear stable.
+
+# 86. DATA MIGRATION AND EXISTING FEATURE PRESERVATION
+
+Preserve existing user data.
+
+Implement safe migrations for:
+
+- Albums.
+- Favorites.
+- Hidden Albums.
+- Private Locker.
+- Private media.
+- Person names.
+- Pet names.
+- Search indexes.
+- Preferences.
+- Backup manifests.
+- Existing creation records.
+- Existing settings.
+
+Migration from separate Hidden Albums and Private Locker into Unified Private Album requires special care.
+
+Do not silently remove public hidden files.
+
+Do not silently delete existing encrypted media.
+
+Do not assume previously hidden files are already encrypted.
+
+Use explicit safe migration states.
+
+Where migration requires Android authorization, authentication, or movement of existing public files, obtain the appropriate user authorization.
+
+Preserve existing encrypted locker data and keys.
+
+Do not use destructive database migration as the default solution.
+
+Do not delete original photos or videos.
+
+# 87. IMPLEMENTATION PHASES
+
+Execute the work in structured phases.
+
+## Phase 0 — Existing Project and Reference Audit
+
+- Inspect the source code.
+- Inspect existing functionality.
+- Inspect reference ZIP.
+- Categorize screenshots.
+- Review current Lumina design.
+- Establish recovery checkpoint.
+- Identify critical bugs.
+- Create feature preservation inventory.
+- Produce internal reference mapping.
+
+## Phase 1 — Centralized Design System
+
+- Design tokens.
+- Typography.
+- Colors.
+- Theme system.
+- Icons.
+- Buttons.
+- Inputs.
+- Dialogs.
+- Bottom sheets.
+- Reusable components.
+- Accessibility foundations.
+
+## Phase 2 — Main Navigation and Photos
+
+- Floating navigation.
+- Photos screen.
+- Years, Months, Days, All.
+- Adjustable grid.
+- Permission states.
+- Media discovery.
+- Multi-selection.
+- Scrolling.
+- Viewer transitions.
+
+## Phase 3 — Albums and Collections
+
+- Six pinned albums.
+- Pin and Adjust.
+- More Albums.
+- Featured.
+- Media Types.
+- Secondary collections.
+- Actual album covers.
+- Creations.
+- Map placement.
+
+## Phase 4 — Viewer and Settings
+
+- Photo viewer.
+- Video viewer.
+- Media information.
+- Contextual actions.
+- Settings architecture.
+- Theme customization.
+- Accent customization.
+
+## Phase 5 — Unified Private Album
+
+- Merge private features.
+- Secure storage.
+- Source-folder-based private collections.
+- Authentication.
+- Configurable entry.
+- Migration.
+- Hide and Restore.
+- Privacy isolation.
+- Security tests.
+
+## Phase 6 — Offline Smart Organization
+
+- Face grouping.
+- People management.
+- Pet grouping.
+- Smart Categories.
+- Document classification.
+- OCR.
+- Local indexing.
+- Manual corrections.
+
+## Phase 7 — Search and Memories
+
+- Universal Search.
+- Combined filters.
+- Semantic retrieval.
+- Documents search.
+- People search.
+- Location search.
+- Memories.
+- Smart album relationships.
+
+## Phase 8 — Professional Editors
+
+- Photo editor redesign.
+- Existing tool repair.
+- Missing practical tools.
+- Video editor redesign.
+- Non-destructive editing.
+- Export verification.
+- Creations integration.
+
+## Phase 9 — Creation Studio and Media Utilities
+
+- Collage.
+- GIF.
+- Slideshow.
+- Document PDF.
+- Batch operations.
+- Motion Photos.
+- Cleanup.
+- Recently Deleted.
+- Storage information.
+
+## Phase 10 — Optional Integrations
+
+- Google Drive.
+- Google Photos supported integration.
+- Google Lens.
+- Offline Mode.
+- Integration failure handling.
+
+## Phase 11 — Local Model Manager
+
+- Curated catalog.
+- Model downloads.
+- GGUF import.
+- Runtime compatibility.
+- Device-aware model management.
+- Useful optional AI features.
+
+## Phase 12 — Final Quality and Release
+
+- Complete UI consistency review.
+- Functional regression testing.
+- Security testing.
+- Performance profiling.
+- Device compatibility.
+- Accessibility review.
+- Runtime testing.
+- APK generation.
+- Final implementation report.
+
+Adjust implementation order only when justified by technical dependencies.
+
+Do not attempt to modify every major subsystem simultaneously without establishing stable checkpoints.
+
+# 88. DESIGN REVIEW REQUIREMENTS
+
+Before finalizing each major screen, compare it with the relevant reference screenshots.
+
+Create a screen-by-screen review covering:
+
+- Layout similarity to intended OnePlus placement.
+- Google Photos-inspired component presentation.
+- Typography consistency.
+- Spacing consistency.
+- Color consistency.
+- Icon consistency.
+- Theme behavior.
+- Actual media presentation.
+- Interaction quality.
+- Accessibility.
+- Functional correctness.
+
+Review:
+
+- Photos.
+- Years.
+- Months.
+- Days.
+- Albums.
+- Pinned Albums.
+- More Albums.
+- Featured.
+- Search.
+- Documents.
+- People & Pets.
+- Smart Categories.
+- Memories.
+- Private Album.
+- Media viewer.
+- Photo Editor.
+- Video Editor.
+- Settings.
+- Creation Studio.
+- Cleanup.
+- Recently Deleted.
+- Model Manager.
+- Backup Center.
+
+Do not consider the redesign complete just because the home screen looks improved.
+
+All secondary screens must follow the same design system.
+
+# 89. TESTING STRATEGY
+
+Perform targeted verification after each implementation phase.
+
+Avoid unnecessary repeated full-project test runs after every trivial styling change.
+
+However, never skip essential checks for security-sensitive and media-destructive functionality.
+
+Required verification:
+
+- Compilation.
+- Applicable static analysis.
+- Applicable lint.
+- Unit tests.
+- Integration tests.
+- UI tests.
+- Permission tests.
+- Database migration tests.
+- Media operation tests.
+- Private storage tests.
+- Offline tests.
+- Editor export tests.
+- Search tests.
+- Model compatibility tests.
+- Runtime launch tests.
+
+Use available development resources efficiently.
+
+Do not unnecessarily install large tools or additional emulators.
+
+Use synthetic or explicitly authorized test media.
+
+Do not upload private user media during tests.
+
+# 90. VISUAL REGRESSION TESTING
+
+Capture actual application screenshots where the test environment permits.
+
+Compare old and redesigned Lumina screens.
+
+Test:
+
+- Light theme.
+- Dark theme.
+- AMOLED theme.
+- System theme.
+- Default accent.
+- Dynamic accent.
+- Custom accent.
+- Empty gallery.
+- Populated gallery.
+- Large albums.
+- Different grid densities.
+- Small screen sizes.
+- Large screen sizes.
+- Landscape.
+- Font scaling.
+
+Check for:
+
+- Text clipping.
+- Overlap.
+- Incorrect alignment.
+- Inconsistent paddings.
+- Broken scrolling.
+- Incorrect colors.
+- Status bar overlap.
+- Navigation bar overlap.
+- Bottom sheet clipping.
+- Poor contrast.
+- Unnecessary whitespace.
+
+Do not judge UI quality solely from empty screens.
+
+Use populated authorized test libraries to evaluate actual photo-first presentation.
+
+# 91. MANDATORY ACCEPTANCE CRITERIA
+
+The redesigned Lumina must satisfy the following requirements.
+
+DESIGN:
+
+[ ] Complete visual redesign performed.
+[ ] Existing AI-generated appearance removed.
+[ ] Google Photos-inspired design system established.
+[ ] OnePlus-inspired screen placement established.
+[ ] Consistent typography implemented.
+[ ] Consistent icon system implemented.
+[ ] Light theme works.
+[ ] Dark theme works.
+[ ] AMOLED theme works.
+[ ] System theme works.
+[ ] Default accent works.
+[ ] Dynamic accent works where supported.
+[ ] Custom accent works.
+[ ] Actual media thumbnails used as album covers.
+[ ] All major screens use consistent components.
+
+NAVIGATION:
+
+[ ] OnePlus-inspired floating navigation implemented.
+[ ] Photos tab works.
+[ ] Albums tab works.
+[ ] Independent Search tab works.
+[ ] Create action works.
+[ ] Screen state is preserved.
+
+GALLERY:
+
+[ ] Direct media permission flow works.
+[ ] Authorized device media is automatically discovered.
+[ ] Partial permissions are handled.
+[ ] Years, Months, Days, All work.
+[ ] Grid adjustment supports one to eight columns.
+[ ] Photo viewer works.
+[ ] Video viewer works.
+[ ] Six pinned albums work.
+[ ] Additional albums can be pinned.
+[ ] Adjust mode works.
+[ ] More Albums discovers actual device folders.
+[ ] Creations automatically includes newly generated outputs.
+[ ] Motion Photos work for supported formats.
+
+PRIVATE ALBUM:
+
+[ ] Private Locker and Hidden Albums are unified.
+[ ] Hide transfers media into encrypted private storage.
+[ ] Private All works.
+[ ] Private Photos works.
+[ ] Private Videos works.
+[ ] Original-folder-based private albums work.
+[ ] Media is not physically duplicated unnecessarily.
+[ ] Restore to original folder works.
+[ ] Authentication works on supported devices.
+[ ] PIN, password, and pattern options work.
+[ ] Configurable access modes work.
+[ ] Private data is excluded from public indexes.
+[ ] Existing private media is safely preserved.
+
+SMART ORGANIZATION:
+
+[ ] Face grouping uses actual local similarity processing.
+[ ] People can be named and corrected.
+[ ] Pet grouping limitations are handled honestly.
+[ ] Smart Categories use genuine local processing.
+[ ] Documents are categorized.
+[ ] OCR works offline.
+[ ] Universal Search works.
+[ ] Memories work locally.
+[ ] Duplicate detection works.
+[ ] Ordinary gallery works without optional large models.
+
+EDITORS:
+
+[ ] Photo Editor follows the unified design.
+[ ] Video Editor follows the unified design.
+[ ] Existing editing functionality is preserved.
+[ ] Crop and adjustments work.
+[ ] Filters work.
+[ ] Markup works.
+[ ] Text works.
+[ ] Stickers work.
+[ ] Watermarks work.
+[ ] Pixelation works.
+[ ] Retouch and supported restoration tools work.
+[ ] Video editing exports are valid.
+[ ] Original media is preserved by default.
+[ ] Edited copies appear in Creations.
+
+INTEGRATIONS:
+
+[ ] Google Drive handles authorized backup and restore.
+[ ] Google Photos availability is represented accurately.
+[ ] Google Lens uses supported integration or fallback.
+[ ] Core gallery works without Google services.
+[ ] Offline Mode works.
+
+LOCAL MODELS:
+
+[ ] Curated catalog contains genuinely validated models.
+[ ] Supported model downloads work.
+[ ] Compatible custom GGUF import works.
+[ ] Unsupported models are handled safely.
+[ ] Text and vision capabilities are distinguished.
+[ ] Optional inference occurs locally.
+[ ] Models do not load at startup.
+[ ] Core gallery remains independent of optional models.
+
+QUALITY:
+
+[ ] Application installs successfully.
+[ ] Application launches successfully.
+[ ] No confirmed startup crash remains.
+[ ] No confirmed critical data-loss defect remains.
+[ ] No confirmed critical private-media exposure remains.
+[ ] Relevant regression tests pass.
+[ ] Existing user data is preserved.
+[ ] New APK is generated.
+[ ] Actual runtime verification is completed where possible.
+[ ] Remaining limitations are documented honestly.
+
+# 92. FINAL APK AND DELIVERABLES
+
+Generate:
+
+- Updated existing Lumina source code.
+- Centralized design system.
+- Updated application themes.
+- Updated application architecture.
+- Required database migrations.
+- Working debug APK.
+- Release-ready build where configuration permits.
+- Updated test suites.
+- Feature verification report.
+- Visual comparison screenshots where available.
+- Known limitations documentation.
+- Updated build instructions.
+
+Provide exact generated APK paths.
+
+Include:
+
+- Package name.
+- Application version.
+- Build variant.
+- APK size.
+- SHA-256 checksum.
+- Android compatibility range.
+- Supported processor architectures.
+- Installation verification.
+- Runtime launch verification.
+
+Preserve the existing application package identity.
+
+Do not generate or replace production signing credentials without authorization.
+
+Do not automatically publish the application.
+
+# 93. FINAL ENGINEERING REPORT
+
+After completing the work, provide a structured report containing:
+
+## 1. Final Status
+
+Use an accurate status:
+
+- COMPLETED AND VERIFIED
+- PARTIALLY COMPLETED
+- BUILD VERIFIED — RUNTIME VERIFICATION BLOCKED
+- EXTERNAL DEPENDENCY BLOCKED
+- CRITICAL ISSUES REMAIN
+
+## 2. Design Transformation
+
+Explain:
+
+- Old design problems.
+- New design system.
+- Google Photos reference usage.
+- OnePlus reference usage.
+- Navigation improvements.
+- Theme improvements.
+- Component improvements.
+- Screen-by-screen redesign.
+
+## 3. Feature Implementation
+
+List:
+
+- Existing features preserved.
+- Existing features redesigned.
+- Existing features repaired.
+- New features implemented.
+- Missing features.
+- Partially implemented features.
+- Unsupported features.
+
+## 4. Unified Private Album
+
+Explain:
+
+- Migration.
+- Encryption.
+- Folder structure.
+- Authentication.
+- Visibility modes.
+- Restore behavior.
+- Security verification.
+
+## 5. Offline Smart Organization
+
+Explain:
+
+- Face grouping.
+- Pet grouping.
+- Smart Categories.
+- OCR.
+- Documents.
+- Search.
+- Memories.
+- Processing architecture.
+- Measured results where available.
+
+## 6. Local Models
+
+Report:
+
+- Validated models.
+- Model formats.
+- Runtime.
+- Model download behavior.
+- Device compatibility.
+- Actual storage requirements.
+- Measured memory usage where available.
+- Remaining limitations.
+
+## 7. Editing
+
+Report:
+
+- Photo Editor.
+- Video Editor.
+- Implemented tools.
+- Export verification.
+- Creations integration.
+
+## 8. Bugs and Performance
+
+Report:
+
+- Bugs identified.
+- Bugs fixed.
+- Startup behavior.
+- Runtime crashes.
+- Performance changes.
+- Memory observations.
+- Device-specific issues.
+
+## 9. Testing
+
+Report each important feature as:
+
+PASS
+FAIL
+PARTIAL
+UNSUPPORTED
+EXTERNAL BLOCKER
+NOT VERIFIED
+
+Do not mark unexecuted tests as passed.
+
+## 10. Build Artifacts
+
+Provide exact output paths and APK details.
+
+## 11. Remaining Limitations
+
+Clearly explain:
+
+- External provider restrictions.
+- Missing credentials.
+- Device limitations.
+- Unsupported formats.
+- Unverified models.
+- Incomplete features.
+- Runtime verification blockers.
+
+## 12. Final Conclusion
+
+State whether Lumina is genuinely ready for ordinary usage under the verified conditions.
+
+Do not claim that the application is completely bug-free.
+
+# 94. STRICT DEVELOPMENT RULES
+
+Follow these rules throughout the project:
+
+- Work on the existing Lumina project.
+- Use the supplied screenshots as primary visual references.
+- Preserve confirmed product decisions.
+- Do not repeatedly ask the user to choose already confirmed options.
+- Do not unnecessarily change the technology stack.
+- Do not create an unrelated replacement application.
+- Do not remove existing working features.
+- Do not silently downgrade functionality.
+- Do not create fake AI features.
+- Do not fabricate face groups.
+- Do not fabricate smart categories.
+- Do not fabricate search results.
+- Do not fabricate model compatibility.
+- Do not fabricate cloud backup success.
+- Do not create non-functional buttons.
+- Do not mark visual mockups as completed functionality.
+- Do not use blanket exception suppression.
+- Do not compromise encryption.
+- Do not bypass Android permissions.
+- Do not delete original user media.
+- Do not perform destructive migrations.
+- Do not introduce unnecessary cloud services.
+- Do not make optional AI models mandatory.
+- Do not unnecessarily increase application startup time.
+- Do not add a generic chatbot.
+- Do not add unrelated experimental functionality.
+- Do not prioritize feature quantity over feature quality.
+- Do not stop after creating a redesign plan.
+- Do not stop after generating mockups.
+- Do not stop after successful compilation.
+
+Proceed with actual implementation.
+
+Make reasonable technical decisions autonomously.
+
+Request user intervention only for genuine blockers, required credentials, device authorization, unavoidable destructive operations, or essential product decisions not covered by the confirmed requirements.
+
+# 95. FINAL PRIORITY ORDER
+
+Follow this priority order:
+
+1. Application stability and media safety.
+2. Complete professional UI/UX redesign.
+3. Android permissions and automatic media discovery.
+4. Main navigation and photo browsing.
+5. Album organization and pinning.
+6. Unified Private Album.
+7. Professional photo and video viewing.
+8. Offline People & Pets.
+9. Smart Categories and Documents.
+10. Universal Search.
+11. Professional Photo Editor.
+12. Professional Video Editor.
+13. Memories and Creations.
+14. Motion Photos.
+15. Cleanup and storage management.
+16. Optional Google integrations.
+17. Optional Local Model Manager.
+18. Additional genuinely useful local AI capabilities.
+19. Performance optimization.
+20. Final testing and release validation.
+
+# 96. FINAL PRODUCT EXPECTATION
+
+The final Lumina application must combine:
+
+Google Photos visual refinement.
+
+OnePlus Gallery layout and information architecture.
+
+A consistent premium design system.
+
+A beautiful content-first interface.
+
+OnePlus-inspired floating navigation.
+
+An independent universal Search tab.
+
+Professional photo editing.
+
+Professional video editing.
+
+Encrypted private gallery organization.
+
+Offline face grouping.
+
+Offline Smart Categories.
+
+Offline document classification.
+
+Intelligent local media search.
+
+Flexible album pinning.
+
+Automatic Creations organization.
+
+Advanced storage management.
+
+Optional personal cloud backup.
+
+Optional compatible local AI models.
+
+The user should experience a simple, beautiful, fast, reliable gallery application rather than a complex technical system.
+
+All advanced technology should operate behind a refined and intuitive interface.
+
+The application must feel professionally designed, not AI-generated.
+
+The redesign must be visible throughout the entire application, including secondary screens, dialogs, bottom sheets, editors, settings, private media, empty states, themes, and contextual actions.
+
+The final goal is:
+
+A premium, modern, minimal, offline-first Android gallery and media management application that combines the strongest practical design and functionality principles of Google Photos and OnePlus Gallery while maintaining its own coherent Lumina identity.
+
+Begin by inspecting the existing project and all available reference screenshots.
+
+Establish the design system and implementation checkpoints.
+
+Then proceed with the actual complete UI/UX redesign, functional improvements, missing feature implementation, bug fixing, testing, and final APK generation.
+
+START THE IMPLEMENTATION.

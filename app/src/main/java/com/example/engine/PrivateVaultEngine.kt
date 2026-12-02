@@ -179,20 +179,29 @@ class PrivateVaultEngine(
                     width = item.width,
                     height = item.height,
                     durationMillis = item.durationMillis,
-                    isMotionPhoto = item.isMotionPhoto
+                    isMotionPhoto = item.isMotionPhoto,
+                    originalBucketId = item.bucketId,
+                    originalBucketName = item.bucketName.ifBlank {
+                        item.relativePath.trimEnd('/').substringAfterLast('/', "Other")
+                    },
+                    isFavorite = item.isFavorite
                 )
                 val insertedId = database.galleryDao().upsertVaultItem(entity)
                 VaultImportResult(
                     success = true,
                     vaultItemId = insertedId,
-                    message = "Encrypted copy verified in Private Locker."
+                    message = "Moved to Private Album."
                 )
             } catch (e: Exception) {
                 encFile.delete()
                 thumbFile.delete()
-                VaultImportResult(false, null, "Vault encryption error: ${e.localizedMessage ?: "unknown"}")
+                VaultImportResult(false, null, "Could not move to Private Album: ${e.localizedMessage ?: "unknown"}")
             }
         }
+
+    suspend fun setItemFavorite(itemId: Long, isFavorite: Boolean) = withContext(Dispatchers.IO) {
+        database.galleryDao().updateVaultItemFavorite(itemId, isFavorite)
+    }
 
     private fun generateThumbnailBytes(rawBytes: ByteArray, isVideo: Boolean): ByteArray? {
         if (isVideo) return null

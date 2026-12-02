@@ -10,8 +10,11 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.data.model.AccentMode
+import com.example.data.model.CuratedAccent
 import com.example.data.model.GridLayoutStyle
 import com.example.data.model.GridSpacingMode
+import com.example.data.model.PrivateAlbumVisibility
 import com.example.data.model.SortOrder
 import com.example.data.model.ThemePreference
 import com.example.data.model.TimelineMode
@@ -21,9 +24,16 @@ import kotlinx.coroutines.flow.map
 private val Context.luminaDataStore: DataStore<Preferences> by preferencesDataStore(name = "lumina_prefs")
 
 data class UserPreferences(
-    // Appearance
-    val themePreference: ThemePreference = ThemePreference.DARK,
+    // Appearance & Theme
+    val themePreference: ThemePreference = ThemePreference.SYSTEM,
+    val accentMode: AccentMode = AccentMode.DEFAULT,
+    val curatedAccent: CuratedAccent = CuratedAccent.BLUE,
+    val customAccentArgb: Int = 0xFF1A73E8.toInt(),
     val dynamicColors: Boolean = false,
+    val reducedMotion: Boolean = false,
+    val defaultStartTab: String = "photos",
+
+    // Gallery Grids & Layout
     val photosGridColumns: Int = 4,
     val albumsGridColumns: Int = 3,
     val favoritesGridColumns: Int = 3,
@@ -42,6 +52,12 @@ data class UserPreferences(
     val enableAnimations: Boolean = true,
     val excludeArchivedFromRecent: Boolean = true,
     val hideHiddenFromGallery: Boolean = true,
+    val hasPromptedPermissionOnce: Boolean = false,
+
+    // Albums Pin & Adjust
+    val extraPinnedAlbumIdsCsv: String = "",
+    val albumsSectionOrderCsv: String = "PINNED,MORE_ALBUMS,FEATURED,MEDIA_TYPES,MORE",
+    val hiddenAlbumsSectionsCsv: String = "",
 
     // Playback
     val gifAutoplay: Boolean = true,
@@ -62,7 +78,8 @@ data class UserPreferences(
     val enableBackgroundIndexing: Boolean = true,
     val visibleMediaTypesCsv: String = "MOTION_PHOTOS,GIFS,PHOTOS,VIDEOS,RAW,PORTRAITS,PANORAMAS,HDR,SCREENSHOTS,SCREEN_RECORDINGS,4K_VIDEOS,EDITED,HIGH_RES,TRANSPARENT",
 
-    // Private Locker & Security
+    // Unified Private Album & Security
+    val privateAlbumVisibility: PrivateAlbumVisibility = PrivateAlbumVisibility.VISIBLE,
     val vaultUseBiometrics: Boolean = true,
     val vaultCredentialType: String = "NONE", // NONE, PIN, PASSWORD, PATTERN
     val vaultCredentialHash: String = "",
@@ -94,6 +111,11 @@ data class UserPreferences(
     val localBackupTreeUri: String = "",
     val lastBackupTimestampMillis: Long = 0L,
 
+    // Optional Local Models
+    val modelWifiOnly: Boolean = true,
+    val activeTextModelId: String = "",
+    val activeVisionModelId: String = "",
+
     // Editor Defaults
     val editorDefaultFormat: String = "JPEG", // JPEG, PNG, WEBP
     val editorDefaultQuality: Int = 92,
@@ -107,7 +129,13 @@ class UserPreferencesRepository(private val context: Context) {
 
     private object Keys {
         val THEME = stringPreferencesKey("theme_preference")
+        val ACCENT_MODE = stringPreferencesKey("accent_mode")
+        val CURATED_ACCENT = stringPreferencesKey("curated_accent")
+        val CUSTOM_ACCENT_ARGB = intPreferencesKey("custom_accent_argb")
         val DYNAMIC_COLORS = booleanPreferencesKey("dynamic_colors")
+        val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
+        val DEFAULT_START_TAB = stringPreferencesKey("default_start_tab")
+
         val PHOTOS_COLS = intPreferencesKey("photos_grid_cols")
         val ALBUMS_COLS = intPreferencesKey("albums_grid_cols")
         val FAVORITES_COLS = intPreferencesKey("favorites_grid_cols")
@@ -126,6 +154,11 @@ class UserPreferencesRepository(private val context: Context) {
         val ENABLE_ANIMATIONS = booleanPreferencesKey("enable_animations")
         val EXCLUDE_ARCHIVED = booleanPreferencesKey("exclude_archived")
         val HIDE_HIDDEN = booleanPreferencesKey("hide_hidden")
+        val HAS_PROMPTED_PERMISSION = booleanPreferencesKey("has_prompted_permission")
+
+        val EXTRA_PINNED_ALBUMS = stringPreferencesKey("extra_pinned_albums_csv")
+        val ALBUMS_SECTION_ORDER = stringPreferencesKey("albums_section_order_csv")
+        val HIDDEN_ALBUMS_SECTIONS = stringPreferencesKey("hidden_albums_sections_csv")
 
         val GIF_AUTOPLAY = booleanPreferencesKey("gif_autoplay")
         val MOTION_AUTOPLAY = booleanPreferencesKey("motion_autoplay")
@@ -144,6 +177,7 @@ class UserPreferencesRepository(private val context: Context) {
         val BG_INDEXING = booleanPreferencesKey("enable_bg_indexing")
         val VISIBLE_MEDIA_TYPES = stringPreferencesKey("visible_media_types")
 
+        val PRIVATE_VISIBILITY = stringPreferencesKey("private_album_visibility")
         val VAULT_BIOMETRICS = booleanPreferencesKey("vault_biometrics")
         val VAULT_CRED_TYPE = stringPreferencesKey("vault_cred_type")
         val VAULT_CRED_HASH = stringPreferencesKey("vault_cred_hash")
@@ -173,6 +207,10 @@ class UserPreferencesRepository(private val context: Context) {
         val LOCAL_BACKUP_TREE_URI = stringPreferencesKey("local_backup_tree_uri")
         val LAST_BACKUP_TS = longPreferencesKey("last_backup_ts")
 
+        val MODEL_WIFI_ONLY = booleanPreferencesKey("model_wifi_only")
+        val ACTIVE_TEXT_MODEL = stringPreferencesKey("active_text_model_id")
+        val ACTIVE_VISION_MODEL = stringPreferencesKey("active_vision_model_id")
+
         val EDITOR_FORMAT = stringPreferencesKey("editor_format")
         val EDITOR_QUALITY = intPreferencesKey("editor_quality")
         val EDITOR_PRESERVE_META = booleanPreferencesKey("editor_preserve_meta")
@@ -181,10 +219,22 @@ class UserPreferencesRepository(private val context: Context) {
         val EDITOR_SAVE_FOLDER = stringPreferencesKey("editor_save_folder")
     }
 
-    val preferencesFlow: Flow<UserPreferences> = context.luminaDataStore.data.map { p ->
-        UserPreferences(
-            themePreference = runCatching { ThemePreference.valueOf(p[Keys.THEME] ?: "DARK") }.getOrDefault(ThemePreference.DARK),
-            dynamicColors = p[Keys.DYNAMIC_COLORS] ?: false,
+    private fun readPrefs(p: Preferences): UserPreferences {
+        val dyn = p[Keys.DYNAMIC_COLORS] ?: false
+        val accentMode = runCatching {
+            val saved = p[Keys.ACCENT_MODE]
+            if (saved != null) AccentMode.valueOf(saved)
+            else if (dyn) AccentMode.DYNAMIC else AccentMode.DEFAULT
+        }.getOrDefault(AccentMode.DEFAULT)
+
+        return UserPreferences(
+            themePreference = runCatching { ThemePreference.valueOf(p[Keys.THEME] ?: "SYSTEM") }.getOrDefault(ThemePreference.SYSTEM),
+            accentMode = accentMode,
+            curatedAccent = runCatching { CuratedAccent.valueOf(p[Keys.CURATED_ACCENT] ?: "BLUE") }.getOrDefault(CuratedAccent.BLUE),
+            customAccentArgb = p[Keys.CUSTOM_ACCENT_ARGB] ?: 0xFF1A73E8.toInt(),
+            dynamicColors = dyn || accentMode == AccentMode.DYNAMIC,
+            reducedMotion = p[Keys.REDUCED_MOTION] ?: false,
+            defaultStartTab = p[Keys.DEFAULT_START_TAB] ?: "photos",
             photosGridColumns = (p[Keys.PHOTOS_COLS] ?: 4).coerceIn(1, 8),
             albumsGridColumns = (p[Keys.ALBUMS_COLS] ?: 3).coerceIn(1, 8),
             favoritesGridColumns = (p[Keys.FAVORITES_COLS] ?: 3).coerceIn(1, 8),
@@ -203,6 +253,10 @@ class UserPreferencesRepository(private val context: Context) {
             enableAnimations = p[Keys.ENABLE_ANIMATIONS] ?: true,
             excludeArchivedFromRecent = p[Keys.EXCLUDE_ARCHIVED] ?: true,
             hideHiddenFromGallery = p[Keys.HIDE_HIDDEN] ?: true,
+            hasPromptedPermissionOnce = p[Keys.HAS_PROMPTED_PERMISSION] ?: false,
+            extraPinnedAlbumIdsCsv = p[Keys.EXTRA_PINNED_ALBUMS] ?: "",
+            albumsSectionOrderCsv = p[Keys.ALBUMS_SECTION_ORDER] ?: "PINNED,MORE_ALBUMS,FEATURED,MEDIA_TYPES,MORE",
+            hiddenAlbumsSectionsCsv = p[Keys.HIDDEN_ALBUMS_SECTIONS] ?: "",
             gifAutoplay = p[Keys.GIF_AUTOPLAY] ?: true,
             motionPhotoAutoplay = p[Keys.MOTION_AUTOPLAY] ?: false,
             videoAutoplay = p[Keys.VIDEO_AUTOPLAY] ?: true,
@@ -218,6 +272,9 @@ class UserPreferencesRepository(private val context: Context) {
             enableSimilarDetection = p[Keys.SIMILAR_ENABLED] ?: true,
             enableBackgroundIndexing = p[Keys.BG_INDEXING] ?: true,
             visibleMediaTypesCsv = p[Keys.VISIBLE_MEDIA_TYPES] ?: "MOTION_PHOTOS,GIFS,PHOTOS,VIDEOS,RAW,PORTRAITS,PANORAMAS,HDR,SCREENSHOTS,SCREEN_RECORDINGS,4K_VIDEOS,EDITED,HIGH_RES,TRANSPARENT",
+            privateAlbumVisibility = runCatching {
+                PrivateAlbumVisibility.valueOf(p[Keys.PRIVATE_VISIBILITY] ?: "VISIBLE")
+            }.getOrDefault(PrivateAlbumVisibility.VISIBLE),
             vaultUseBiometrics = p[Keys.VAULT_BIOMETRICS] ?: true,
             vaultCredentialType = p[Keys.VAULT_CRED_TYPE] ?: "NONE",
             vaultCredentialHash = p[Keys.VAULT_CRED_HASH] ?: "",
@@ -244,6 +301,9 @@ class UserPreferencesRepository(private val context: Context) {
             driveSelectedFoldersCsv = p[Keys.DRIVE_SELECTED_FOLDERS] ?: "ALL_ORDINARY",
             localBackupTreeUri = p[Keys.LOCAL_BACKUP_TREE_URI] ?: "",
             lastBackupTimestampMillis = p[Keys.LAST_BACKUP_TS] ?: 0L,
+            modelWifiOnly = p[Keys.MODEL_WIFI_ONLY] ?: true,
+            activeTextModelId = p[Keys.ACTIVE_TEXT_MODEL] ?: "",
+            activeVisionModelId = p[Keys.ACTIVE_VISION_MODEL] ?: "",
             editorDefaultFormat = p[Keys.EDITOR_FORMAT] ?: "JPEG",
             editorDefaultQuality = p[Keys.EDITOR_QUALITY] ?: 92,
             editorPreserveMetadata = p[Keys.EDITOR_PRESERVE_META] ?: true,
@@ -253,80 +313,19 @@ class UserPreferencesRepository(private val context: Context) {
         )
     }
 
+    val preferencesFlow: Flow<UserPreferences> = context.luminaDataStore.data.map { readPrefs(it) }
+
     suspend fun update(transform: (UserPreferences) -> UserPreferences) {
         context.luminaDataStore.edit { p ->
-            val current = UserPreferences(
-                themePreference = runCatching { ThemePreference.valueOf(p[Keys.THEME] ?: "DARK") }.getOrDefault(ThemePreference.DARK),
-                dynamicColors = p[Keys.DYNAMIC_COLORS] ?: false,
-                photosGridColumns = (p[Keys.PHOTOS_COLS] ?: 4).coerceIn(1, 8),
-                albumsGridColumns = (p[Keys.ALBUMS_COLS] ?: 3).coerceIn(1, 8),
-                favoritesGridColumns = (p[Keys.FAVORITES_COLS] ?: 3).coerceIn(1, 8),
-                searchGridColumns = (p[Keys.SEARCH_COLS] ?: 3).coerceIn(1, 8),
-                peopleGridColumns = (p[Keys.PEOPLE_COLS] ?: 3).coerceIn(1, 8),
-                vaultGridColumns = (p[Keys.VAULT_COLS] ?: 3).coerceIn(1, 8),
-                gridLayoutStyle = runCatching { GridLayoutStyle.valueOf(p[Keys.GRID_STYLE] ?: "SQUARE") }.getOrDefault(GridLayoutStyle.SQUARE),
-                gridSpacingMode = runCatching { GridSpacingMode.valueOf(p[Keys.GRID_SPACING] ?: "COMPACT") }.getOrDefault(GridSpacingMode.COMPACT),
-                showDateHeadings = p[Keys.SHOW_DATE_HEADINGS] ?: true,
-                showVideoDurationBadge = p[Keys.SHOW_DURATION] ?: true,
-                showFavoriteBadge = p[Keys.SHOW_FAV] ?: true,
-                showMotionPhotoBadge = p[Keys.SHOW_MOTION] ?: true,
-                showFilenames = p[Keys.SHOW_FILENAMES] ?: false,
-                timelineMode = runCatching { TimelineMode.valueOf(p[Keys.TIMELINE_MODE] ?: "DAYS") }.getOrDefault(TimelineMode.DAYS),
-                sortOrder = runCatching { SortOrder.valueOf(p[Keys.SORT_ORDER] ?: "DATE_TAKEN_DESC") }.getOrDefault(SortOrder.DATE_TAKEN_DESC),
-                enableAnimations = p[Keys.ENABLE_ANIMATIONS] ?: true,
-                excludeArchivedFromRecent = p[Keys.EXCLUDE_ARCHIVED] ?: true,
-                hideHiddenFromGallery = p[Keys.HIDE_HIDDEN] ?: true,
-                gifAutoplay = p[Keys.GIF_AUTOPLAY] ?: true,
-                motionPhotoAutoplay = p[Keys.MOTION_AUTOPLAY] ?: false,
-                videoAutoplay = p[Keys.VIDEO_AUTOPLAY] ?: true,
-                defaultVideoSpeed = p[Keys.VIDEO_SPEED] ?: 1.0f,
-                loopVideos = p[Keys.LOOP_VIDEOS] ?: false,
-                muteVideosByDefault = p[Keys.MUTE_VIDEOS] ?: false,
-                enableFaceGrouping = p[Keys.FACE_GROUPING] ?: true,
-                enablePetGrouping = p[Keys.PET_GROUPING] ?: true,
-                enableSmartCategories = p[Keys.SMART_CATEGORIES] ?: true,
-                enableOcr = p[Keys.OCR_ENABLED] ?: true,
-                enableLocationOrganization = p[Keys.LOCATION_ORG] ?: true,
-                enableMemories = p[Keys.MEMORIES_ENABLED] ?: true,
-                enableSimilarDetection = p[Keys.SIMILAR_ENABLED] ?: true,
-                enableBackgroundIndexing = p[Keys.BG_INDEXING] ?: true,
-                visibleMediaTypesCsv = p[Keys.VISIBLE_MEDIA_TYPES] ?: "MOTION_PHOTOS,GIFS,PHOTOS,VIDEOS,RAW,PORTRAITS,PANORAMAS,HDR,SCREENSHOTS,SCREEN_RECORDINGS,4K_VIDEOS,EDITED,HIGH_RES,TRANSPARENT",
-                vaultUseBiometrics = p[Keys.VAULT_BIOMETRICS] ?: true,
-                vaultCredentialType = p[Keys.VAULT_CRED_TYPE] ?: "NONE",
-                vaultCredentialHash = p[Keys.VAULT_CRED_HASH] ?: "",
-                vaultCredentialSalt = p[Keys.VAULT_CRED_SALT] ?: "",
-                vaultAutoLockSeconds = p[Keys.VAULT_AUTOLOCK_SEC] ?: 60,
-                vaultLockOnBackground = p[Keys.VAULT_LOCK_BG] ?: true,
-                vaultScreenshotProtection = p[Keys.VAULT_FLAG_SECURE] ?: true,
-                vaultFailedAttempts = p[Keys.VAULT_FAILED_ATTEMPTS] ?: 0,
-                vaultLockoutUntilMillis = p[Keys.VAULT_LOCKOUT_UNTIL] ?: 0L,
-                hiddenAlbumsRequireAuth = p[Keys.HIDDEN_REQUIRE_AUTH] ?: false,
-                offlineMode = p[Keys.OFFLINE_MODE] ?: false,
-                allowOnlineMapTiles = p[Keys.ONLINE_MAP_TILES] ?: false,
-                confirmBulkDelete = p[Keys.CONFIRM_BULK_DELETE] ?: true,
-                protectFavoritesFromCleanup = p[Keys.PROTECT_FAV_CLEANUP] ?: true,
-                requireAuthForPermanentDelete = p[Keys.AUTH_PERM_DELETE] ?: false,
-                appTrashRetentionDays = p[Keys.TRASH_RETENTION_DAYS] ?: 30,
-                driveBackupEnabled = p[Keys.DRIVE_ENABLED] ?: false,
-                driveAccountEmail = p[Keys.DRIVE_EMAIL] ?: "",
-                driveAccessToken = p[Keys.DRIVE_TOKEN] ?: "",
-                driveFolderName = p[Keys.DRIVE_FOLDER] ?: "Lumina Gallery Backup",
-                driveWifiOnly = p[Keys.DRIVE_WIFI_ONLY] ?: true,
-                driveChargingOnly = p[Keys.DRIVE_CHARGING_ONLY] ?: false,
-                driveAutoBackup = p[Keys.DRIVE_AUTO_BACKUP] ?: false,
-                driveSelectedFoldersCsv = p[Keys.DRIVE_SELECTED_FOLDERS] ?: "ALL_ORDINARY",
-                localBackupTreeUri = p[Keys.LOCAL_BACKUP_TREE_URI] ?: "",
-                lastBackupTimestampMillis = p[Keys.LAST_BACKUP_TS] ?: 0L,
-                editorDefaultFormat = p[Keys.EDITOR_FORMAT] ?: "JPEG",
-                editorDefaultQuality = p[Keys.EDITOR_QUALITY] ?: 92,
-                editorPreserveMetadata = p[Keys.EDITOR_PRESERVE_META] ?: true,
-                editorStripGpsOnExport = p[Keys.EDITOR_STRIP_GPS] ?: false,
-                editorPreserveOriginal = p[Keys.EDITOR_PRESERVE_ORIG] ?: true,
-                editorSaveFolder = p[Keys.EDITOR_SAVE_FOLDER] ?: "Pictures/Lumina Edited"
-            )
+            val current = readPrefs(p)
             val next = transform(current)
             p[Keys.THEME] = next.themePreference.name
-            p[Keys.DYNAMIC_COLORS] = next.dynamicColors
+            p[Keys.ACCENT_MODE] = next.accentMode.name
+            p[Keys.CURATED_ACCENT] = next.curatedAccent.name
+            p[Keys.CUSTOM_ACCENT_ARGB] = next.customAccentArgb
+            p[Keys.DYNAMIC_COLORS] = next.accentMode == AccentMode.DYNAMIC
+            p[Keys.REDUCED_MOTION] = next.reducedMotion
+            p[Keys.DEFAULT_START_TAB] = next.defaultStartTab
             p[Keys.PHOTOS_COLS] = next.photosGridColumns.coerceIn(1, 8)
             p[Keys.ALBUMS_COLS] = next.albumsGridColumns.coerceIn(1, 8)
             p[Keys.FAVORITES_COLS] = next.favoritesGridColumns.coerceIn(1, 8)
@@ -345,6 +344,10 @@ class UserPreferencesRepository(private val context: Context) {
             p[Keys.ENABLE_ANIMATIONS] = next.enableAnimations
             p[Keys.EXCLUDE_ARCHIVED] = next.excludeArchivedFromRecent
             p[Keys.HIDE_HIDDEN] = next.hideHiddenFromGallery
+            p[Keys.HAS_PROMPTED_PERMISSION] = next.hasPromptedPermissionOnce
+            p[Keys.EXTRA_PINNED_ALBUMS] = next.extraPinnedAlbumIdsCsv
+            p[Keys.ALBUMS_SECTION_ORDER] = next.albumsSectionOrderCsv
+            p[Keys.HIDDEN_ALBUMS_SECTIONS] = next.hiddenAlbumsSectionsCsv
             p[Keys.GIF_AUTOPLAY] = next.gifAutoplay
             p[Keys.MOTION_AUTOPLAY] = next.motionPhotoAutoplay
             p[Keys.VIDEO_AUTOPLAY] = next.videoAutoplay
@@ -360,6 +363,7 @@ class UserPreferencesRepository(private val context: Context) {
             p[Keys.SIMILAR_ENABLED] = next.enableSimilarDetection
             p[Keys.BG_INDEXING] = next.enableBackgroundIndexing
             p[Keys.VISIBLE_MEDIA_TYPES] = next.visibleMediaTypesCsv
+            p[Keys.PRIVATE_VISIBILITY] = next.privateAlbumVisibility.name
             p[Keys.VAULT_BIOMETRICS] = next.vaultUseBiometrics
             p[Keys.VAULT_CRED_TYPE] = next.vaultCredentialType
             p[Keys.VAULT_CRED_HASH] = next.vaultCredentialHash
@@ -386,6 +390,9 @@ class UserPreferencesRepository(private val context: Context) {
             p[Keys.DRIVE_SELECTED_FOLDERS] = next.driveSelectedFoldersCsv
             p[Keys.LOCAL_BACKUP_TREE_URI] = next.localBackupTreeUri
             p[Keys.LAST_BACKUP_TS] = next.lastBackupTimestampMillis
+            p[Keys.MODEL_WIFI_ONLY] = next.modelWifiOnly
+            p[Keys.ACTIVE_TEXT_MODEL] = next.activeTextModelId
+            p[Keys.ACTIVE_VISION_MODEL] = next.activeVisionModelId
             p[Keys.EDITOR_FORMAT] = next.editorDefaultFormat
             p[Keys.EDITOR_QUALITY] = next.editorDefaultQuality
             p[Keys.EDITOR_PRESERVE_META] = next.editorPreserveMetadata

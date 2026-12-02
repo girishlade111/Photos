@@ -69,6 +69,7 @@ class LocalIntelligenceEngine(
     private val database: LuminaDatabase,
     private val motionPhotoEngine: MotionPhotoEngine
 ) {
+    private val documentClassifier = DocumentClassifierEngine()
     private val _progress = MutableStateFlow(IndexingProgress())
     val progress: StateFlow<IndexingProgress> = _progress
 
@@ -382,6 +383,24 @@ class LocalIntelligenceEngine(
                         } finally {
                             sampleBmp.recycle()
                         }
+                    }
+                }
+
+                // 4. Three-level offline document classification (respecting user overrides)
+                val existingDoc = dao.getDocumentClassification(item.id)
+                if (existingDoc == null || !existingDoc.isUserVerified) {
+                    val docResult = documentClassifier.classify(item, ocrText, qrCodes)
+                    if (docResult != null) {
+                        dao.upsertDocumentClassification(
+                            com.example.data.local.DocumentClassificationEntity(
+                                mediaId = item.id,
+                                categoryId = docResult.category.id,
+                                confidence = docResult.confidence,
+                                sourceLevel = docResult.sourceLevel,
+                                isUserVerified = false,
+                                updatedAtMillis = System.currentTimeMillis()
+                            )
+                        )
                     }
                 }
 
