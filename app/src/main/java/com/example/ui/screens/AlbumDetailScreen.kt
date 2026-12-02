@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -12,14 +14,19 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import com.example.data.local.FolderConfigEntity
 import com.example.data.model.MediaItem
 import com.example.ui.components.EmptyGalleryState
 import com.example.ui.components.MediaGridTile
 import com.example.ui.viewmodel.LuminaViewModel
 import com.example.ui.viewmodel.formatFileSize
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,66 +63,117 @@ fun AlbumDetailScreen(
     }
     val isVirtual = albumId.startsWith("virtual_")
     val virtualId = if (isVirtual) albumId.removePrefix("virtual_").toLongOrNull() else null
+    val isExtraPinned = remember(prefs.extraPinnedAlbumIdsCsv, albumId) {
+        prefs.extraPinnedAlbumIdsCsv.split(",").contains(albumId)
+    }
 
     if (showSlideshow && items.isNotEmpty()) {
         SlideshowOverlay(items = items, onClose = { showSlideshow = false })
         return
     }
 
+    BackHandler(enabled = selectedIds.isNotEmpty()) {
+        selectedIds.clear()
+    }
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(title, maxLines = 1)
-                        Text(
-                            "${items.size} items • ${formatFileSize(items.sumOf { it.sizeBytes })}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack, modifier = Modifier.testTag("album_detail_back")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    if (items.isNotEmpty()) {
-                        IconButton(onClick = { showSlideshow = true }) {
-                            Icon(Icons.Filled.Slideshow, contentDescription = "Start slideshow")
+            if (selectedIds.isNotEmpty()) {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                    ),
+                    title = { Text("${selectedIds.size} selected") },
+                    navigationIcon = {
+                        IconButton(onClick = { selectedIds.clear() }) {
+                            Icon(Icons.Filled.Close, contentDescription = "Clear selection")
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = {
+                            if (selectedIds.size == items.size) selectedIds.clear()
+                            else {
+                                selectedIds.clear()
+                                selectedIds.addAll(items.map { it.id })
+                            }
+                        }) {
+                            Icon(Icons.Outlined.SelectAll, contentDescription = "Select all")
+                        }
+                        IconButton(onClick = {
+                            val chosen = items.filter { it.id in selectedIds }
+                            chosen.forEach { viewModel.toggleFavorite(it) }
+                            selectedIds.clear()
+                        }) {
+                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Favorite selected")
+                        }
+                        IconButton(onClick = {
+                            val chosen = items.filter { it.id in selectedIds }
+                            selectedIds.clear()
+                            onRequestTrash(chosen)
+                        }) {
+                            Icon(Icons.Outlined.Delete, contentDescription = "Delete selected")
                         }
                     }
-                    IconButton(onClick = {
-                        localCols = if (localCols >= 6) 2 else localCols + 1
-                        viewModel.updatePreferences { it.copy(albumsGridColumns = localCols) }
-                    }) {
-                        Icon(Icons.Filled.GridView, contentDescription = "Change grid columns")
-                    }
-                    if (isFolder || isVirtual || albumId.startsWith("pinned_")) {
-                        IconButton(onClick = { showManageSheet = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = "Album options")
+                )
+            } else {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                    title = {
+                        Column {
+                            Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                "${items.size} item${if (items.size == 1) "" else "s"} • ${formatFileSize(items.sumOf { it.sizeBytes })}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onBack, modifier = Modifier.testTag("album_detail_back")) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    },
+                    actions = {
+                        if (items.isNotEmpty()) {
+                            IconButton(onClick = { showSlideshow = true }) {
+                                Icon(Icons.Outlined.Slideshow, contentDescription = "Slideshow")
+                            }
+                        }
+                        IconButton(onClick = {
+                            localCols = if (localCols >= 6) 2 else localCols + 1
+                            viewModel.updatePreferences { it.copy(albumsGridColumns = localCols) }
+                        }) {
+                            Icon(Icons.Outlined.GridView, contentDescription = "Grid columns")
+                        }
+                        if (isFolder || isVirtual || albumId.startsWith("pinned_")) {
+                            IconButton(onClick = { showManageSheet = true }) {
+                                Icon(Icons.Filled.MoreVert, contentDescription = "Album options")
+                            }
                         }
                     }
-                }
-            )
+                )
+            }
         }
     ) { padding ->
         if (items.isEmpty()) {
             EmptyGalleryState(
                 icon = Icons.Outlined.PhotoAlbum,
-                title = "No Media in $title",
-                subtitle = "Items matching this collection will automatically appear here.",
+                title = "No media yet",
+                subtitle = "Photos and videos in $title will appear here.",
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
         } else {
             val spacing = prefs.gridSpacingMode.dpValue.dp
             LazyVerticalGrid(
                 columns = GridCells.Fixed(localCols),
-                contentPadding = PaddingValues(start = spacing, end = spacing, top = 6.dp, bottom = 80.dp),
+                contentPadding = PaddingValues(start = spacing, end = spacing, top = 4.dp, bottom = 48.dp),
                 horizontalArrangement = Arrangement.spacedBy(spacing),
                 verticalArrangement = Arrangement.spacedBy(spacing),
-                modifier = Modifier.fillMaxSize().padding(padding).testTag("album_detail_grid")
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .testTag("album_detail_grid")
             ) {
                 items(items, key = { it.id }) { item ->
                     MediaGridTile(
@@ -141,21 +199,19 @@ fun AlbumDetailScreen(
 
     if (showManageSheet) {
         ModalBottomSheet(onDismissRequest = { showManageSheet = false }) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Manage \"$title\"", style = MaterialTheme.typography.titleLarge)
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(title, style = MaterialTheme.typography.titleLarge)
+                if (isFolder || isVirtual) {
+                    ExclusionToggleRow("Pin to Pinned albums", isExtraPinned) {
+                        viewModel.togglePinExtraAlbum(albumId)
+                    }
+                }
                 if (isFolder) {
-                    Text(
-                        "Physical Device Folder Controls",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    ExclusionToggleRow("Pin Folder", folderConfig.isPinned) {
-                        viewModel.updateFolderConfig(folderConfig.copy(isPinned = it))
-                    }
-                    ExclusionToggleRow("Hide Folder from Gallery", folderConfig.isHidden) {
-                        viewModel.updateFolderConfig(folderConfig.copy(isHidden = it))
-                    }
-                    ExclusionToggleRow("Exclude from Photos Timeline", folderConfig.excludeTimeline) {
+                    HorizontalDivider()
+                    ExclusionToggleRow("Exclude from Photos timeline", folderConfig.excludeTimeline) {
                         viewModel.updateFolderConfig(folderConfig.copy(excludeTimeline = it))
                     }
                     ExclusionToggleRow("Exclude from Search", folderConfig.excludeSearch) {
@@ -164,10 +220,10 @@ fun AlbumDetailScreen(
                     ExclusionToggleRow("Exclude from Memories", folderConfig.excludeMemories) {
                         viewModel.updateFolderConfig(folderConfig.copy(excludeMemories = it))
                     }
-                    ExclusionToggleRow("Exclude from Intelligent Indexing", folderConfig.excludeIndexing) {
+                    ExclusionToggleRow("Exclude from local indexing", folderConfig.excludeIndexing) {
                         viewModel.updateFolderConfig(folderConfig.copy(excludeIndexing = it))
                     }
-                    ExclusionToggleRow("Exclude from Backup", folderConfig.excludeBackup) {
+                    ExclusionToggleRow("Exclude from backup", folderConfig.excludeBackup) {
                         viewModel.updateFolderConfig(folderConfig.copy(excludeBackup = it))
                     }
                 }
@@ -178,22 +234,26 @@ fun AlbumDetailScreen(
                             showManageSheet = false
                             onBack()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Filled.DeleteOutline, contentDescription = null)
+                        Icon(Icons.Outlined.Delete, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text("Delete Virtual Album (Keeps Original Media)")
+                        Text("Delete album (keeps media)")
                     }
                 }
                 if (albumId.startsWith("pinned_") && items.isNotEmpty()) {
-                    OutlinedButton(onClick = {
-                        viewModel.setPinnedAlbumCover(albumId, items.random().uri)
-                        showManageSheet = false
-                    }) {
-                        Text("Pick Different Cover Photo")
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.setPinnedAlbumCover(albumId, items.random().uri)
+                            showManageSheet = false
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Change cover photo")
                     }
                 }
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(20.dp))
             }
         }
     }
@@ -216,7 +276,7 @@ fun SlideshowOverlay(
     items: List<MediaItem>,
     onClose: () -> Unit
 ) {
-    androidx.activity.compose.BackHandler(onBack = onClose)
+    BackHandler(onBack = onClose)
     var index by remember { mutableIntStateOf(0) }
     var isPlaying by remember { mutableStateOf(true) }
     var intervalSec by remember { mutableIntStateOf(3) }
@@ -224,7 +284,7 @@ fun SlideshowOverlay(
 
     LaunchedEffect(isPlaying, intervalSec, shuffle, items.size) {
         while (isPlaying && items.isNotEmpty()) {
-            kotlinx.coroutines.delay(intervalSec * 1000L)
+            delay(intervalSec * 1000L)
             index = if (shuffle) (items.indices).random() else (index + 1) % items.size
         }
     }
@@ -233,12 +293,12 @@ fun SlideshowOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(0.dp)
+            .background(Color.Black)
     ) {
-        coil.compose.AsyncImage(
+        AsyncImage(
             model = current.uri,
             contentDescription = current.displayName,
-            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize()
         )
         Row(
@@ -254,7 +314,11 @@ fun SlideshowOverlay(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalIconButton(onClick = { shuffle = !shuffle }) {
-                    Icon(Icons.Filled.Shuffle, contentDescription = "Shuffle", tint = if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                    Icon(
+                        Icons.Filled.Shuffle,
+                        contentDescription = "Shuffle",
+                        tint = if (shuffle) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                    )
                 }
                 FilledTonalIconButton(onClick = { intervalSec = if (intervalSec >= 7) 2 else intervalSec + 2 }) {
                     Text("${intervalSec}s", style = MaterialTheme.typography.labelMedium)

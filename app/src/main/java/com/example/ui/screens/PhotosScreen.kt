@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -27,7 +28,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.example.data.local.UserPreferences
+import com.example.data.model.GridLayoutStyle
+import com.example.data.model.GridSpacingMode
 import com.example.data.model.MediaItem
 import com.example.data.model.SortOrder
 import com.example.data.model.TimelineMode
@@ -95,7 +97,6 @@ fun PhotosScreen(
     var showAddToAlbumDialog by remember { mutableStateOf(false) }
 
     val gridState = rememberLazyGridState()
-    // Preserve visible anchor item when changing grid columns (1..8)
     var anchorMediaId by remember { mutableStateOf<Long?>(null) }
     val daySections = remember(media) { buildDaySections(media) }
     val monthSummaries = remember(media) { buildMonthSummaries(media) }
@@ -112,6 +113,7 @@ fun PhotosScreen(
     var pinchAccumulator by remember { mutableFloatStateOf(1f) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (inSelectionMode) {
                 TopAppBar(
@@ -123,10 +125,10 @@ fun PhotosScreen(
                     },
                     actions = {
                         IconButton(onClick = { viewModel.batchSetFavorite(selectedIds, true) }) {
-                            Icon(Icons.Filled.FavoriteBorder, contentDescription = "Favorite selected")
+                            Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Favorite selected")
                         }
                         IconButton(onClick = { showAddToAlbumDialog = true }) {
-                            Icon(Icons.Filled.CreateNewFolder, contentDescription = "Add to album")
+                            Icon(Icons.Outlined.CreateNewFolder, contentDescription = "Add to album")
                         }
                         if (selectedIds.size in 2..4) {
                             IconButton(onClick = {
@@ -134,7 +136,7 @@ fun PhotosScreen(
                                 viewModel.clearSelection()
                                 onOpenCompare()
                             }) {
-                                Icon(Icons.Filled.Compare, contentDescription = "Compare photos")
+                                Icon(Icons.Outlined.Compare, contentDescription = "Compare photos")
                             }
                         }
                         IconButton(onClick = {
@@ -142,38 +144,41 @@ fun PhotosScreen(
                             onMoveToVault(chosen)
                             viewModel.clearSelection()
                         }) {
-                            Icon(Icons.Filled.Lock, contentDescription = "Move to Private Locker")
+                            Icon(Icons.Outlined.Lock, contentDescription = "Move to Private Album")
                         }
                         IconButton(onClick = {
                             val chosen = media.filter { it.id in selectedIds }
                             onRequestTrash(chosen)
                             viewModel.clearSelection()
                         }) {
-                            Icon(Icons.Filled.DeleteOutline, contentDescription = "Move to Recently Deleted")
+                            Icon(Icons.Outlined.DeleteOutline, contentDescription = "Move to Recently Deleted")
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                 )
             } else {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background
+                    ),
                     title = {
                         Column {
                             Text(
                                 text = "Lumina",
                                 style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                             if (prefs.offlineMode) {
                                 Text(
-                                    text = "Offline Privacy Mode",
+                                    text = "Offline mode",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.secondary
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             } else if (indexing.isRunning) {
                                 Text(
-                                    text = "Local index ${indexing.processed}/${indexing.total}",
+                                    text = "Organizing ${indexing.processed}/${indexing.total}",
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -185,13 +190,13 @@ fun PhotosScreen(
                             onClick = { showGridSheet = true },
                             modifier = Modifier.testTag("grid_density_button")
                         ) {
-                            Icon(Icons.Filled.GridView, contentDescription = "Grid columns (${prefs.photosGridColumns})")
+                            Icon(Icons.Outlined.GridView, contentDescription = "Grid layout")
                         }
                         IconButton(
                             onClick = { showSortSheet = true },
                             modifier = Modifier.testTag("sort_filter_button")
                         ) {
-                            Icon(Icons.Filled.Sort, contentDescription = "Sort and timeline options")
+                            Icon(Icons.Filled.Sort, contentDescription = "Sort options")
                         }
                         IconButton(
                             onClick = onOpenBackup,
@@ -199,7 +204,7 @@ fun PhotosScreen(
                         ) {
                             Icon(
                                 imageVector = if (prefs.offlineMode) Icons.Outlined.CloudOff else Icons.Outlined.CloudDone,
-                                contentDescription = "Backup and Restore"
+                                contentDescription = "Backup"
                             )
                         }
                         IconButton(
@@ -218,60 +223,92 @@ fun PhotosScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            // Timeline Mode Selector Bar (Years | Months | Days | All) + Jump to Date + Column badge
+            // Compact Timeline Mode Bar + Jump to Date
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.weight(1f)) {
-                    val modes = listOf(
-                        TimelineMode.YEARS to "Years",
-                        TimelineMode.MONTHS to "Months",
-                        TimelineMode.DAYS to "Days",
-                        TimelineMode.ALL to "All"
-                    )
-                    modes.forEachIndexed { idx, (mode, label) ->
-                        SegmentedButton(
-                            selected = prefs.timelineMode == mode,
-                            onClick = { viewModel.updatePreferences { it.copy(timelineMode = mode) } },
-                            shape = SegmentedButtonDefaults.itemShape(idx, modes.size),
-                            modifier = Modifier.testTag("timeline_mode_${mode.name.lowercase()}")
-                        ) {
-                            Text(label, maxLines = 1, style = MaterialTheme.typography.labelLarge)
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(3.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        val modes = listOf(
+                            TimelineMode.YEARS to "Years",
+                            TimelineMode.MONTHS to "Months",
+                            TimelineMode.DAYS to "Days",
+                            TimelineMode.ALL to "All"
+                        )
+                        modes.forEach { (mode, label) ->
+                            val selected = prefs.timelineMode == mode
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 36.dp)
+                                    .clip(CircleShape)
+                                    .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                                    .clickable { viewModel.updatePreferences { it.copy(timelineMode = mode) } }
+                                    .testTag("timeline_mode_${mode.name.lowercase()}")
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.width(8.dp))
-                FilledTonalIconButton(
+
+                IconButton(
                     onClick = { showJumpDateDialog = true },
-                    modifier = Modifier.size(40.dp).testTag("jump_date_button")
+                    modifier = Modifier.testTag("jump_date_button")
                 ) {
-                    Icon(Icons.Outlined.CalendarMonth, contentDescription = "Jump to date", modifier = Modifier.size(20.dp))
+                    Icon(
+                        Icons.Outlined.CalendarMonth,
+                        contentDescription = "Jump to date",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
-            // Android 14+ Partial Photo Access Info Bar
+            // Android 14+ Partial Photo Access Banner
             AnimatedVisibility(visible = isPartialAccess) {
                 Surface(
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     ) {
-                        Icon(Icons.Outlined.PhotoLibrary, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
+                        Icon(
+                            Icons.Outlined.PhotoLibrary,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(Modifier.width(10.dp))
                         Text(
-                            "Showing selected photos only.",
+                            "Showing selected items only",
                             style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(onClick = onRequestPermission) { Text("Manage") }
+                        TextButton(onClick = onRequestPermission) { Text("Allow more") }
                     }
                 }
             }
@@ -281,36 +318,36 @@ fun PhotosScreen(
                 !hasPermission && media.isEmpty() -> {
                     EmptyGalleryState(
                         icon = Icons.Outlined.PhotoLibrary,
-                        title = "Your Private Local Gallery",
-                        subtitle = "Lumina works 100% offline. Grant device media access to browse folders, or pick specific photos with zero storage permissions.",
-                        primaryActionLabel = "Grant Media Access",
+                        title = "Allow access to your media",
+                        subtitle = "Grant photo and video access so Lumina can display your device library automatically.",
+                        primaryActionLabel = "Allow access",
                         onPrimaryAction = onRequestPermission,
-                        secondaryActionLabel = "Import via Photo Picker",
+                        secondaryActionLabel = "Select photos",
                         onSecondaryAction = onLaunchPhotoPicker,
                         modifier = Modifier.weight(1f)
                     )
                 }
                 isLoading && media.isEmpty() -> {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator()
+                        CircularProgressIndicator(strokeWidth = 2.5.dp)
                     }
                 }
                 media.isEmpty() -> {
                     EmptyGalleryState(
                         icon = Icons.Outlined.Collections,
-                        title = "No Photos or Videos Yet",
-                        subtitle = "Take photos with your camera or import media via Android Photo Picker to get started.",
-                        primaryActionLabel = "Import via Photo Picker",
-                        onPrimaryAction = onLaunchPhotoPicker,
-                        secondaryActionLabel = "Refresh Library",
-                        onSecondaryAction = { viewModel.refreshLibrary() },
+                        title = "No photos or videos yet",
+                        subtitle = "Photos and videos saved on this device will appear here automatically.",
+                        primaryActionLabel = "Refresh",
+                        onPrimaryAction = { viewModel.refreshLibrary() },
+                        secondaryActionLabel = "Select photos",
+                        onSecondaryAction = onLaunchPhotoPicker,
                         modifier = Modifier.weight(1f)
                     )
                 }
                 prefs.timelineMode == TimelineMode.YEARS -> {
                     YearsTimelineView(
                         years = yearSummaries,
-                        onOpenYear = { yr -> onOpenAlbumDetail("year_$yr", "$yr Photos & Videos") },
+                        onOpenYear = { yr -> onOpenAlbumDetail("year_$yr", "$yr") },
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -322,7 +359,6 @@ fun PhotosScreen(
                     )
                 }
                 else -> {
-                    // DAYS or ALL with Pinch-to-Zoom 1..8 columns & anchor preservation
                     val spacing = prefs.gridSpacingMode.dpValue.dp
                     Box(
                         modifier = Modifier
@@ -333,7 +369,6 @@ fun PhotosScreen(
                                     if (zoom != 1f) {
                                         pinchAccumulator *= zoom
                                         if (pinchAccumulator > 1.28f) {
-                                            // Pinch out (zoom in) -> fewer, larger thumbnails
                                             pinchAccumulator = 1f
                                             val firstIdx = gridState.firstVisibleItemIndex
                                             anchorMediaId = resolveAnchorMediaId(daySections, prefs.timelineMode, firstIdx)
@@ -342,7 +377,6 @@ fun PhotosScreen(
                                                 viewModel.updatePreferences { it.copy(photosGridColumns = nextCols) }
                                             }
                                         } else if (pinchAccumulator < 0.76f) {
-                                            // Pinch in (zoom out) -> more, smaller thumbnails
                                             pinchAccumulator = 1f
                                             val firstIdx = gridState.firstVisibleItemIndex
                                             anchorMediaId = resolveAnchorMediaId(daySections, prefs.timelineMode, firstIdx)
@@ -362,11 +396,13 @@ fun PhotosScreen(
                                 start = spacing,
                                 end = spacing,
                                 top = 4.dp,
-                                bottom = 96.dp
+                                bottom = 112.dp
                             ),
                             horizontalArrangement = Arrangement.spacedBy(spacing),
                             verticalArrangement = Arrangement.spacedBy(spacing),
-                            modifier = Modifier.fillMaxSize().testTag("photos_media_grid")
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .testTag("photos_media_grid")
                         ) {
                             if (prefs.timelineMode == TimelineMode.DAYS && prefs.showDateHeadings) {
                                 daySections.forEach { section ->
@@ -379,18 +415,19 @@ fun PhotosScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .padding(horizontal = 10.dp, vertical = 10.dp)
+                                                .padding(horizontal = 12.dp, vertical = 10.dp)
                                         ) {
                                             Column(modifier = Modifier.weight(1f)) {
                                                 Text(
                                                     text = section.title,
-                                                    style = MaterialTheme.typography.titleMedium,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    fontWeight = FontWeight.SemiBold,
                                                     color = MaterialTheme.colorScheme.onBackground
                                                 )
                                                 val sub = listOfNotNull(
-                                                    section.subtitle.takeIf { it.isNotBlank() },
-                                                    section.locationSummary.takeIf { it.isNotBlank() }
-                                                ).joinToString(" • ")
+                                                    section.locationSummary.takeIf { it.isNotBlank() },
+                                                    section.subtitle.takeIf { it.isNotBlank() }
+                                                ).joinToString(" · ")
                                                 if (sub.isNotBlank()) {
                                                     Text(
                                                         text = sub,
@@ -403,7 +440,7 @@ fun PhotosScreen(
                                             }
                                             Text(
                                                 text = "${section.items.size}",
-                                                style = MaterialTheme.typography.labelMedium,
+                                                style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
@@ -438,45 +475,32 @@ fun PhotosScreen(
                                 }
                             }
                         }
-
-                        // Compact Column Density Indicator Pill on bottom-right
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
-                            shape = CircleShape,
-                            tonalElevation = 4.dp,
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(14.dp)
-                                .clickable { showGridSheet = true }
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
-                            ) {
-                                Icon(Icons.Filled.GridOn, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.primary)
-                                Spacer(Modifier.width(5.dp))
-                                Text("${prefs.photosGridColumns} col", style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
                     }
                 }
             }
         }
     }
 
-    // Adjustable Grid Sheet (1..8 columns, aspect style, spacing, badges)
     if (showGridSheet) {
-        ModalBottomSheet(onDismissRequest = { showGridSheet = false }) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                Text("Grid Density & Layout", style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(6.dp))
+        ModalBottomSheet(
+            onDismissRequest = { showGridSheet = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            ) {
+                Text("Grid layout", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(4.dp))
                 Text(
-                    "Pinch anywhere on the gallery or choose 1–8 columns per row. Current viewing position is preserved.",
+                    "Pinch the gallery or choose 1 to 8 columns.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(14.dp))
-                Text("Columns per row: ${prefs.photosGridColumns}", style = MaterialTheme.typography.titleSmall)
+                Text("Columns: ${prefs.photosGridColumns}", style = MaterialTheme.typography.titleSmall)
                 Slider(
                     value = prefs.photosGridColumns.toFloat(),
                     onValueChange = { v ->
@@ -488,32 +512,19 @@ fun PhotosScreen(
                     steps = 6,
                     modifier = Modifier.testTag("grid_columns_slider")
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    listOf(1, 2, 3, 4, 5, 6, 7, 8).forEach { col ->
-                        FilterChip(
-                            selected = prefs.photosGridColumns == col,
-                            onClick = {
-                                anchorMediaId = resolveAnchorMediaId(daySections, prefs.timelineMode, gridState.firstVisibleItemIndex)
-                                viewModel.updatePreferences { it.copy(photosGridColumns = col) }
-                            },
-                            label = { Text("$col") },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    com.example.data.model.GridLayoutStyle.entries.forEach { style ->
+                    GridLayoutStyle.entries.forEach { style ->
                         FilterChip(
                             selected = prefs.gridLayoutStyle == style,
                             onClick = { viewModel.updatePreferences { it.copy(gridLayoutStyle = style) } },
-                            label = { Text(if (style == com.example.data.model.GridLayoutStyle.SQUARE) "Square" else "Original Aspect") }
+                            label = { Text(if (style == GridLayoutStyle.SQUARE) "Square" else "Original aspect") }
                         )
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    com.example.data.model.GridSpacingMode.entries.forEach { sp ->
+                    GridSpacingMode.entries.forEach { sp ->
                         FilterChip(
                             selected = prefs.gridSpacingMode == sp,
                             onClick = { viewModel.updatePreferences { it.copy(gridSpacingMode = sp) } },
@@ -521,17 +532,24 @@ fun PhotosScreen(
                         )
                     }
                 }
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(20.dp))
             }
         }
     }
 
-    // Sort Options Sheet
     if (showSortSheet) {
-        ModalBottomSheet(onDismissRequest = { showSortSheet = false }) {
-            Column(modifier = Modifier.fillMaxWidth().padding(20.dp)) {
-                Text("Sort Timeline", style = MaterialTheme.typography.titleLarge)
-                Spacer(Modifier.height(12.dp))
+        ModalBottomSheet(
+            onDismissRequest = { showSortSheet = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            ) {
+                Text("Sort photos", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(8.dp))
                 SortOrder.entries.forEach { order ->
                     ListItem(
                         headlineContent = { Text(order.label) },
@@ -544,6 +562,7 @@ fun PhotosScreen(
                                 }
                             )
                         },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         modifier = Modifier.clickable {
                             viewModel.updatePreferences { it.copy(sortOrder = order) }
                             showSortSheet = false
@@ -552,35 +571,34 @@ fun PhotosScreen(
                 }
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                 ListItem(
-                    headlineContent = { Text("Import Specific Media (Photo Picker)") },
-                    supportingContent = { Text("Add photos or videos without broad permissions") },
+                    headlineContent = { Text("Select specific photos") },
+                    supportingContent = { Text("Pick items using Android Photo Picker") },
                     leadingContent = { Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null) },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable {
                         showSortSheet = false
                         onLaunchPhotoPicker()
                     }
                 )
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(16.dp))
             }
         }
     }
 
-    // Jump to Year / Date Dialog
     if (showJumpDateDialog) {
-        val years = remember(yearSummaries) { yearSummaries.map { it.year } }
         AlertDialog(
             onDismissRequest = { showJumpDateDialog = false },
-            title = { Text("Jump to Year or Month") },
+            title = { Text("Jump to year") },
             text = {
-                if (years.isEmpty()) {
-                    Text("No dated media available yet.")
+                if (yearSummaries.isEmpty()) {
+                    Text("No dated items available yet.")
                 } else {
                     LazyColumn(modifier = Modifier.heightIn(max = 280.dp)) {
                         items(yearSummaries) { ys ->
                             ListItem(
-                                headlineContent = { Text("${ys.year}", fontWeight = FontWeight.Bold) },
-                                supportingContent = { Text("${ys.photoCount} photos • ${ys.videoCount} videos") },
-                                trailingContent = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
+                                headlineContent = { Text("${ys.year}", fontWeight = FontWeight.SemiBold) },
+                                supportingContent = { Text("${ys.photoCount} photos · ${ys.videoCount} videos") },
+                                trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
                                 modifier = Modifier.clickable {
                                     showJumpDateDialog = false
                                     onOpenAlbumDetail("year_${ys.year}", "${ys.year}")
@@ -596,18 +614,17 @@ fun PhotosScreen(
         )
     }
 
-    // Add selected items to a Virtual Album
     if (showAddToAlbumDialog) {
         var newAlbumName by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddToAlbumDialog = false },
-            title = { Text("Add ${selectedIds.size} item(s) to Album") },
+            title = { Text("Add ${selectedIds.size} item(s) to album") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = newAlbumName,
                         onValueChange = { newAlbumName = it },
-                        label = { Text("New virtual album name") },
+                        label = { Text("New album name") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -615,12 +632,12 @@ fun PhotosScreen(
                         Button(onClick = {
                             viewModel.createVirtualAlbum(newAlbumName)
                             newAlbumName = ""
-                        }) { Text("Create Album") }
+                        }) { Text("Create album") }
                     }
                     HorizontalDivider()
                     val manualAlbums = virtualAlbums.filter { !it.isSmartAlbum }
                     if (manualAlbums.isEmpty()) {
-                        Text("Create a virtual album above to organize without duplicating files.", style = MaterialTheme.typography.bodySmall)
+                        Text("Create a new album above to organize items without duplicating files.", style = MaterialTheme.typography.bodySmall)
                     } else {
                         manualAlbums.forEach { va ->
                             ListItem(
@@ -649,16 +666,16 @@ private fun YearsTimelineView(
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         items(years, key = { it.year }) { ys ->
             Card(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(18.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
+                    .height(196.dp)
                     .clickable { onOpenYear(ys.year) }
                     .testTag("year_card_${ys.year}")
             ) {
@@ -677,24 +694,18 @@ private fun YearsTimelineView(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
-                                Brush.verticalGradient(
-                                    listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))
-                                )
+                                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)))
                             )
                     )
                     Column(
                         modifier = Modifier
                             .align(Alignment.BottomStart)
-                            .padding(18.dp)
+                            .padding(16.dp)
                     ) {
+                        Text(text = "${ys.year}", style = MaterialTheme.typography.headlineMedium, color = Color.White)
                         Text(
-                            text = "${ys.year}",
-                            style = MaterialTheme.typography.displaySmall,
-                            color = Color.White
-                        )
-                        Text(
-                            text = "${ys.photoCount} photos • ${ys.videoCount} videos",
-                            style = MaterialTheme.typography.labelMedium,
+                            text = "${ys.photoCount} photos · ${ys.videoCount} videos",
+                            style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.85f)
                         )
                     }
@@ -711,18 +722,18 @@ private fun MonthsTimelineView(
     modifier: Modifier = Modifier
 ) {
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 165.dp),
-        contentPadding = PaddingValues(14.dp),
+        columns = GridCells.Adaptive(minSize = 160.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 112.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = modifier.fillMaxWidth()
     ) {
         items(months, key = { it.key }) { ms ->
             Card(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(175.dp)
+                    .height(164.dp)
                     .clickable { onOpenMonth(ms) }
                     .testTag("month_card_${ms.key}")
             ) {
@@ -739,14 +750,14 @@ private fun MonthsTimelineView(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
-                                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))
+                                Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.70f)))
                             )
                     )
                     Column(modifier = Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                         Text(ms.label, style = MaterialTheme.typography.titleMedium, color = Color.White)
                         Text(
                             "${ms.photoCount + ms.videoCount} items",
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.bodySmall,
                             color = Color.White.copy(alpha = 0.82f)
                         )
                     }
@@ -832,7 +843,7 @@ private fun findGridIndexForMedia(sections: List<DaySection>, mode: TimelineMode
     if (mode != TimelineMode.DAYS) return -1
     var cursor = 0
     for (sec in sections) {
-        cursor++ // header
+        cursor++
         val idx = sec.items.indexOfFirst { it.id == targetId }
         if (idx >= 0) return cursor + idx
         cursor += sec.items.size

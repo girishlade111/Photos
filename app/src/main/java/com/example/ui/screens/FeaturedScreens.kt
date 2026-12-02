@@ -44,7 +44,7 @@ import com.example.ui.viewmodel.LuminaViewModel
 import kotlinx.coroutines.delay
 
 // =========================================================================
-// 1. MAP VIRTUAL ALBUM (100% Offline Coordinate Canvas + Manual Place Labels)
+// 1. MAP & PLACES (Offline Coordinate Map + Manual Place Labels)
 // =========================================================================
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,14 +65,22 @@ fun MapAlbumScreen(
     var mapZoom by remember { mutableFloatStateOf(1f) }
     var mapPan by remember { mutableStateOf(Offset.Zero) }
 
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+    val gridLineColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+    val axisLineColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
+    val surfaceColor = MaterialTheme.colorScheme.surface
+
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = {
                     Column {
-                        Text("Map & Places")
+                        Text("Map")
                         Text(
-                            "${clusters.size} location group(s) • Offline coordinates",
+                            "${clusters.size} place${if (clusters.size == 1) "" else "s"}",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -86,7 +94,7 @@ fun MapAlbumScreen(
                 actions = {
                     if (unknownMedia.isNotEmpty()) {
                         TextButton(onClick = { showUnknownLocationDialog = true }) {
-                            Text("Unlabeled (${unknownMedia.size})")
+                            Text("Add place")
                         }
                     }
                 }
@@ -94,17 +102,14 @@ fun MapAlbumScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            // Offline Interactive Coordinate Map Canvas (never fabricates city names)
+            // Theme-Aware Offline Coordinate Canvas
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(250.dp)
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        Brush.linearGradient(listOf(Color(0xFF0E232E), Color(0xFF0B141E), Color(0xFF142130)))
-                    )
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(22.dp))
+                    .height(240.dp)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                     .pointerInput(Unit) {
                         detectTransformGestures { _, pan, zoom, _ ->
                             mapZoom = (mapZoom * zoom).coerceIn(1f, 4f)
@@ -114,22 +119,19 @@ fun MapAlbumScreen(
                     .testTag("offline_map_canvas")
             ) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
-                    val gridColor = Color(0xFF2CC2B8).copy(alpha = 0.14f)
                     val cols = 12
                     val rows = 6
                     for (c in 1 until cols) {
                         val x = size.width * c / cols
-                        drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
+                        drawLine(gridLineColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
                     }
                     for (r in 1 until rows) {
                         val y = size.height * r / rows
-                        drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+                        drawLine(gridLineColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
                     }
-                    // Equator & Prime Meridian guides
-                    drawLine(Color(0xFF2CC2B8).copy(alpha = 0.30f), Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), strokeWidth = 1.5f)
-                    drawLine(Color(0xFF2CC2B8).copy(alpha = 0.30f), Offset(size.width / 2f, 0f), Offset(size.width / 2f, size.height), strokeWidth = 1.5f)
+                    drawLine(axisLineColor, Offset(0f, size.height / 2f), Offset(size.width, size.height / 2f), strokeWidth = 1.5f)
+                    drawLine(axisLineColor, Offset(size.width / 2f, 0f), Offset(size.width / 2f, size.height), strokeWidth = 1.5f)
 
-                    // Plot coordinate pins for geotagged clusters
                     clusters.filter { !it.isManualLabel || (it.centerLat != 0.0 || it.centerLon != 0.0) }.forEach { cl ->
                         val nx = ((cl.centerLon + 180.0) / 360.0).toFloat().coerceIn(0.05f, 0.95f)
                         val ny = ((90.0 - cl.centerLat) / 180.0).toFloat().coerceIn(0.08f, 0.92f)
@@ -138,30 +140,30 @@ fun MapAlbumScreen(
                         val isSel = selectedCluster?.id == cl.id
                         val radius = (8f + cl.items.size.coerceAtMost(20) * 0.6f)
                         drawCircle(
-                            color = if (isSel) Color(0xFFF5B759) else Color(0xFF2CC2B8),
+                            color = if (isSel) tertiaryColor else primaryColor,
                             radius = radius,
                             center = Offset(px, py)
                         )
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.85f),
+                            color = surfaceColor,
                             radius = radius + 3f,
                             center = Offset(px, py),
-                            style = Stroke(width = 2f)
+                            style = Stroke(width = 2.5f)
                         )
                     }
                 }
 
                 Surface(
-                    color = Color.Black.copy(alpha = 0.62f),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
                 ) {
                     Text(
-                        text = if (clusters.isEmpty()) "No EXIF GPS pins detected yet"
-                        else "Pinch to zoom • Tap a cluster below to inspect",
+                        text = if (clusters.isEmpty()) "No location pins yet"
+                        else "Pinch to zoom • Select a place below",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                     )
                 }
 
@@ -170,7 +172,7 @@ fun MapAlbumScreen(
                         onClick = { mapZoom = 1f; mapPan = Offset.Zero },
                         modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp).size(36.dp)
                     ) {
-                        Icon(Icons.Filled.MyLocation, contentDescription = "Reset map zoom", modifier = Modifier.size(18.dp))
+                        Icon(Icons.Filled.MyLocation, contentDescription = "Reset zoom", modifier = Modifier.size(18.dp))
                     }
                 }
             }
@@ -178,26 +180,24 @@ fun MapAlbumScreen(
             if (clusters.isEmpty()) {
                 EmptyGalleryState(
                     icon = Icons.Outlined.Map,
-                    title = "No Geotagged Photos Found",
-                    subtitle = "Lumina reads embedded EXIF GPS strictly offline and never invents fake locations. You can manually add a place label in any photo's Info sheet.",
-                    primaryActionLabel = if (unknownMedia.isNotEmpty()) "Label Unlocated Photos (${unknownMedia.size})" else null,
+                    title = "No locations yet",
+                    subtitle = "Photos with GPS data or manual place labels appear here.",
+                    primaryActionLabel = if (unknownMedia.isNotEmpty()) "Label a photo" else null,
                     onPrimaryAction = if (unknownMedia.isNotEmpty()) ({ showUnknownLocationDialog = true }) else null,
                     modifier = Modifier.weight(1f)
                 )
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(14.dp),
+                    contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     items(clusters, key = { it.id }) { cluster ->
                         val expanded = selectedCluster?.id == cluster.id
-                        Card(
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = if (expanded) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
-                                else MaterialTheme.colorScheme.surfaceContainerLow
-                            ),
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = if (expanded) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                            else MaterialTheme.colorScheme.surfaceContainerLow,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { selectedCluster = if (expanded) null else cluster }
@@ -208,18 +208,18 @@ fun MapAlbumScreen(
                                         modifier = Modifier
                                             .size(44.dp)
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(MaterialTheme.colorScheme.secondaryContainer),
+                                            .background(MaterialTheme.colorScheme.primaryContainer),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            if (cluster.isManualLabel) Icons.Filled.Bookmark else Icons.Filled.Place,
+                                            if (cluster.isManualLabel) Icons.Outlined.Bookmark else Icons.Outlined.Place,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.secondary
+                                            tint = MaterialTheme.colorScheme.onPrimaryContainer
                                         )
                                     }
                                     Spacer(Modifier.width(12.dp))
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(cluster.label, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                        Text(cluster.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium)
                                         Text(
                                             "${cluster.photoCount} photos • ${cluster.videoCount} videos",
                                             style = MaterialTheme.typography.bodySmall,
@@ -240,7 +240,7 @@ fun MapAlbumScreen(
                                                 contentDescription = item.displayName,
                                                 contentScale = ContentScale.Crop,
                                                 modifier = Modifier
-                                                    .size(86.dp)
+                                                    .size(84.dp)
                                                     .clip(RoundedCornerShape(10.dp))
                                                     .clickable { onOpenViewer(item.id) }
                                             )
@@ -260,14 +260,13 @@ fun MapAlbumScreen(
         var pickedItem by remember { mutableStateOf<MediaItem?>(unknownMedia.firstOrNull()) }
         AlertDialog(
             onDismissRequest = { showUnknownLocationDialog = false },
-            title = { Text("Add Manual Place Label") },
+            title = { Text("Add place label") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Assign an offline place label (e.g. Home, Tokyo Trip) without altering the original file.", style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(
                         value = placeLabel,
                         onValueChange = { placeLabel = it },
-                        label = { Text("Place Name") },
+                        label = { Text("Place name") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -297,7 +296,7 @@ fun MapAlbumScreen(
                         }
                         showUnknownLocationDialog = false
                     }
-                ) { Text("Save Label") }
+                ) { Text("Save") }
             },
             dismissButton = {
                 TextButton(onClick = { showUnknownLocationDialog = false }) { Text("Cancel") }
@@ -307,7 +306,7 @@ fun MapAlbumScreen(
 }
 
 // =========================================================================
-// 2. PEOPLE & PETS (100% On-Device Grouping, Naming, Merging & Data Erasure)
+// 2. PEOPLE & PETS
 // =========================================================================
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -342,14 +341,11 @@ fun PeoplePetsScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text("People & Pets")
-                        Text("100% on-device • Never leaves your phone", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
-                    }
-                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = { Text("People & Pets") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("people_back_btn")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -357,16 +353,16 @@ fun PeoplePetsScreen(
                 },
                 actions = {
                     IconButton(onClick = { showCreateDialog = true }) {
-                        Icon(Icons.Filled.PersonAdd, contentDescription = "Add person or pet")
+                        Icon(Icons.Outlined.PersonAdd, contentDescription = "Add person or pet")
                     }
                     IconButton(onClick = { showHidden = !showHidden }) {
                         Icon(
                             if (showHidden) Icons.Filled.Visibility else Icons.Outlined.VisibilityOff,
-                            contentDescription = "Toggle hidden groups"
+                            contentDescription = "Show hidden groups"
                         )
                     }
                     IconButton(onClick = { showEraseDialog = true }) {
-                        Icon(Icons.Outlined.DeleteForever, contentDescription = "Erase local face data")
+                        Icon(Icons.Outlined.DeleteSweep, contentDescription = "Reset face groups")
                     }
                 }
             )
@@ -391,8 +387,9 @@ fun PeoplePetsScreen(
             if (indexing.isRunning) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
                 Text(
-                    "Scanning locally (${indexing.processed}/${indexing.total})...",
+                    "Organizing (${indexing.processed}/${indexing.total})...",
                     style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                 )
             }
@@ -400,18 +397,18 @@ fun PeoplePetsScreen(
             if (displayed.isEmpty()) {
                 EmptyGalleryState(
                     icon = if (showPetsTab) Icons.Outlined.Pets else Icons.Outlined.Face,
-                    title = if (showPetsTab) "No Pets Grouped Yet" else "No People Grouped Yet",
-                    subtitle = "Lumina runs ML Kit face & pet detection privately on-device. Scan your library or create a manual group.",
-                    primaryActionLabel = "Run Local Scan Now",
+                    title = if (showPetsTab) "No pets yet" else "No people yet",
+                    subtitle = "Scan your library to group faces locally, or add a group.",
+                    primaryActionLabel = "Scan library",
                     onPrimaryAction = { viewModel.rebuildLocalIndexes() },
-                    secondaryActionLabel = if (showPetsTab) "Add Pet Group" else "Add Person Group",
+                    secondaryActionLabel = if (showPetsTab) "Add pet" else "Add person",
                     onSecondaryAction = { showCreateDialog = true },
                     modifier = Modifier.weight(1f)
                 )
             } else {
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 112.dp),
-                    contentPadding = PaddingValues(14.dp),
+                    contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier.weight(1f).testTag("people_pets_grid")
@@ -444,10 +441,10 @@ fun PeoplePetsScreen(
                                     )
                                 } else {
                                     Icon(
-                                        if (grp.isPet) Icons.Filled.Pets else Icons.Filled.Person,
+                                        if (grp.isPet) Icons.Outlined.Pets else Icons.Outlined.Person,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(36.dp)
+                                        modifier = Modifier.size(34.dp)
                                     )
                                 }
                             }
@@ -486,7 +483,7 @@ fun PeoplePetsScreen(
         var isMe by remember(grp.id) { mutableStateOf(grp.isMe) }
         AlertDialog(
             onDismissRequest = { editingGroup = null },
-            title = { Text("Edit ${if (grp.isPet) "Pet" else "Person"}") },
+            title = { Text("Edit ${if (grp.isPet) "pet" else "person"}") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
@@ -500,7 +497,7 @@ fun PeoplePetsScreen(
                     OutlinedButton(onClick = {
                         viewModel.toggleHidePersonGroup(grp)
                         editingGroup = null
-                    }) { Text(if (grp.isHidden) "Unhide Group" else "Hide Group") }
+                    }) { Text(if (grp.isHidden) "Show group" else "Hide group") }
                 }
             },
             confirmButton = {
@@ -517,7 +514,7 @@ fun PeoplePetsScreen(
         val targets = displayed.filter { it.id != src.id }
         AlertDialog(
             onDismissRequest = { mergingSource = null },
-            title = { Text("Merge \"${src.name.ifBlank { "Group #${src.id}" }}\" Into...") },
+            title = { Text("Merge into...") },
             text = {
                 Column {
                     targets.forEach { tgt ->
@@ -540,7 +537,7 @@ fun PeoplePetsScreen(
         var newName by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
-            title = { Text("Add ${if (showPetsTab) "Pet" else "Person"}") },
+            title = { Text("Add ${if (showPetsTab) "pet" else "person"}") },
             text = {
                 OutlinedTextField(value = newName, onValueChange = { newName = it }, label = { Text("Name") }, singleLine = true)
             },
@@ -557,8 +554,8 @@ fun PeoplePetsScreen(
     if (showEraseDialog) {
         AlertDialog(
             onDismissRequest = { showEraseDialog = false },
-            title = { Text("Erase Local ${if (showPetsTab) "Pet" else "Facial"} Data?") },
-            text = { Text("This deletes all local on-device grouping metadata for ${if (showPetsTab) "pets" else "people"}. Your original photos are never touched.") },
+            title = { Text("Reset ${if (showPetsTab) "pet" else "face"} groups?") },
+            text = { Text("This clears local grouping metadata. Your original photos are never modified.") },
             confirmButton = {
                 Button(
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
@@ -566,7 +563,7 @@ fun PeoplePetsScreen(
                         viewModel.eraseFaceData(isPet = showPetsTab)
                         showEraseDialog = false
                     }
-                ) { Text("Erase Local Data") }
+                ) { Text("Reset") }
             },
             dismissButton = { TextButton(onClick = { showEraseDialog = false }) { Text("Cancel") } }
         )
@@ -574,7 +571,7 @@ fun PeoplePetsScreen(
 }
 
 // =========================================================================
-// 3. SMART CATEGORIES (Auto ML Kit + Custom Local Categories)
+// 3. SMART CATEGORIES
 // =========================================================================
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -608,14 +605,11 @@ fun SmartCategoriesScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text("Smart Categories")
-                        Text("On-device scene, object & document classification", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = { Text("Smart Categories") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("smart_cat_back_btn")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -623,10 +617,10 @@ fun SmartCategoriesScreen(
                 },
                 actions = {
                     IconButton(onClick = { showCreateCatDialog = true }) {
-                        Icon(Icons.Filled.Add, contentDescription = "Create custom category")
+                        Icon(Icons.Filled.Add, contentDescription = "Create category")
                     }
                     IconButton(onClick = { viewModel.rebuildLocalIndexes() }) {
-                        Icon(Icons.Filled.Refresh, contentDescription = "Rescan categories")
+                        Icon(Icons.Outlined.Refresh, contentDescription = "Rescan")
                     }
                 }
             )
@@ -634,7 +628,7 @@ fun SmartCategoriesScreen(
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             LazyRow(
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(groupTabs) { g ->
@@ -644,7 +638,7 @@ fun SmartCategoriesScreen(
 
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 152.dp),
-                contentPadding = PaddingValues(14.dp),
+                contentPadding = PaddingValues(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f).testTag("smart_categories_grid")
@@ -652,9 +646,9 @@ fun SmartCategoriesScreen(
                 items(visibleCats, key = { it.id }) { cat ->
                     val count = counts[cat.id] ?: 0
                     val cover = covers[cat.id]
-                    Card(
+                    Surface(
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier
                             .height(126.dp)
                             .clickable { onOpenAlbumDetail("category_${cat.id}", cat.name) }
@@ -667,31 +661,34 @@ fun SmartCategoriesScreen(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
-                                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)))))
+                                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)))))
                             }
                             IconButton(
                                 onClick = { viewModel.toggleSmartCategoryPin(cat) },
-                                modifier = Modifier.align(Alignment.TopEnd).size(34.dp)
+                                modifier = Modifier.align(Alignment.TopEnd).size(36.dp)
                             ) {
                                 Icon(
                                     if (cat.isPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
                                     contentDescription = "Pin category",
-                                    tint = if (cat.isPinned) Color(0xFFF5B759) else if (cover != null) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = if (cat.isPinned) MaterialTheme.colorScheme.primary
+                                    else if (cover != null) Color.White
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
                             Column(modifier = Modifier.align(Alignment.BottomStart).padding(12.dp)) {
                                 Text(
                                     cat.name,
-                                    style = MaterialTheme.typography.titleMedium,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Medium,
                                     color = if (cover != null) Color.White else MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    "${cat.groupName} • $count item${if (count == 1) "" else "s"}",
+                                    "$count item${if (count == 1) "" else "s"}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = if (cover != null) Color.White.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (cover != null) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
@@ -705,9 +702,9 @@ fun SmartCategoriesScreen(
         var name by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showCreateCatDialog = false },
-            title = { Text("Create Custom Category") },
+            title = { Text("New category") },
             text = {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Category Name") }, singleLine = true)
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
             },
             confirmButton = {
                 Button(enabled = name.isNotBlank(), onClick = {
@@ -721,7 +718,7 @@ fun SmartCategoriesScreen(
 }
 
 // =========================================================================
-// 4. MEMORIES & FULLSCREEN STORY VIEWER
+// 4. MEMORIES & STORY VIEWER
 // =========================================================================
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -739,8 +736,10 @@ fun MemoriesScreen(
     var renamingMemory by remember { mutableStateOf<MemoryCollectionEntity?>(null) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 title = { Text("Memories") },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("memories_back_btn")) {
@@ -753,26 +752,27 @@ fun MemoriesScreen(
         if (activeMemories.isEmpty()) {
             EmptyGalleryState(
                 icon = Icons.Outlined.AutoStories,
-                title = "No Memories Generated Yet",
-                subtitle = "Lumina builds private, offline highlights from your photos and videos (On This Day, Weekly Recaps, Favorites) respecting your folder exclusions.",
-                primaryActionLabel = "Refresh Library",
+                title = "No memories yet",
+                subtitle = "Highlights from your library will appear here automatically.",
+                primaryActionLabel = "Refresh",
                 onPrimaryAction = { viewModel.refreshLibrary() },
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
         } else {
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.fillMaxSize().padding(padding).testTag("memories_list")
             ) {
                 items(activeMemories, key = { it.id }) { mem ->
                     val memMediaIds = refs.filter { it.memoryId == mem.id }.sortedBy { it.sortOrder }.map { it.mediaId }
                     val coverUri = (mem.coverMediaId ?: memMediaIds.firstOrNull())?.let { mediaById[it]?.uri?.toString() }
-                    Card(
-                        shape = RoundedCornerShape(22.dp),
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(220.dp)
+                            .height(212.dp)
                             .clickable { onOpenMemoryStory(mem.id) }
                     ) {
                         Box(Modifier.fillMaxSize()) {
@@ -786,24 +786,24 @@ fun MemoriesScreen(
                             }
                             Box(
                                 Modifier.fillMaxSize().background(
-                                    Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.25f), Color.Black.copy(alpha = 0.85f)))
+                                    Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.18f), Color.Black.copy(alpha = 0.78f)))
                                 )
                             )
                             Row(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
                                 IconButton(onClick = { renamingMemory = mem }) {
-                                    Icon(Icons.Filled.Edit, contentDescription = "Rename memory", tint = Color.White)
+                                    Icon(Icons.Outlined.Edit, contentDescription = "Rename", tint = Color.White)
                                 }
                                 IconButton(onClick = { viewModel.saveMemoryAsAlbum(mem, memMediaIds) }) {
-                                    Icon(Icons.Filled.BookmarkAdd, contentDescription = "Save as album", tint = Color.White)
+                                    Icon(Icons.Outlined.BookmarkAdd, contentDescription = "Save as album", tint = Color.White)
                                 }
                                 IconButton(onClick = { viewModel.deleteMemoryCollection(mem.id) }) {
-                                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Delete memory", tint = Color.White)
+                                    Icon(Icons.Outlined.Delete, contentDescription = "Delete", tint = Color.White)
                                 }
                             }
                             Column(modifier = Modifier.align(Alignment.BottomStart).padding(18.dp)) {
-                                Text(mem.title, style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
+                                Text(mem.title, style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.SemiBold)
                                 Text(
-                                    "${mem.subtitle} • ${memMediaIds.size} highlight${if (memMediaIds.size == 1) "" else "s"}",
+                                    "${mem.subtitle} • ${memMediaIds.size} item${if (memMediaIds.size == 1) "" else "s"}",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color.White.copy(alpha = 0.85f)
                                 )
@@ -819,7 +819,7 @@ fun MemoriesScreen(
         var txt by remember(mem.id) { mutableStateOf(mem.title) }
         AlertDialog(
             onDismissRequest = { renamingMemory = null },
-            title = { Text("Rename Memory") },
+            title = { Text("Rename memory") },
             text = { OutlinedTextField(value = txt, onValueChange = { txt = it }, singleLine = true) },
             confirmButton = {
                 Button(enabled = txt.isNotBlank(), onClick = {
@@ -860,7 +860,7 @@ fun MemoryStoryScreen(
 
     if (items.isEmpty()) {
         Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
-            TextButton(onClick = onBack) { Text("Close Story", color = Color.White) }
+            TextButton(onClick = onBack) { Text("Close", color = Color.White) }
         }
         return
     }
@@ -873,39 +873,37 @@ fun MemoryStoryScreen(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
         )
-        // Tap Left / Right Zones
         Row(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f).fillMaxHeight().clickable { if (currentIndex > 0) currentIndex-- })
             Box(Modifier.weight(1f).fillMaxHeight().clickable { if (currentIndex < items.lastIndex) currentIndex++ else onBack() })
         }
 
-        // Top Story Progress Bars & Header
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent)))
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)))
                 .statusBarsPadding()
                 .padding(14.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-                items.indices.forEach { i ->
+                items.indices.forEach { idx ->
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .height(3.dp)
-                            .clip(CircleShape)
-                            .background(if (i <= currentIndex) Color.White else Color.White.copy(alpha = 0.35f))
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(if (idx <= currentIndex) Color.White else Color.White.copy(alpha = 0.35f))
                     )
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(memory?.title ?: "Memory", style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
-                    Text(memory?.subtitle ?: "", style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f))
+                    Text(memory?.title ?: "Memory", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                    Text(active.displayName, style = MaterialTheme.typography.labelSmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
                 }
                 IconButton(onClick = { isPlaying = !isPlaying }) {
-                    Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = "Play or pause", tint = Color.White)
+                    Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow, contentDescription = "Pause or play", tint = Color.White)
                 }
                 IconButton(onClick = onBack) {
                     Icon(Icons.Filled.Close, contentDescription = "Close", tint = Color.White)

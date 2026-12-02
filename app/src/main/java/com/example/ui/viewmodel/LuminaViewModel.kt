@@ -40,6 +40,8 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
     val intelligenceEngine = app.intelligenceEngine
     val vaultEngine = app.privateVaultEngine
     val externalEngine = app.externalIntegrationEngine
+    val modelManager = app.localModelManager
+    val documentClassifier = app.documentClassifierEngine
 
     // All MutableStateFlow backing fields declared FIRST before any derived StateFlow/combine
     // to prevent initialization-order NullPointerExceptions under Dispatchers.Main.immediate.
@@ -110,6 +112,10 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
     val orgHistory = dao.observeOrgHistory().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val searchHistory = dao.observeSearchHistory().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val editorPresets = dao.observeEditorPresets().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val creationRecords = dao.observeCreationRecords().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val documentClassifications = dao.observeDocumentClassifications().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val localModels = dao.observeLocalModels().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val modelDownloadProgress = modelManager.downloadProgress
     val indexingProgress = intelligenceEngine.progress
 
     // Merged media library (MediaStore + Zero-Permission Photo Picker imports + Room metadata overrides)
@@ -233,6 +239,90 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
                 isPinned = true
             )
         )
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // Extra user-pinned albums configured via Pin & Adjust
+    val extraPinnedIds: StateFlow<List<String>> = preferences.map { prefs ->
+        prefs.extraPinnedAlbumIdsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // Creations Virtual Collection: explicit Room creation_records + Lumina-created outputs
+    val creationsMedia: StateFlow<List<Pair<MediaItem, CreationType>>> = combine(
+        allMedia,
+        creationRecords
+    ) { media, records ->
+        val active = media.filter { !it.isTrashed && !it.isHidden }
+        val byId = active.associateBy { it.id }
+        val byUri = active.associateBy { it.uri.toString() }
+        val byName = active.associateBy { it.displayName }
+
+        val result = LinkedHashMap<Long, Pair<MediaItem, CreationType>>()
+        for (rec in records) {
+            val matched = rec.mediaId?.let { byId[it] }
+                ?: byUri[rec.outputUri]
+                ?: byName[rec.displayName]
+            if (matched != null && matched.id !in result) {
+                result[matched.id] = matched to CreationType.fromId(rec.creationType)
+            }
+        }
+        // Also recognize existing Lumina Studio / Lumina Edited outputs automatically
+        for (item in active) {
+            if (item.id in result) continue
+            val lowerPath = item.relativePath.lowercase()
+            val lowerName = item.displayName.lowercase()
+            val inferred: CreationType? = when {
+                lowerName.contains("collage") -> CreationType.COLLAGE
+                lowerName.contains("stitch") -> CreationType.STITCH
+                lowerName.contains("contact_sheet") -> CreationType.CONTACT_SHEET
+                lowerName.contains("frame_") && lowerPath.contains("lumina") -> CreationType.EXTRACTED_FRAME
+                lowerPath.contains("lumina") && item.isGif -> CreationType.GIF
+                lowerPath.contains("lumina") && item.isVideo -> CreationType.EDITED_VIDEO
+                lowerPath.contains("lumina edited") || item.isEdited -> CreationType.EDITED_PHOTO
+                lowerPath.contains("lumina studio") -> CreationType.OTHER
+                else -> null
+            }
+            if (inferred != null) {
+                result[item.id] = item to inferred
+            }
+        }
+        result.values.sortedByDescending { it.first.effectiveDateMillis }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // Offline Document Categories (all 18 categories, dynamically populated without empty clutter)
+    val documentCategoriesWithMedia: StateFlow<Map<DocumentCategory, List<MediaItem>>> = combine(
+        allMedia,
+        documentClassifications
+    ) { media, classifications ->
+        val active = media.filter { !it.isTrashed && !it.isHidden && !it.isVideo }
+        val classMap = classifications.associateBy { it.mediaId }
+        val grouped = linkedMapOf<DocumentCategory, MutableList<MediaItem>>()
+
+        for (item in active) {
+            val stored = classMap[item.id]
+            val category = if (stored != null) {
+                DocumentCategory.fromId(stored.categoryId)
+            } else {
+                documentClassifier.classify(item)?.category
+            }
+            if (category != null) {
+                grouped.getOrPut(category) { mutableListOf() }.add(item)
+            }
+        }
+        grouped.mapValues { (_, list) -> list.sortedByDescending { it.effectiveDateMillis } }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    // Legacy non-encrypted hidden items count (for safe one-time migration banner inside Private Album)
+    val legacyHiddenMedia: StateFlow<List<MediaItem>> = allMedia.map { media ->
+        media.filter { !it.isTrashed && it.isHidden }
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    // Dynamic Private Album source-folder groupings (no encrypted files duplicated)
+    val privateVaultFolders: StateFlow<List<Pair<String, List<PrivateVaultItemEntity>>>> = vaultItems.map { items ->
+        items.groupBy { item ->
+            item.originalBucketName.ifBlank {
+                item.originalRelativePath.trimEnd('/').substringAfterLast('/', "Other")
+            }.ifBlank { "Other" }
+        }.toList().sortedByDescending { it.second.size }
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // SECTION 2: More Albums (Map virtual album prominently first + dynamic physical folders + virtual/smart albums)
@@ -737,6 +827,153 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    // ---- Albums Pin & Adjust ----
+    fun toggleExtraPinnedAlbum(albumId: String) {
+        viewModelScope.launch {
+            prefsRepo.update { prefs ->
+                val current = prefs.extraPinnedAlbumIdsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+                if (albumId in current) current.remove(albumId) else current.add(albumId)
+                prefs.copy(extraPinnedAlbumIdsCsv = current.joinToString(","))
+            }
+        }
+    }
+
+    fun moveExtraPinnedAlbum(albumId: String, moveUp: Boolean) {
+        viewModelScope.launch {
+            prefsRepo.update { prefs ->
+                val current = prefs.extraPinnedAlbumIdsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
+                val idx = current.indexOf(albumId)
+                if (idx >= 0) {
+                    val target = if (moveUp) (idx - 1).coerceAtLeast(0) else (idx + 1).coerceAtMost(current.lastIndex)
+                    if (target != idx) {
+                        val moved = current.removeAt(idx)
+                        current.add(target, moved)
+                    }
+                }
+                prefs.copy(extraPinnedAlbumIdsCsv = current.joinToString(","))
+            }
+        }
+    }
+
+    fun toggleAlbumsSectionVisibility(sectionKey: String) {
+        viewModelScope.launch {
+            prefsRepo.update { prefs ->
+                val hidden = prefs.hiddenAlbumsSectionsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableSet()
+                if (sectionKey in hidden) hidden.remove(sectionKey) else hidden.add(sectionKey)
+                prefs.copy(hiddenAlbumsSectionsCsv = hidden.joinToString(","))
+            }
+        }
+    }
+
+    fun resetAlbumsLayout() {
+        viewModelScope.launch {
+            dao.clearPinnedCovers()
+            prefsRepo.update {
+                it.copy(
+                    extraPinnedAlbumIdsCsv = "",
+                    albumsSectionOrderCsv = "PINNED,MORE_ALBUMS,FEATURED,MEDIA_TYPES,MORE",
+                    hiddenAlbumsSectionsCsv = ""
+                )
+            }
+            showBanner("Albums layout reset to defaults.")
+        }
+    }
+
+    // ---- Creations & Documents ----
+    fun recordCreation(
+        outputUri: Uri,
+        displayName: String,
+        mimeType: String,
+        creationType: CreationType,
+        sourceMediaIds: List<Long> = emptyList(),
+        outputPath: String = ""
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val mediaId = runCatching { outputUri.lastPathSegment?.toLongOrNull() }.getOrNull()
+            dao.upsertCreationRecord(
+                CreationRecordEntity(
+                    mediaId = mediaId,
+                    outputUri = outputUri.toString(),
+                    displayName = displayName,
+                    mimeType = mimeType,
+                    creationType = creationType.id,
+                    sourceMediaIdsCsv = sourceMediaIds.joinToString(","),
+                    outputPath = outputPath
+                )
+            )
+        }
+    }
+
+    fun reclassifyDocument(mediaId: Long, category: DocumentCategory) {
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.upsertDocumentClassification(
+                DocumentClassificationEntity(
+                    mediaId = mediaId,
+                    categoryId = category.id,
+                    confidence = 1.0f,
+                    sourceLevel = "USER",
+                    isUserVerified = true,
+                    updatedAtMillis = System.currentTimeMillis()
+                )
+            )
+            showBanner("Moved to ${category.label}.")
+        }
+    }
+
+    // ---- Optional Local Model Manager ----
+    fun seedLocalModelsIfNeeded() {
+        viewModelScope.launch(Dispatchers.IO) {
+            modelManager.ensureCatalogSeeded()
+        }
+    }
+
+    fun downloadLocalModel(modelId: String) {
+        val prefs = preferences.value
+        val job = viewModelScope.launch(Dispatchers.IO) {
+            val res = modelManager.downloadCuratedModel(
+                modelId = modelId,
+                offlineMode = prefs.offlineMode,
+                wifiOnly = prefs.modelWifiOnly
+            )
+            res.onSuccess { showBanner(it) }
+                .onFailure { showBanner(it.localizedMessage ?: "Download failed.") }
+        }
+        modelManager.registerJob(modelId, job)
+    }
+
+    fun pauseLocalModelDownload(modelId: String) {
+        modelManager.pauseDownload(modelId)
+        showBanner("Download paused.")
+    }
+
+    fun deleteLocalModel(modelId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            modelManager.deleteModelFiles(modelId)
+            prefsRepo.update { p ->
+                p.copy(
+                    activeTextModelId = if (p.activeTextModelId == modelId) "" else p.activeTextModelId,
+                    activeVisionModelId = if (p.activeVisionModelId == modelId) "" else p.activeVisionModelId
+                )
+            }
+            showBanner("Model removed from device storage.")
+        }
+    }
+
+    fun importCustomLocalModel(uri: Uri, displayName: String, modelType: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val res = modelManager.importCustomGguf(uri, displayName, modelType)
+            res.onSuccess { showBanner("Imported ${it.name} (${formatFileSize(it.sizeBytes)}).") }
+                .onFailure { showBanner(it.localizedMessage ?: "Could not import model file.") }
+        }
+    }
+
+    fun testLocalModelCompatibility(modelId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val summary = modelManager.testModelCompatibility(modelId)
+            showBanner(summary)
+        }
+    }
+
     // ---- People & Pets ----
     fun renamePersonGroup(group: PersonGroupEntity, newName: String, nickname: String = group.nickname, isMe: Boolean = group.isMe) {
         viewModelScope.launch {
@@ -925,7 +1162,23 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
     fun deleteVaultItem(item: PrivateVaultItemEntity) {
         viewModelScope.launch {
             vaultEngine.secureDeleteVaultItem(item)
-            showBanner("Securely deleted private item.")
+            showBanner("Deleted item from Private Album.")
+        }
+    }
+
+    fun toggleVaultItemFavorite(item: PrivateVaultItemEntity) {
+        viewModelScope.launch {
+            vaultEngine.setItemFavorite(item.id, !item.isFavorite)
+        }
+    }
+
+    fun unhideLegacyItemsToGallery(items: List<MediaItem>) {
+        viewModelScope.launch {
+            items.forEach { item ->
+                val ex = dao.getMetadataOverride(item.id) ?: MediaMetadataOverrideEntity(mediaId = item.id)
+                dao.upsertMetadataOverride(ex.copy(isHidden = false))
+            }
+            showBanner("Restored ${items.size} legacy hidden item(s) to gallery.")
         }
     }
 

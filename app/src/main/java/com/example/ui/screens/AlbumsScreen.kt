@@ -1,13 +1,17 @@
 package com.example.ui.screens
 
+import android.net.Uri
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -15,7 +19,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -26,19 +29,22 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.data.model.AlbumCollection
 import com.example.data.model.AlbumKind
+import com.example.data.model.PrivateAlbumVisibility
 import com.example.ui.components.SectionHeaderRow
 import com.example.ui.viewmodel.LuminaViewModel
 import com.example.ui.viewmodel.formatFileSize
 
 /**
- * Strictly follows Section 54 Mandatory Albums Screen Structure:
- * SECTION 1: Six primary pinned albums (Recent, Camera, Videos, Screenshots, Favorites, Motion Photos) in 3x2 grid.
- * SECTION 2: More Albums (Map virtual album prominently first + dynamic physical folders + virtual/smart albums).
- * SECTION 3: Featured (1. People & Pets, 2. Smart Categories, 3. Memories).
- * SECTION 4: Media Types (Motion Photos, GIFs + reliable detected collections).
- * SECTION 5: More (Private Locker, Cleanup Suggestions, Recently Deleted, Hidden Albums, Archive, Backup & Restore, Storage Info).
+ * Albums Screen combining OnePlus Gallery 5-section layout architecture
+ * with Google Photos clean visual language (neutral surfaces, real photo thumbnails, zero decorative gradients):
+ * 1. Pinned (6 default albums + user-pinned extras + Pin & Adjust sheet)
+ * 2. More Albums (Map first + dynamic physical device folders + virtual/smart albums)
+ * 3. Featured (People & Pets, Smart Categories, Memories)
+ * 4. Media Types (Motion Photos, GIFs + detected types)
+ * 5. More (Creations, Documents, Archive, Private Album [respecting visibility mode], Cleanup Suggestions,
+ *          Recently Deleted, Storage Information, Backup & Restore — NO separate Hidden Albums entry)
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun AlbumsScreen(
     viewModel: LuminaViewModel,
@@ -47,58 +53,103 @@ fun AlbumsScreen(
     onOpenPeoplePets: () -> Unit,
     onOpenSmartCategories: () -> Unit,
     onOpenMemories: () -> Unit,
-    onOpenPrivateLocker: () -> Unit,
+    onOpenCreations: () -> Unit,
+    onOpenDocuments: () -> Unit,
+    onOpenPrivateAlbum: () -> Unit,
     onOpenCleanup: () -> Unit,
     onOpenRecentlyDeleted: () -> Unit,
-    onOpenHiddenAlbums: () -> Unit,
     onOpenBackupCenter: () -> Unit,
     onOpenStorageInfo: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenOrgHistory: () -> Unit
 ) {
     val sixPinned by viewModel.sixPinnedAlbums.collectAsState()
+    val extraPinnedIds by viewModel.extraPinnedIds.collectAsState()
     val moreAlbums by viewModel.moreAlbums.collectAsState()
     val mediaTypes by viewModel.mediaTypeCollections.collectAsState()
     val people by viewModel.personGroups.collectAsState()
-    val smartCategories by viewModel.smartCategories.collectAsState()
     val smartRefs by viewModel.smartCategoryRefs.collectAsState()
     val memories by viewModel.memories.collectAsState()
     val vaultItems by viewModel.vaultItems.collectAsState()
     val trashed by viewModel.trashedMedia.collectAsState()
     val cleanupState by viewModel.cleanupState.collectAsState()
-    val folderConfigs by viewModel.folderConfigs.collectAsState()
     val allMedia by viewModel.allMedia.collectAsState()
+    val creationsMedia by viewModel.creationsMedia.collectAsState()
+    val docCategories by viewModel.documentCategoriesWithMedia.collectAsState()
+    val prefs by viewModel.preferences.collectAsState()
 
     var albumSearchQuery by remember { mutableStateOf("") }
     var showCreateAlbumDialog by remember { mutableStateOf(false) }
     var showMediaTypesSheet by remember { mutableStateOf(false) }
+    var showPinAdjustSheet by remember { mutableStateOf(false) }
+
+    val hiddenSections = remember(prefs.hiddenAlbumsSectionsCsv) {
+        prefs.hiddenAlbumsSectionsCsv.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    }
+
+    val moreAlbumsById = remember(moreAlbums) { moreAlbums.associateBy { it.id } }
+    val allPinnedAlbums = remember(sixPinned, extraPinnedIds, moreAlbumsById) {
+        sixPinned + extraPinnedIds.mapNotNull { moreAlbumsById[it] }
+    }
 
     val filteredMoreAlbums = remember(moreAlbums, albumSearchQuery) {
         if (albumSearchQuery.isBlank()) moreAlbums
         else moreAlbums.filter { it.title.contains(albumSearchQuery, ignoreCase = true) }
     }
 
+    val mediaById = remember(allMedia) { allMedia.associateBy { it.id } }
     val activePeopleCount = remember(people) { people.count { !it.isHidden } }
+    val peopleCoverUri = remember(people, mediaById) {
+        people.firstOrNull { !it.isHidden && it.coverMediaId != null }?.coverMediaId?.let { mediaById[it]?.uri }
+    }
     val populatedCategoryCount = remember(smartRefs) { smartRefs.map { it.categoryId }.distinct().size }
+    val categoryCoverUri = remember(smartRefs, mediaById) {
+        smartRefs.firstOrNull()?.mediaId?.let { mediaById[it]?.uri }
+    }
     val activeMemoriesCount = remember(memories) { memories.count { !it.isHidden } }
-    val hiddenCount = remember(folderConfigs, allMedia) {
-        folderConfigs.count { it.isHidden } + allMedia.count { it.isHidden }
+    val memoryCoverUri = remember(memories, mediaById) {
+        memories.firstOrNull { !it.isHidden && it.coverMediaId != null }?.coverMediaId?.let { mediaById[it]?.uri }
     }
     val archivedCount = remember(allMedia) { allMedia.count { it.isArchived && !it.isTrashed } }
+    val documentsTotalCount = remember(docCategories) { docCategories.values.sumOf { it.size } }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text("Albums", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = {
+                    Text(
+                        text = "Albums",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .combinedClickable(
+                                onClick = {},
+                                onLongClick = {
+                                    if (prefs.privateAlbumVisibility == PrivateAlbumVisibility.GESTURE_ACCESS) {
+                                        onOpenPrivateAlbum()
+                                    }
+                                }
+                            )
+                            .testTag("albums_title_header")
+                    )
+                },
                 actions = {
+                    IconButton(
+                        onClick = { showPinAdjustSheet = true },
+                        modifier = Modifier.testTag("pin_adjust_button")
+                    ) {
+                        Icon(Icons.Outlined.Tune, contentDescription = "Pin and adjust albums")
+                    }
                     IconButton(
                         onClick = { showCreateAlbumDialog = true },
                         modifier = Modifier.testTag("create_album_button")
                     ) {
-                        Icon(Icons.Filled.CreateNewFolder, contentDescription = "Create album")
+                        Icon(Icons.Outlined.CreateNewFolder, contentDescription = "Create album")
                     }
                     IconButton(onClick = onOpenOrgHistory) {
-                        Icon(Icons.Outlined.History, contentDescription = "Organization history")
+                        Icon(Icons.Outlined.History, contentDescription = "Activity history")
                     }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Outlined.Settings, contentDescription = "Settings")
@@ -108,82 +159,35 @@ fun AlbumsScreen(
         }
     ) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(bottom = 96.dp),
+            contentPadding = PaddingValues(bottom = 112.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .testTag("albums_screen_list")
         ) {
             // =========================================================================
-            // SECTION 1: SIX PRIMARY PINNED ALBUMS (3 columns x 2 rows on phones)
-            // Exact order: Recent, Camera, Videos, Screenshots, Favorites, Motion Photos
+            // SECTION 1: PINNED (6 defaults + optional user-pinned folders/albums)
             // =========================================================================
             item(key = "section_1_pinned") {
+                SectionHeaderRow(
+                    title = "Pinned",
+                    actionLabel = "Adjust",
+                    onActionClick = { showPinAdjustSheet = true }
+                )
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                        .padding(horizontal = 16.dp)
                         .testTag("section_six_pinned_albums")
                 ) {
-                    val rows = sixPinned.chunked(3)
+                    val rows = allPinnedAlbums.chunked(3)
                     rows.forEachIndexed { rowIdx, rowAlbums ->
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             rowAlbums.forEach { album ->
-                                PinnedAlbumCard(
-                                    album = album,
-                                    onClick = { onOpenAlbumDetail(album.id, album.title) },
-                                    modifier = Modifier.weight(1f)
-                                )
-                            }
-                            repeat(3 - rowAlbums.size) { Spacer(Modifier.weight(1f)) }
-                        }
-                        if (rowIdx < rows.lastIndex) Spacer(Modifier.height(10.dp))
-                    }
-                }
-            }
-
-            // =========================================================================
-            // SECTION 2: MORE ALBUMS (Map virtual album + Dynamic Folders + Virtual/Smart)
-            // =========================================================================
-            item(key = "section_2_header") {
-                Spacer(Modifier.height(10.dp))
-                SectionHeaderRow(
-                    title = "More Albums",
-                    subtitle = "${moreAlbums.size} collections • Device folders & virtual albums",
-                    actionLabel = "+ New",
-                    onActionClick = { showCreateAlbumDialog = true }
-                )
-                if (moreAlbums.size > 5) {
-                    OutlinedTextField(
-                        value = albumSearchQuery,
-                        onValueChange = { albumSearchQuery = it },
-                        placeholder = { Text("Filter albums & folders...") },
-                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp)
-                    )
-                }
-            }
-
-            item(key = "section_2_grid") {
-                val rows = filteredMoreAlbums.chunked(2)
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                        .testTag("section_more_albums")
-                ) {
-                    rows.forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            pair.forEach { album ->
-                                MoreAlbumCard(
+                                PinnedAlbumTile(
                                     album = album,
                                     onClick = {
                                         if (album.kind == AlbumKind.MAP_VIRTUAL) onOpenMapAlbum()
@@ -192,168 +196,227 @@ fun AlbumsScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                             }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            repeat(3 - rowAlbums.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                        if (rowIdx < rows.lastIndex) Spacer(Modifier.height(14.dp))
+                    }
+                }
+            }
+
+            // =========================================================================
+            // SECTION 2: MORE ALBUMS (Map first + Dynamic Folders + Virtual/Smart)
+            // =========================================================================
+            if ("MORE_ALBUMS" !in hiddenSections) {
+                item(key = "section_2_header") {
+                    Spacer(Modifier.height(16.dp))
+                    SectionHeaderRow(
+                        title = "More Albums",
+                        actionLabel = "New",
+                        onActionClick = { showCreateAlbumDialog = true }
+                    )
+                    if (moreAlbums.size > 6) {
+                        OutlinedTextField(
+                            value = albumSearchQuery,
+                            onValueChange = { albumSearchQuery = it },
+                            placeholder = { Text("Filter albums") },
+                            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                            singleLine = true,
+                            shape = RoundedCornerShape(24.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                item(key = "section_2_grid") {
+                    val rows = filteredMoreAlbums.chunked(2)
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp)
+                            .testTag("section_more_albums")
+                    ) {
+                        rows.forEach { pair ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                pair.forEach { album ->
+                                    MoreAlbumTile(
+                                        album = album,
+                                        onClick = {
+                                            if (album.kind == AlbumKind.MAP_VIRTUAL) onOpenMapAlbum()
+                                            else onOpenAlbumDetail(album.id, album.title)
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
                         }
                     }
                 }
             }
 
             // =========================================================================
-            // SECTION 3: FEATURED (1. People & Pets, 2. Smart Categories, 3. Memories)
+            // SECTION 3: FEATURED (People & Pets, Smart Categories, Memories)
+            // Clean neutral cards with real photo covers — zero decorative gradients
             // =========================================================================
-            item(key = "section_3_featured") {
-                Spacer(Modifier.height(12.dp))
-                SectionHeaderRow(
-                    title = "Featured",
-                    subtitle = "100% on-device intelligent organization"
-                )
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 14.dp)
-                        .testTag("section_featured")
-                ) {
-                    FeaturedEditorialCard(
-                        title = "People & Pets",
-                        subtitle = if (activePeopleCount > 0) "$activePeopleCount local groups • Tap to name & organize"
-                        else "On-device face & pet grouping • Private & offline",
-                        icon = Icons.Filled.FaceRetouchingNatural,
-                        gradientColors = listOf(Color(0xFF3E2912), Color(0xFF1F160E)),
-                        accentColor = Color(0xFFF5B759),
-                        onClick = onOpenPeoplePets,
-                        testTagName = "featured_people_pets"
-                    )
-                    FeaturedEditorialCard(
-                        title = "Smart Categories",
-                        subtitle = if (populatedCategoryCount > 0) "$populatedCategoryCount active categories • Scenes, Docs, Food, Nature"
-                        else "${smartCategories.size} local categories ready • Auto & manual tagging",
-                        icon = Icons.Filled.AutoAwesomeMosaic,
-                        gradientColors = listOf(Color(0xFF103438), Color(0xFF101B24)),
-                        accentColor = Color(0xFF2CC2B8),
-                        onClick = onOpenSmartCategories,
-                        testTagName = "featured_smart_categories"
-                    )
-                    FeaturedEditorialCard(
-                        title = "Memories",
-                        subtitle = if (activeMemoriesCount > 0) "$activeMemoriesCount stories • On This Day, Weekly & Highlights"
-                        else "Chronological highlights & fullscreen story viewer",
-                        icon = Icons.Filled.AutoStories,
-                        gradientColors = listOf(Color(0xFF3D1D24), Color(0xFF1C131C)),
-                        accentColor = Color(0xFFE56B5B),
-                        onClick = onOpenMemories,
-                        testTagName = "featured_memories"
-                    )
-                }
-            }
-
-            // =========================================================================
-            // SECTION 4: MEDIA TYPES (Motion Photos, GIFs + detected collections)
-            // =========================================================================
-            item(key = "section_4_media_types") {
-                Spacer(Modifier.height(14.dp))
-                SectionHeaderRow(
-                    title = "Media Types",
-                    subtitle = "Automatically classified formats",
-                    actionLabel = "Customize",
-                    onActionClick = { showMediaTypesSheet = true }
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.testTag("section_media_types")
-                ) {
-                    items(mediaTypes, key = { it.id }) { typeCol ->
-                        MediaTypePillCard(
-                            album = typeCol,
-                            onClick = { onOpenAlbumDetail(typeCol.id, typeCol.title) }
+            if ("FEATURED" !in hiddenSections) {
+                item(key = "section_3_featured") {
+                    Spacer(Modifier.height(18.dp))
+                    SectionHeaderRow(title = "Featured")
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp)
+                            .testTag("section_featured")
+                    ) {
+                        FeaturedCleanRowCard(
+                            title = "People & Pets",
+                            subtitle = if (activePeopleCount > 0) "$activePeopleCount groups" else "Group faces and pets",
+                            icon = Icons.Outlined.Face,
+                            coverUri = peopleCoverUri,
+                            onClick = onOpenPeoplePets,
+                            testTagName = "featured_people_pets"
+                        )
+                        FeaturedCleanRowCard(
+                            title = "Smart Categories",
+                            subtitle = if (populatedCategoryCount > 0) "$populatedCategoryCount categories" else "Scenes, food, nature, and objects",
+                            icon = Icons.Outlined.Category,
+                            coverUri = categoryCoverUri,
+                            onClick = onOpenSmartCategories,
+                            testTagName = "featured_smart_categories"
+                        )
+                        FeaturedCleanRowCard(
+                            title = "Memories",
+                            subtitle = if (activeMemoriesCount > 0) "$activeMemoriesCount stories" else "Highlights and flashbacks",
+                            icon = Icons.Outlined.AutoStories,
+                            coverUri = memoryCoverUri,
+                            onClick = onOpenMemories,
+                            testTagName = "featured_memories"
                         )
                     }
                 }
             }
 
             // =========================================================================
-            // SECTION 5: MORE (Private Locker, Cleanup Suggestions, Recently Deleted,
-            // Hidden Albums, Archive, Backup & Restore, Storage Information)
+            // SECTION 4: MEDIA TYPES
+            // =========================================================================
+            if ("MEDIA_TYPES" !in hiddenSections) {
+                item(key = "section_4_media_types") {
+                    Spacer(Modifier.height(18.dp))
+                    SectionHeaderRow(
+                        title = "Media Types",
+                        actionLabel = "Customize",
+                        onActionClick = { showMediaTypesSheet = true }
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.testTag("section_media_types")
+                    ) {
+                        items(mediaTypes, key = { it.id }) { typeCol ->
+                            MediaTypeChipCard(
+                                album = typeCol,
+                                onClick = { onOpenAlbumDetail(typeCol.id, typeCol.title) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // =========================================================================
+            // SECTION 5: MORE
+            // Creations, Documents, Archive, Private Album (visibility-aware),
+            // Cleanup Suggestions, Recently Deleted, Storage Information, Backup & Restore
             // =========================================================================
             item(key = "section_5_more") {
-                Spacer(Modifier.height(14.dp))
-                SectionHeaderRow(
-                    title = "More",
-                    subtitle = "Vault, storage cleanup, trash & backup"
-                )
-                Card(
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                Spacer(Modifier.height(18.dp))
+                SectionHeaderRow(title = "More")
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 14.dp)
+                        .padding(horizontal = 16.dp)
                         .testTag("section_more")
                 ) {
                     Column {
-                        MoreUtilityRow(
-                            icon = Icons.Filled.Lock,
-                            iconTint = MaterialTheme.colorScheme.primary,
-                            title = "Private Locker",
-                            subtitle = "AES-256 encrypted vault • ${vaultItems.size} protected items",
-                            onClick = onOpenPrivateLocker,
-                            tag = "more_private_locker"
+                        MoreSectionRow(
+                            icon = Icons.Outlined.AutoFixHigh,
+                            title = "Creations",
+                            trailingCount = creationsMedia.size.takeIf { it > 0 }?.toString(),
+                            onClick = onOpenCreations,
+                            tag = "more_creations"
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        MoreUtilityRow(
-                            icon = Icons.Filled.CleaningServices,
-                            iconTint = MaterialTheme.colorScheme.secondary,
-                            title = "Cleanup Suggestions",
-                            subtitle = if (cleanupState.totalRecoverableBytes > 0)
-                                "Review duplicates & similar • ~${formatFileSize(cleanupState.totalRecoverableBytes)} recoverable"
-                            else "Exact duplicates, similar photos, large videos & cache",
-                            onClick = onOpenCleanup,
-                            tag = "more_cleanup"
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+                        MoreSectionRow(
+                            icon = Icons.Outlined.Description,
+                            title = "Documents",
+                            trailingCount = documentsTotalCount.takeIf { it > 0 }?.toString(),
+                            onClick = onOpenDocuments,
+                            tag = "more_documents"
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        MoreUtilityRow(
-                            icon = Icons.Filled.DeleteSweep,
-                            iconTint = MaterialTheme.colorScheme.tertiary,
-                            title = "Recently Deleted",
-                            subtitle = "${trashed.size} recoverable items in trash",
-                            onClick = onOpenRecentlyDeleted,
-                            tag = "more_recently_deleted"
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        MoreUtilityRow(
-                            icon = Icons.Outlined.VisibilityOff,
-                            iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            title = "Hidden Albums",
-                            subtitle = "Visibility control (non-encrypted) • $hiddenCount hidden",
-                            onClick = onOpenHiddenAlbums,
-                            tag = "more_hidden_albums"
-                        )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        MoreUtilityRow(
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+                        MoreSectionRow(
                             icon = Icons.Outlined.Archive,
-                            iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                             title = "Archive",
-                            subtitle = "$archivedCount archived items excluded from main timeline",
+                            trailingCount = archivedCount.takeIf { it > 0 }?.toString(),
                             onClick = { onOpenAlbumDetail("archive", "Archive") },
                             tag = "more_archive"
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        MoreUtilityRow(
-                            icon = Icons.Outlined.CloudUpload,
-                            iconTint = MaterialTheme.colorScheme.secondary,
-                            title = "Backup & Restore",
-                            subtitle = "Local / External SAF, Google Drive & Google Photos handoff",
-                            onClick = onOpenBackupCenter,
-                            tag = "more_backup_restore"
+
+                        if (prefs.privateAlbumVisibility == PrivateAlbumVisibility.VISIBLE) {
+                            HorizontalDivider(modifier = Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                            MoreSectionRow(
+                                icon = Icons.Outlined.Lock,
+                                title = "Private Album",
+                                trailingCount = vaultItems.size.takeIf { it > 0 }?.toString(),
+                                onClick = onOpenPrivateAlbum,
+                                tag = "more_private_album"
+                            )
+                        }
+
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                        MoreSectionRow(
+                            icon = Icons.Outlined.CleaningServices,
+                            title = "Cleanup Suggestions",
+                            trailingCount = if (cleanupState.totalRecoverableBytes > 0) formatFileSize(cleanupState.totalRecoverableBytes) else null,
+                            onClick = onOpenCleanup,
+                            tag = "more_cleanup"
                         )
-                        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                        MoreUtilityRow(
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+                        MoreSectionRow(
+                            icon = Icons.Outlined.DeleteOutline,
+                            title = "Recently Deleted",
+                            trailingCount = trashed.size.takeIf { it > 0 }?.toString(),
+                            onClick = onOpenRecentlyDeleted,
+                            tag = "more_recently_deleted"
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+                        MoreSectionRow(
                             icon = Icons.Outlined.Storage,
-                            iconTint = MaterialTheme.colorScheme.primary,
                             title = "Storage Information",
-                            subtitle = "Breakdown by type, folder, volume & safe cache clear",
+                            trailingCount = null,
                             onClick = onOpenStorageInfo,
                             tag = "more_storage_info"
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp, end = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+                        MoreSectionRow(
+                            icon = Icons.Outlined.CloudUpload,
+                            title = "Backup & Restore",
+                            trailingCount = null,
+                            onClick = onOpenBackupCenter,
+                            tag = "more_backup_restore"
                         )
                     }
                 }
@@ -361,50 +424,165 @@ fun AlbumsScreen(
         }
     }
 
-    // Create Virtual or Smart Album Dialog
+    // Pin & Adjust Sheet
+    if (showPinAdjustSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showPinAdjustSheet = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.testTag("pin_adjust_sheet")
+        ) {
+            LazyColumn(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .heightIn(max = 540.dp)
+            ) {
+                item {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Pin & Adjust", style = MaterialTheme.typography.titleLarge)
+                        TextButton(onClick = { viewModel.resetAlbumsLayout() }) {
+                            Text("Reset")
+                        }
+                    }
+                    Text(
+                        "Recent, Camera, Videos, Screenshots, Favorites, and Motion Photos stay pinned by default. Pin additional folders or albums below.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                }
+
+                if (extraPinnedIds.isNotEmpty()) {
+                    item {
+                        Text("Pinned extras order", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    items(extraPinnedIds) { id ->
+                        val album = moreAlbumsById[id]
+                        if (album != null) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text(album.title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                                    IconButton(onClick = { viewModel.moveExtraPinnedAlbum(id, moveUp = true) }) {
+                                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Move up")
+                                    }
+                                    IconButton(onClick = { viewModel.moveExtraPinnedAlbum(id, moveUp = false) }) {
+                                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Move down")
+                                    }
+                                    IconButton(onClick = { viewModel.toggleExtraPinnedAlbum(id) }) {
+                                        Icon(Icons.Outlined.PushPin, contentDescription = "Unpin", tint = MaterialTheme.colorScheme.primary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    Spacer(Modifier.height(6.dp))
+                    Text("Pin albums & folders", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                }
+
+                items(moreAlbums, key = { "pinopt_${it.id}" }) { album ->
+                    val isPinnedExtra = album.id in extraPinnedIds
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { viewModel.toggleExtraPinnedAlbum(album.id) }
+                            .padding(vertical = 8.dp)
+                    ) {
+                        Checkbox(checked = isPinnedExtra, onCheckedChange = { viewModel.toggleExtraPinnedAlbum(album.id) })
+                        Spacer(Modifier.width(8.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(album.title, style = MaterialTheme.typography.bodyMedium)
+                            Text("${album.mediaCount} items", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+
+                item {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    Text("Visible sections", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+                    listOf(
+                        "MORE_ALBUMS" to "More Albums",
+                        "FEATURED" to "Featured",
+                        "MEDIA_TYPES" to "Media Types"
+                    ).forEach { (key, label) ->
+                        val visible = key !in hiddenSections
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                        ) {
+                            Text(label, style = MaterialTheme.typography.bodyMedium)
+                            Switch(
+                                checked = visible,
+                                onCheckedChange = { viewModel.toggleAlbumsSectionVisibility(key) }
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
+        }
+    }
+
+    // Create Album Dialog
     if (showCreateAlbumDialog) {
         var name by remember { mutableStateOf("") }
         var isSmart by remember { mutableStateOf(false) }
         var smartRule by remember { mutableStateOf("FAVORITE_VIDEOS") }
         AlertDialog(
             onDismissRequest = { showCreateAlbumDialog = false },
-            title = { Text("Create Album") },
+            title = { Text("New album") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("Album Name") },
+                        label = { Text("Album name") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(checked = isSmart, onCheckedChange = { isSmart = it })
-                        Text("Dynamic Smart Album (auto-updates)")
+                        Text("Auto-updating smart album")
                     }
                     if (isSmart) {
                         val rules = listOf(
-                            "FAVORITE_VIDEOS" to "All Favorite Videos",
-                            "RECENT_SCREENSHOTS_30D" to "Screenshots (Last 30 Days)",
-                            "LONG_VIDEOS_10M" to "Videos Longer Than 10 Min",
+                            "FAVORITE_VIDEOS" to "Favorite videos",
+                            "RECENT_SCREENSHOTS_30D" to "Recent screenshots (30 days)",
+                            "LONG_VIDEOS_10M" to "Videos over 10 min",
                             "ALL_MOTION_PHOTOS" to "All Motion Photos",
-                            "CAMERA_THIS_YEAR" to "Camera Photos This Year"
+                            "CAMERA_THIS_YEAR" to "Camera photos this year"
                         )
                         rules.forEach { (code, label) ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth().clickable { smartRule = code }
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { smartRule = code }
                             ) {
                                 RadioButton(selected = smartRule == code, onClick = { smartRule = code })
                                 Text(label, style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
-                    Text(
-                        "Virtual albums organize media without duplicating original files.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
             },
             confirmButton = {
@@ -424,7 +602,6 @@ fun AlbumsScreen(
 
     // Customize Media Types Visibility Sheet
     if (showMediaTypesSheet) {
-        val prefs by viewModel.preferences.collectAsState()
         val currentSet = remember(prefs.visibleMediaTypesCsv) {
             prefs.visibleMediaTypesCsv.split(",").filter { it.isNotBlank() }.toSet()
         }
@@ -447,13 +624,19 @@ fun AlbumsScreen(
             "EDITED" to "Edited Media",
             "TRANSPARENT" to "Transparent Images"
         )
-        ModalBottomSheet(onDismissRequest = { showMediaTypesSheet = false }) {
+        ModalBottomSheet(
+            onDismissRequest = { showMediaTypesSheet = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ) {
             LazyColumn(
                 contentPadding = PaddingValues(16.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(max = 460.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .heightIn(max = 460.dp)
             ) {
                 item {
-                    Text("Visible Media Types", style = MaterialTheme.typography.titleLarge)
+                    Text("Visible media types", style = MaterialTheme.typography.titleLarge)
                     Text(
                         "Motion Photos and GIFs are always visible. Optional collections appear when detected.",
                         style = MaterialTheme.typography.bodySmall,
@@ -469,7 +652,9 @@ fun AlbumsScreen(
                             .fillMaxWidth()
                             .clickable {
                                 val next = if (checked) currentSet - key else currentSet + key
-                                viewModel.updatePreferences { it.copy(visibleMediaTypesCsv = (next + setOf("MOTION_PHOTOS", "GIFS")).joinToString(",")) }
+                                viewModel.updatePreferences {
+                                    it.copy(visibleMediaTypesCsv = (next + setOf("MOTION_PHOTOS", "GIFS")).joinToString(","))
+                                }
                             }
                             .padding(vertical = 6.dp)
                     ) {
@@ -484,30 +669,35 @@ fun AlbumsScreen(
 }
 
 @Composable
-private fun PinnedAlbumCard(
+private fun PinnedAlbumTile(
     album: AlbumCollection,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val fallbackIcon = when (album.kind) {
-        AlbumKind.PINNED_RECENT -> Icons.Filled.Schedule
-        AlbumKind.PINNED_CAMERA -> Icons.Filled.PhotoCamera
-        AlbumKind.PINNED_VIDEOS -> Icons.Filled.Videocam
-        AlbumKind.PINNED_SCREENSHOTS -> Icons.Filled.Screenshot
-        AlbumKind.PINNED_FAVORITES -> Icons.Filled.Favorite
-        AlbumKind.PINNED_MOTION -> Icons.Filled.MotionPhotosOn
-        else -> Icons.Filled.PhotoAlbum
+        AlbumKind.PINNED_RECENT -> Icons.Outlined.Schedule
+        AlbumKind.PINNED_CAMERA -> Icons.Outlined.PhotoCamera
+        AlbumKind.PINNED_VIDEOS -> Icons.Outlined.Videocam
+        AlbumKind.PINNED_SCREENSHOTS -> Icons.Outlined.Screenshot
+        AlbumKind.PINNED_FAVORITES -> Icons.Outlined.FavoriteBorder
+        AlbumKind.PINNED_MOTION -> Icons.Outlined.MotionPhotosOn
+        AlbumKind.MAP_VIRTUAL -> Icons.Outlined.Map
+        else -> Icons.Outlined.Folder
     }
 
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    Column(
         modifier = modifier
-            .aspectRatio(0.92f)
             .clickable(onClick = onClick)
             .testTag("pinned_album_${album.id}")
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center
+        ) {
             if (album.coverUri != null) {
                 AsyncImage(
                     model = album.coverUri,
@@ -515,78 +705,59 @@ private fun PinnedAlbumCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f)))
-                        )
-                )
             } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        fallbackIcon,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f),
-                        modifier = Modifier.size(30.dp)
-                    )
-                }
-            }
-
-            Icon(
-                imageVector = fallbackIcon,
-                contentDescription = null,
-                tint = Color.White.copy(alpha = 0.9f),
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(8.dp)
-                    .size(16.dp)
-            )
-
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(9.dp)
-            ) {
-                Text(
-                    text = album.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (album.coverUri != null) Color.White else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = "${album.mediaCount}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (album.coverUri != null) Color.White.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(
+                    imageVector = fallbackIcon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                    modifier = Modifier.size(28.dp)
                 )
             }
         }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = album.title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = "${album.mediaCount}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
     }
 }
 
 @Composable
-private fun MoreAlbumCard(
+private fun MoreAlbumTile(
     album: AlbumCollection,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val isMap = album.kind == AlbumKind.MAP_VIRTUAL
-    val isVirtual = album.kind == AlbumKind.VIRTUAL_ALBUM || album.kind == AlbumKind.SMART_ALBUM
-    Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    val icon = when {
+        isMap -> Icons.Outlined.Map
+        album.kind == AlbumKind.SMART_ALBUM -> Icons.Outlined.AutoAwesome
+        album.kind == AlbumKind.VIRTUAL_ALBUM -> Icons.Outlined.PhotoAlbum
+        else -> Icons.Outlined.Folder
+    }
+
+    Column(
         modifier = modifier
-            .height(142.dp)
             .clickable(onClick = onClick)
             .testTag("more_album_${album.id}")
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1.18f)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh),
+            contentAlignment = Alignment.Center
+        ) {
             if (album.coverUri != null) {
                 AsyncImage(
                     model = album.coverUri,
@@ -594,89 +765,45 @@ private fun MoreAlbumCard(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
-                Box(
-                    Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.8f)))
-                    )
-                )
-            } else if (isMap) {
-                Box(
-                    Modifier.fillMaxSize().background(
-                        Brush.linearGradient(listOf(Color(0xFF133A3F), Color(0xFF142235)))
-                    ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Filled.Map, contentDescription = null, tint = Color(0xFF2CC2B8), modifier = Modifier.size(36.dp))
-                }
-            }
-
-            // Clear visual distinction between Physical Folder vs Virtual/Smart/Map Album
-            Surface(
-                color = Color.Black.copy(alpha = 0.55f),
-                shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
-                ) {
-                    Icon(
-                        imageVector = when {
-                            isMap -> Icons.Filled.Place
-                            album.kind == AlbumKind.SMART_ALBUM -> Icons.Filled.AutoAwesome
-                            isVirtual -> Icons.Filled.CollectionsBookmark
-                            else -> Icons.Filled.Folder
-                        },
-                        contentDescription = null,
-                        tint = if (isMap) Color(0xFF2CC2B8) else Color(0xFFF5B759),
-                        modifier = Modifier.size(12.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = when {
-                            isMap -> "Map"
-                            album.kind == AlbumKind.SMART_ALBUM -> "Smart"
-                            isVirtual -> "Virtual"
-                            else -> "Folder"
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.White
-                    )
-                }
-            }
-
-            Column(modifier = Modifier.align(Alignment.BottomStart).padding(11.dp)) {
-                Text(
-                    text = album.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (album.coverUri != null || isMap) Color.White else MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = if (isMap) album.subtitle else "${album.mediaCount} • ${formatFileSize(album.totalSizeBytes)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (album.coverUri != null || isMap) Color.White.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+            } else {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                    modifier = Modifier.size(32.dp)
                 )
             }
         }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = album.title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = if (isMap) album.subtitle else "${album.mediaCount} items",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
 @Composable
-private fun FeaturedEditorialCard(
+private fun FeaturedCleanRowCard(
     title: String,
     subtitle: String,
     icon: ImageVector,
-    gradientColors: List<Color>,
-    accentColor: Color,
+    coverUri: Uri?,
     onClick: () -> Unit,
     testTagName: String
 ) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
@@ -684,52 +811,76 @@ private fun FeaturedEditorialCard(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Brush.horizontalGradient(gradientColors))
-                .padding(horizontal = 16.dp, vertical = 16.dp)
+            modifier = Modifier.padding(12.dp)
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(accentColor.copy(alpha = 0.2f)),
+                    .size(54.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = accentColor, modifier = Modifier.size(26.dp))
+                if (coverUri != null) {
+                    AsyncImage(
+                        model = coverUri,
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(2.dp))
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.78f), maxLines = 2)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = accentColor)
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
 
 @Composable
-private fun MediaTypePillCard(
+private fun MediaTypeChipCard(
     album: AlbumCollection,
     onClick: () -> Unit
 ) {
     val icon = when {
-        album.id.contains("MOTION") -> Icons.Filled.MotionPhotosOn
-        album.id.contains("GIF") -> Icons.Filled.Gif
-        album.id.contains("VIDEO") -> Icons.Filled.Movie
-        album.id.contains("RAW") -> Icons.Filled.RawOn
-        album.id.contains("PANO") -> Icons.Filled.Panorama
-        album.id.contains("SCREEN") -> Icons.Filled.Screenshot
-        album.id.contains("HDR") -> Icons.Filled.HdrOn
-        album.id.contains("PORTRAIT") -> Icons.Filled.Portrait
-        else -> Icons.Filled.Photo
+        album.id.contains("MOTION") -> Icons.Outlined.MotionPhotosOn
+        album.id.contains("GIF") -> Icons.Outlined.Gif
+        album.id.contains("VIDEO") -> Icons.Outlined.Movie
+        album.id.contains("RAW") -> Icons.Outlined.RawOn
+        album.id.contains("PANO") -> Icons.Outlined.Panorama
+        album.id.contains("SCREEN") -> Icons.Outlined.Screenshot
+        album.id.contains("HDR") -> Icons.Outlined.HdrOn
+        album.id.contains("PORTRAIT") -> Icons.Outlined.Portrait
+        else -> Icons.Outlined.Photo
     }
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
-            .width(136.dp)
+            .width(134.dp)
             .clickable(onClick = onClick)
             .testTag("media_type_${album.id}")
     ) {
@@ -739,13 +890,18 @@ private fun MediaTypePillCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                Text("${album.mediaCount}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Text(
+                    text = "${album.mediaCount}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = album.title,
                 style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -754,11 +910,10 @@ private fun MediaTypePillCard(
 }
 
 @Composable
-private fun MoreUtilityRow(
+private fun MoreSectionRow(
     icon: ImageVector,
-    iconTint: Color,
     title: String,
-    subtitle: String,
+    trailingCount: String?,
     onClick: () -> Unit,
     tag: String
 ) {
@@ -768,22 +923,35 @@ private fun MoreUtilityRow(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp)
+            .heightIn(min = 44.dp)
             .testTag(tag)
     ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(iconTint.copy(alpha = 0.14f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(22.dp))
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp)
+        )
+        Spacer(Modifier.width(16.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f)
+        )
+        if (!trailingCount.isNullOrBlank()) {
+            Text(
+                text = trailingCount,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.width(6.dp))
         }
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(
+            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+            modifier = Modifier.size(20.dp)
+        )
     }
 }
