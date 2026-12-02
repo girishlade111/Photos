@@ -206,7 +206,7 @@ fun AlbumDetailScreen(
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 if (isFolder || isVirtual) {
                     ExclusionToggleRow("Pin to Pinned albums", isExtraPinned) {
-                        viewModel.togglePinExtraAlbum(albumId)
+                        viewModel.toggleExtraPinnedAlbum(albumId)
                     }
                 }
                 if (isFolder) {

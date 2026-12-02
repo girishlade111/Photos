@@ -48,7 +48,7 @@ fun SearchScreen(
     val allMedia by viewModel.allMedia.collectAsState()
     val categories by viewModel.smartCategories.collectAsState()
     val catRefs by viewModel.smartCategoryRefs.collectAsState()
-    val docCounts by viewModel.documentCountsByCategory.collectAsState()
+    val docCategories by viewModel.documentCategoriesWithMedia.collectAsState()
     val history by viewModel.searchHistory.collectAsState()
 
     var showFilterBuilder by remember { mutableStateOf(false) }
@@ -64,7 +64,7 @@ fun SearchScreen(
         categories.filter { !it.isHidden && (counts[it.id] ?: 0) > 0 }.take(12)
     }
     val visiblePeople = remember(people) { people.filter { !it.isHidden }.take(10) }
-    val totalDocs = remember(docCounts) { docCounts.values.sum() }
+    val totalDocs = remember(docCategories) { docCategories.values.sumOf { it.size } }
 
     val activeFilterCount = remember(filter) {
         listOf(

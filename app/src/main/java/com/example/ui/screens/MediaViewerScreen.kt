@@ -49,6 +49,7 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import com.example.data.model.CreationType
 import com.example.data.model.MediaItem
 import com.example.engine.CreateStudioEngine
 import com.example.engine.ExifDetail
@@ -107,8 +108,10 @@ fun MediaViewerScreen(
     var showLocalOcrQrSheet by remember { mutableStateOf(false) }
     var showMotionToolsSheet by remember { mutableStateOf(false) }
     var showPrivateShareSheet by remember { mutableStateOf(false) }
+    var showAddToAlbumSheet by remember { mutableStateOf(false) }
     var isPlayingMotion by remember { mutableStateOf(false) }
     var extractedMotionFile by remember { mutableStateOf<File?>(null) }
+    val virtualAlbums by viewModel.virtualAlbums.collectAsState()
 
     // Local OCR & QR state
     var localOcrText by remember { mutableStateOf("") }
@@ -249,7 +252,7 @@ fun MediaViewerScreen(
                         Icon(
                             if (isPlayingMotion) Icons.Filled.MotionPhotosPaused else Icons.Filled.MotionPhotosOn,
                             contentDescription = "Play Motion Photo",
-                            tint = Color(0xFFF5B759)
+                            tint = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
@@ -264,19 +267,26 @@ fun MediaViewerScreen(
                             else -> 0.5f
                         }
                     }) {
-                        Text("${videoSpeed}x", color = Color(0xFFF5B759), style = MaterialTheme.typography.labelMedium)
+                        Text("${videoSpeed}x", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                     }
                     IconButton(onClick = { videoLoop = !videoLoop }) {
                         Icon(
                             Icons.Filled.Repeat,
                             contentDescription = "Loop video",
-                            tint = if (videoLoop) Color(0xFFF5B759) else Color.White
+                            tint = if (videoLoop) MaterialTheme.colorScheme.primary else Color.White
                         )
                     }
                 }
 
+                IconButton(onClick = { viewModel.toggleFavorite(currentItem) }, modifier = Modifier.testTag("viewer_top_favorite_button")) {
+                    Icon(
+                        if (currentItem.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription = "Favorite",
+                        tint = if (currentItem.isFavorite) Color(0xFFFF6B6B) else Color.White
+                    )
+                }
                 IconButton(onClick = { showInfoSheet = true }, modifier = Modifier.testTag("viewer_info_button")) {
-                    Icon(Icons.Outlined.Info, contentDescription = "EXIF Info & Histogram", tint = Color.White)
+                    Icon(Icons.Outlined.Info, contentDescription = "Details", tint = Color.White)
                 }
                 Box {
                     IconButton(onClick = { showMoreMenu = true }, modifier = Modifier.testTag("viewer_more_button")) {
@@ -308,12 +318,22 @@ fun MediaViewerScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { Text("Export as PDF Document") },
+                                text = { Text("Export as PDF") },
                                 leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
                                 onClick = {
                                     showMoreMenu = false
                                     scope.launch {
                                         val uri = CreateStudioEngine.createDocumentPdf(context, viewModel.mediaRepo, listOf(currentItem))
+                                        if (uri != null) {
+                                            viewModel.recordCreation(
+                                                outputUri = uri,
+                                                displayName = "${currentItem.displayName.substringBeforeLast('.')}.pdf",
+                                                mimeType = "application/pdf",
+                                                creationType = CreationType.PDF,
+                                                sourceMediaIds = listOf(currentItem.id),
+                                                outputPath = "Downloads/Lumina PDFs"
+                                            )
+                                        }
                                         viewModel.showBanner(if (uri != null) "PDF saved to Downloads/Lumina PDFs." else "PDF creation failed.")
                                     }
                                 }
@@ -321,7 +341,7 @@ fun MediaViewerScreen(
                         }
                         if (currentItem.isMotionPhoto) {
                             DropdownMenuItem(
-                                text = { Text("Motion Photo Tools & Export") },
+                                text = { Text("Motion Photo tools") },
                                 leadingIcon = { Icon(Icons.Outlined.MotionPhotosAuto, contentDescription = null) },
                                 onClick = {
                                     showMoreMenu = false
@@ -331,24 +351,43 @@ fun MediaViewerScreen(
                         }
                         if (currentItem.isVideo) {
                             DropdownMenuItem(
-                                text = { Text("Save Video Frame as Photo") },
+                                text = { Text("Save video frame") },
                                 leadingIcon = { Icon(Icons.Outlined.Camera, contentDescription = null) },
                                 onClick = {
                                     showMoreMenu = false
                                     scope.launch {
                                         val frame = VideoEditorEngine.extractFrame(context, currentItem.uri, 1000L)
                                         if (frame != null) {
-                                            viewModel.mediaRepo.saveBitmapToGallery(frame, "Frame_${System.currentTimeMillis()}", "Pictures/Lumina Frames")
+                                            val name = "Frame_${System.currentTimeMillis()}"
+                                            val savedUri = viewModel.mediaRepo.saveBitmapToGallery(frame, name, "Pictures/Lumina Frames")
                                             frame.recycle()
+                                            if (savedUri != null) {
+                                                viewModel.recordCreation(
+                                                    outputUri = savedUri,
+                                                    displayName = name,
+                                                    mimeType = "image/jpeg",
+                                                    creationType = CreationType.EXTRACTED_FRAME,
+                                                    sourceMediaIds = listOf(currentItem.id),
+                                                    outputPath = "Pictures/Lumina Frames"
+                                                )
+                                            }
                                             viewModel.refreshLibrary()
-                                            viewModel.showBanner("Video frame saved to Pictures/Lumina Frames.")
+                                            viewModel.showBanner("Video frame saved to Creations and Pictures/Lumina Frames.")
                                         }
                                     }
                                 }
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text("Move to Private Locker (Encrypted)") },
+                            text = { Text("Add to album") },
+                            leadingIcon = { Icon(Icons.Outlined.PhotoAlbum, contentDescription = null) },
+                            onClick = {
+                                showMoreMenu = false
+                                showAddToAlbumSheet = true
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Hide (Move to Private Album)") },
                             leadingIcon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
                             onClick = {
                                 showMoreMenu = false
@@ -362,15 +401,6 @@ fun MediaViewerScreen(
                                 showMoreMenu = false
                                 viewModel.toggleArchiveMedia(currentItem, !currentItem.isArchived)
                                 viewModel.showBanner(if (currentItem.isArchived) "Removed from Archive." else "Moved to Archive.")
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Hide from Gallery") },
-                            leadingIcon = { Icon(Icons.Outlined.VisibilityOff, contentDescription = null) },
-                            onClick = {
-                                showMoreMenu = false
-                                viewModel.toggleHiddenMedia(currentItem, true)
-                                onBack()
                             }
                         )
                     }
@@ -442,11 +472,10 @@ fun MediaViewerScreen(
                     )
                 }
                 ViewerActionButton(
-                    icon = if (currentItem.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                    label = "Favorite",
-                    tint = if (currentItem.isFavorite) Color(0xFFFF6B6B) else Color.White,
-                    tag = "viewer_favorite_button",
-                    onClick = { viewModel.toggleFavorite(currentItem) }
+                    icon = Icons.Outlined.PhotoAlbum,
+                    label = "Album",
+                    tag = "viewer_add_album_button",
+                    onClick = { showAddToAlbumSheet = true }
                 )
                 ViewerActionButton(
                     icon = Icons.Outlined.Delete,
@@ -599,7 +628,18 @@ fun MediaViewerScreen(
                                     .clip(RoundedCornerShape(10.dp))
                                     .clickable {
                                         scope.launch {
-                                            viewModel.mediaRepo.saveBitmapToGallery(bmp, "MotionFrame_${idx + 1}_${System.currentTimeMillis()}", "Pictures/Lumina Motion")
+                                            val name = "MotionFrame_${idx + 1}_${System.currentTimeMillis()}"
+                                            val savedUri = viewModel.mediaRepo.saveBitmapToGallery(bmp, name, "Pictures/Lumina Motion")
+                                            if (savedUri != null) {
+                                                viewModel.recordCreation(
+                                                    outputUri = savedUri,
+                                                    displayName = name,
+                                                    mimeType = "image/jpeg",
+                                                    creationType = CreationType.EXTRACTED_FRAME,
+                                                    sourceMediaIds = listOf(currentItem.id),
+                                                    outputPath = "Pictures/Lumina Motion"
+                                                )
+                                            }
                                             viewModel.refreshLibrary()
                                             viewModel.showBanner("Saved frame #${idx + 1} as still photo.")
                                         }
@@ -614,9 +654,20 @@ fun MediaViewerScreen(
                         onClick = {
                             scope.launch {
                                 val bytes = extractedMotionFile?.readBytes() ?: return@launch
-                                viewModel.mediaRepo.saveBytesToGallery(bytes, "Motion_${System.currentTimeMillis()}.mp4", "video/mp4", "Movies/Lumina Motion", isVideo = true)
+                                val name = "Motion_${System.currentTimeMillis()}.mp4"
+                                val savedUri = viewModel.mediaRepo.saveBytesToGallery(bytes, name, "video/mp4", "Movies/Lumina Motion", isVideo = true)
+                                if (savedUri != null) {
+                                    viewModel.recordCreation(
+                                        outputUri = savedUri,
+                                        displayName = name,
+                                        mimeType = "video/mp4",
+                                        creationType = CreationType.MOVIE,
+                                        sourceMediaIds = listOf(currentItem.id),
+                                        outputPath = "Movies/Lumina Motion"
+                                    )
+                                }
                                 viewModel.refreshLibrary()
-                                viewModel.showBanner("Exported motion video to Movies/Lumina Motion.")
+                                viewModel.showBanner("Exported motion video to Creations and Movies/Lumina Motion.")
                                 showMotionToolsSheet = false
                             }
                         },
@@ -627,9 +678,20 @@ fun MediaViewerScreen(
                         onClick = {
                             scope.launch {
                                 val gif = GifEncoder.encode(frames, delayMs = 200, maxDim = 420)
-                                viewModel.mediaRepo.saveBytesToGallery(gif, "Motion_${System.currentTimeMillis()}.gif", "image/gif", "Pictures/Lumina GIFs")
+                                val name = "Motion_${System.currentTimeMillis()}.gif"
+                                val savedUri = viewModel.mediaRepo.saveBytesToGallery(gif, name, "image/gif", "Pictures/Lumina GIFs")
+                                if (savedUri != null) {
+                                    viewModel.recordCreation(
+                                        outputUri = savedUri,
+                                        displayName = name,
+                                        mimeType = "image/gif",
+                                        creationType = CreationType.GIF,
+                                        sourceMediaIds = listOf(currentItem.id),
+                                        outputPath = "Pictures/Lumina GIFs"
+                                    )
+                                }
                                 viewModel.refreshLibrary()
-                                viewModel.showBanner("Exported Motion Photo as animated GIF.")
+                                viewModel.showBanner("Exported Motion Photo as GIF and added to Creations.")
                                 showMotionToolsSheet = false
                             }
                         },
@@ -798,6 +860,56 @@ fun MediaViewerScreen(
                             placeInput = ""
                         }
                     ) { Text("Clear Location") }
+                }
+                Spacer(Modifier.height(20.dp))
+            }
+        }
+    }
+
+    // Add to Album Sheet
+    if (showAddToAlbumSheet) {
+        var newAlbumName by remember { mutableStateOf("") }
+        ModalBottomSheet(onDismissRequest = { showAddToAlbumSheet = false }) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+            ) {
+                Text("Add to album", style = MaterialTheme.typography.titleLarge)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newAlbumName,
+                        onValueChange = { newAlbumName = it },
+                        placeholder = { Text("New album name") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        enabled = newAlbumName.isNotBlank(),
+                        onClick = {
+                            viewModel.createVirtualAlbum(newAlbumName.trim())
+                            newAlbumName = ""
+                        }
+                    ) { Text("Create") }
+                }
+                if (virtualAlbums.isNotEmpty()) {
+                    HorizontalDivider()
+                    virtualAlbums.forEach { album ->
+                        ListItem(
+                            headlineContent = { Text(album.name) },
+                            leadingContent = { Icon(Icons.Outlined.PhotoAlbum, contentDescription = null) },
+                            modifier = Modifier.clickable {
+                                viewModel.addMediaToVirtualAlbum(album.id, setOf(currentItem.id))
+                                viewModel.showBanner("Added to ${album.name}.")
+                                showAddToAlbumSheet = false
+                            }
+                        )
+                    }
+                } else {
+                    Text(
+                        "Create a virtual album above to organize items without duplicating files.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 Spacer(Modifier.height(20.dp))
             }

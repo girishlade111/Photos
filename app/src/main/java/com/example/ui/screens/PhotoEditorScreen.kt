@@ -33,6 +33,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.example.data.model.CreationType
 import com.example.engine.*
 import com.example.ui.viewmodel.LuminaViewModel
 import kotlinx.coroutines.launch
@@ -87,7 +88,7 @@ fun PhotoEditorScreen(
 
     // Active Markup / Privacy / Retouch brush state
     var activeBrushTool by remember { mutableStateOf(MarkupTool.PEN) }
-    var brushColorInt by remember { mutableIntStateOf(AndroidColor.parseColor("#F5B759")) }
+    var brushColorInt by remember { mutableIntStateOf(AndroidColor.parseColor("#4DA6FF")) }
     var brushWidthNorm by remember { mutableFloatStateOf(0.025f) }
     var canvasSize by remember { mutableStateOf(IntSize(1, 1)) }
     val livePoints = remember { mutableStateListOf<NormalizedPoint>() }
@@ -137,11 +138,11 @@ fun PhotoEditorScreen(
     val isDrawingTab = activeTab in setOf(EditorTab.MARKUP, EditorTab.PRIVACY, EditorTab.RETOUCH)
 
     Scaffold(
-        containerColor = Color(0xFF0A0C10),
+        containerColor = Color(0xFF0E0F12),
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF10131B), titleContentColor = Color.White),
-                title = { Text("Photo Studio", style = MaterialTheme.typography.titleMedium) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF14151A), titleContentColor = Color.White),
+                title = { Text("Edit Photo", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("photo_editor_back")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Close editor", tint = Color.White)
@@ -179,13 +180,13 @@ fun PhotoEditorScreen(
                         Icon(
                             Icons.Filled.Compare,
                             contentDescription = "Compare original",
-                            tint = if (showOriginalCompare) Color(0xFFF5B759) else Color.White
+                            tint = if (showOriginalCompare) MaterialTheme.colorScheme.primary else Color.White
                         )
                     }
                     Button(
                         onClick = { showExportSheet = true },
                         modifier = Modifier.padding(end = 6.dp).testTag("photo_editor_export_btn")
-                    ) { Text("Export") }
+                    ) { Text("Save copy") }
                 }
             )
         }
@@ -195,14 +196,13 @@ fun PhotoEditorScreen(
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            // Motion Photo preservation disclosure banner
             if (item.isMotionPhoto) {
-                Surface(color = Color(0xFF3A270D), modifier = Modifier.fillMaxWidth()) {
+                Surface(color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        "Motion Photo: Exporting a flattened still copy preserves the original Motion Photo separately.",
+                        "Saves a still copy. Your original Motion Photo stays intact.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFFFDEA8),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
                     )
                 }
             }
@@ -217,7 +217,7 @@ fun PhotoEditorScreen(
             ) {
                 val displayBmp = if (showOriginalCompare) sourcePreviewBmp else (renderedPreviewBmp ?: sourcePreviewBmp)
                 if (displayBmp == null || displayBmp.isRecycled) {
-                    CircularProgressIndicator(color = Color(0xFFF5B759))
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                 } else {
                     Image(
                         bitmap = displayBmp.asImageBitmap(),
@@ -268,7 +268,7 @@ fun PhotoEditorScreen(
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.align(Alignment.TopCenter).padding(top = 8.dp)
                     ) {
-                        Text("ORIGINAL", style = MaterialTheme.typography.labelMedium, color = Color(0xFFF5B759), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                        Text("Original", style = MaterialTheme.typography.labelMedium, color = Color.White, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                     }
                 }
                 if (isDrawingTab) {
@@ -278,7 +278,7 @@ fun PhotoEditorScreen(
                         modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
                     ) {
                         Text(
-                            "Draw directly on photo (${activeBrushTool.label})",
+                            "Draw on photo (${activeBrushTool.label})",
                             style = MaterialTheme.typography.labelSmall,
                             color = Color.White,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -289,7 +289,7 @@ fun PhotoEditorScreen(
 
             // Contextual Adjustment Controls Panel
             Surface(
-                color = Color(0xFF141822),
+                color = Color(0xFF181A1F),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp)) {
@@ -552,7 +552,7 @@ fun PhotoEditorScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF0E1118))
+                    .background(Color(0xFF121318))
                     .navigationBarsPadding()
             ) {
                 items(EditorTab.entries) { tab ->
@@ -561,7 +561,7 @@ fun PhotoEditorScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (selected) Color(0xFF3A270D) else Color.Transparent)
+                            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                             .clickable { activeTab = tab }
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                             .testTag("editor_tab_${tab.name.lowercase()}")
@@ -569,14 +569,14 @@ fun PhotoEditorScreen(
                         Icon(
                             tab.icon,
                             contentDescription = tab.label,
-                            tint = if (selected) Color(0xFFF5B759) else Color.LightGray,
+                            tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else Color.LightGray,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.height(3.dp))
                         Text(
                             tab.label,
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (selected) Color(0xFFF5B759) else Color.LightGray
+                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else Color.LightGray
                         )
                     }
                 }
@@ -649,12 +649,13 @@ fun PhotoEditorScreen(
                         isExporting = true
                         scope.launch {
                             val fullSrc = PhotoEditorEngine.loadBitmapForEditor(context, item.uri, maxExportDim)
+                            val outName = "Lumina_Edit_${System.currentTimeMillis()}"
                             val savedUri = if (fullSrc != null) {
                                 val outBmp = PhotoEditorEngine.renderEditedBitmap(fullSrc, state)
                                 fullSrc.recycle()
                                 val u = viewModel.mediaRepo.saveBitmapToGallery(
                                     bitmap = outBmp,
-                                    displayName = "Lumina_Edit_${System.currentTimeMillis()}",
+                                    displayName = outName,
                                     relativeFolder = prefs.editorSaveFolder,
                                     format = format,
                                     quality = quality.toInt()
@@ -662,10 +663,25 @@ fun PhotoEditorScreen(
                                 outBmp.recycle()
                                 u
                             } else null
+                            if (savedUri != null) {
+                                val mime = when (format) {
+                                    "PNG" -> "image/png"
+                                    "WEBP" -> "image/webp"
+                                    else -> "image/jpeg"
+                                }
+                                viewModel.recordCreation(
+                                    outputUri = savedUri,
+                                    displayName = outName,
+                                    mimeType = mime,
+                                    creationType = CreationType.EDITED_PHOTO,
+                                    sourceMediaIds = listOf(item.id),
+                                    outputPath = prefs.editorSaveFolder
+                                )
+                            }
                             isExporting = false
                             showExportSheet = false
                             viewModel.refreshLibrary()
-                            viewModel.showBanner(if (savedUri != null) "Saved full-resolution edit to ${prefs.editorSaveFolder}." else "Export failed.")
+                            viewModel.showBanner(if (savedUri != null) "Saved copy to ${prefs.editorSaveFolder} and Creations." else "Export failed.")
                             if (savedUri != null) onBack()
                         }
                     },
@@ -690,7 +706,7 @@ private fun EditorSlider(
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             Text(label, style = MaterialTheme.typography.labelMedium, color = Color.White)
-            Text("%.2f".format(value), style = MaterialTheme.typography.labelSmall, color = Color(0xFFF5B759))
+            Text("%.2f".format(value), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
         }
         Slider(value = value, onValueChange = onChange, valueRange = range)
     }
@@ -701,10 +717,10 @@ private fun ColorPaletteRow(selectedColor: Int, onSelect: (Int) -> Unit) {
     val palette = listOf(
         AndroidColor.WHITE,
         AndroidColor.BLACK,
-        AndroidColor.parseColor("#F5B759"),
+        AndroidColor.parseColor("#4DA6FF"),
         AndroidColor.parseColor("#E56B5B"),
         AndroidColor.parseColor("#2CC2B8"),
-        AndroidColor.parseColor("#4DA6FF"),
+        AndroidColor.parseColor("#F5B759"),
         AndroidColor.parseColor("#6EE7B7"),
         AndroidColor.parseColor("#C084FC")
     )
@@ -715,7 +731,7 @@ private fun ColorPaletteRow(selectedColor: Int, onSelect: (Int) -> Unit) {
                     .size(28.dp)
                     .clip(CircleShape)
                     .background(Color(c))
-                    .then(if (selectedColor == c) Modifier.border(2.5.dp, Color(0xFFF5B759), CircleShape) else Modifier)
+                    .then(if (selectedColor == c) Modifier.border(2.5.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
                     .clickable { onSelect(c) }
             )
         }

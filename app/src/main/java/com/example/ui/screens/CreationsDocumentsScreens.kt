@@ -33,7 +33,7 @@ import coil.compose.AsyncImage
 import com.example.data.model.CreationType
 import com.example.data.model.DocumentCategory
 import com.example.data.model.MediaItem
-import com.example.engine.CreationEngine
+import com.example.engine.CreateStudioEngine
 import com.example.ui.components.EmptyGalleryState
 import com.example.ui.components.MediaGridTile
 import com.example.ui.viewmodel.LuminaViewModel
@@ -226,11 +226,11 @@ fun DocumentsScreen(
                         if (catItems.isNotEmpty()) {
                             IconButton(onClick = {
                                 scope.launch {
-                                    val uris = catItems.take(10).map { it.uri }
-                                    val saved = CreationEngine.createPdfDocument(
+                                    val batch = catItems.take(10)
+                                    val saved = CreateStudioEngine.createDocumentPdf(
                                         context,
-                                        uris,
-                                        "Lumina_${selectedCategory!!.id}_${System.currentTimeMillis()}.pdf"
+                                        viewModel.mediaRepo,
+                                        batch
                                     )
                                     if (saved != null) {
                                         viewModel.recordCreation(
@@ -238,9 +238,10 @@ fun DocumentsScreen(
                                             displayName = "Lumina_${selectedCategory!!.id}.pdf",
                                             mimeType = "application/pdf",
                                             creationType = CreationType.PDF,
-                                            sourceMediaIds = catItems.take(10).map { it.id }
+                                            sourceMediaIds = batch.map { it.id },
+                                            outputPath = "Downloads/Lumina PDFs"
                                         )
-                                        viewModel.showBanner("Exported ${uris.size} page(s) to PDF.")
+                                        viewModel.showBanner("Exported ${batch.size} page(s) to PDF.")
                                     } else {
                                         viewModel.showBanner("Could not export PDF.")
                                     }

@@ -44,7 +44,7 @@ enum class CreateToolType(val title: String, val subtitle: String, val icon: Ima
     CONTACT_SHEET("Contact Sheet", "Create a thumbnail proof sheet", Icons.Outlined.GridOn, 2, true),
     BATCH_TOOLKIT("Batch Resize & Convert", "Resize, compress, or watermark multiple photos", Icons.Outlined.AutoFixHigh, 1, true),
     PHOTO_EDIT_LAUNCH("Photo Editor", "Adjust light, color, filters, markup & blur", Icons.Outlined.Tune, 1, true),
-    VIDEO_EDIT_LAUNCH("Video Editor", "Trim, split, speed, filters & export MP4", Icons.Outlined.MovieEdit, 1, false)
+    VIDEO_EDIT_LAUNCH("Video Editor", "Trim, split, speed, filters & export MP4", Icons.Outlined.VideoSettings, 1, false)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

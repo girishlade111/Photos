@@ -24,6 +24,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem as Media3Item
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
+import com.example.data.model.CreationType
 import com.example.engine.*
 import com.example.ui.viewmodel.LuminaViewModel
 import com.example.ui.viewmodel.formatDuration
@@ -112,11 +113,11 @@ fun VideoEditorScreen(
     }
 
     Scaffold(
-        containerColor = Color(0xFF0A0C10),
+        containerColor = Color(0xFF0E0F12),
         topBar = {
             TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF10131B), titleContentColor = Color.White),
-                title = { Text("Video Studio", style = MaterialTheme.typography.titleMedium) },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color(0xFF14151A), titleContentColor = Color.White),
+                title = { Text("Edit Video", style = MaterialTheme.typography.titleMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.testTag("video_editor_back")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
@@ -126,7 +127,7 @@ fun VideoEditorScreen(
                     Button(
                         onClick = { showExportSheet = true },
                         modifier = Modifier.padding(end = 8.dp).testTag("video_editor_export_btn")
-                    ) { Text("Export MP4") }
+                    ) { Text("Save copy") }
                 }
             )
         }
@@ -153,7 +154,7 @@ fun VideoEditorScreen(
             }
 
             // Interactive Multi-Clip Timeline Strip
-            Surface(color = Color(0xFF131722), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = Color(0xFF15171C), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -168,31 +169,31 @@ fun VideoEditorScreen(
                         TextButton(onClick = { showAddClipDialog = true }) {
                             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text("Add Clip")
+                            Text("Add clip")
                         }
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         itemsIndexed(project.clips) { idx, clip ->
                             val sel = idx == selectedClipIndex
                             Surface(
-                                color = if (sel) Color(0xFF3A270D) else Color(0xFF1E2330),
+                                color = if (sel) MaterialTheme.colorScheme.primaryContainer else Color(0xFF202229),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier
                                     .width(138.dp)
-                                    .then(if (sel) Modifier.border(1.5.dp, Color(0xFFF5B759), RoundedCornerShape(10.dp)) else Modifier)
+                                    .then(if (sel) Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp)) else Modifier)
                                     .clickable { selectedClipIndex = idx }
                             ) {
                                 Column(modifier = Modifier.padding(8.dp)) {
                                     Text(
                                         "Clip ${idx + 1}: ${clip.displayName}",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color.White,
+                                        color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else Color.White,
                                         maxLines = 1
                                     )
                                     Text(
                                         "${formatDuration(clip.trimStartMs)}–${formatDuration(clip.trimEndMs)} (${clip.speed}x)",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFF5B759)
+                                        color = if (sel) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f) else MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
@@ -202,7 +203,7 @@ fun VideoEditorScreen(
             }
 
             // Contextual Tool Controls Panel
-            Surface(color = Color(0xFF181D2A), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = Color(0xFF1A1C22), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     when (activeTab) {
                         VideoTab.TIMELINE -> {
@@ -327,25 +328,46 @@ fun VideoEditorScreen(
                                         val pos = player.currentPosition.coerceAtLeast(0L)
                                         val bmp = activeClip?.let { VideoEditorEngine.extractFrame(context, it.uri, pos) }
                                         if (bmp != null) {
-                                            viewModel.mediaRepo.saveBitmapToGallery(bmp, "VideoFrame_${System.currentTimeMillis()}", "Pictures/Lumina Frames")
+                                            val name = "VideoFrame_${System.currentTimeMillis()}"
+                                            val savedUri = viewModel.mediaRepo.saveBitmapToGallery(bmp, name, "Pictures/Lumina Frames")
                                             bmp.recycle()
+                                            if (savedUri != null) {
+                                                viewModel.recordCreation(
+                                                    outputUri = savedUri,
+                                                    displayName = name,
+                                                    mimeType = "image/jpeg",
+                                                    creationType = CreationType.EXTRACTED_FRAME,
+                                                    sourceMediaIds = listOf(sourceItem.id),
+                                                    outputPath = "Pictures/Lumina Frames"
+                                                )
+                                            }
                                             viewModel.refreshLibrary()
-                                            viewModel.showBanner("Saved current frame to Pictures/Lumina Frames.")
+                                            viewModel.showBanner("Frame saved to Creations and Pictures/Lumina Frames.")
                                         }
                                     }
-                                }) { Text("Save Current Frame") }
+                                }) { Text("Save frame") }
                                 OutlinedButton(onClick = {
                                     scope.launch {
                                         activeClip?.let { clip ->
-                                            viewModel.showBanner("Encoding GIF locally...")
+                                            viewModel.showBanner("Creating GIF...")
                                             val uri = VideoEditorEngine.exportVideoRangeToGif(
                                                 context, viewModel.mediaRepo, clip.uri, clip.trimStartMs, clip.trimEndMs
                                             )
+                                            if (uri != null) {
+                                                viewModel.recordCreation(
+                                                    outputUri = uri,
+                                                    displayName = "Clip_GIF_${System.currentTimeMillis()}",
+                                                    mimeType = "image/gif",
+                                                    creationType = CreationType.GIF,
+                                                    sourceMediaIds = listOf(sourceItem.id),
+                                                    outputPath = "Pictures/Lumina GIFs"
+                                                )
+                                            }
                                             viewModel.refreshLibrary()
-                                            viewModel.showBanner(if (uri != null) "Saved animated GIF to Pictures/Lumina GIFs." else "GIF export failed.")
+                                            viewModel.showBanner(if (uri != null) "Animated GIF saved and added to Creations." else "GIF export failed.")
                                         }
                                     }
-                                }) { Text("Export as GIF") }
+                                }) { Text("Export GIF") }
                             }
                         }
                     }
@@ -358,7 +380,7 @@ fun VideoEditorScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF0E1118))
+                    .background(Color(0xFF121318))
                     .navigationBarsPadding()
             ) {
                 items(VideoTab.entries.size) { i ->
@@ -447,21 +469,32 @@ fun VideoEditorScreen(
                                     exportStatus = exportStatus.copy(progressPercent = pct)
                                 }
                                 if (res.isSuccess) {
-                                    exportStatus = VideoExportStatus(isExporting = false, progressPercent = 100, outputUri = res.getOrNull())
+                                    val outUri = res.getOrNull()
+                                    if (outUri != null) {
+                                        viewModel.recordCreation(
+                                            outputUri = outUri,
+                                            displayName = "Edited_${sourceItem.displayName}",
+                                            mimeType = "video/mp4",
+                                            creationType = CreationType.EDITED_VIDEO,
+                                            sourceMediaIds = listOf(sourceItem.id),
+                                            outputPath = "Movies/Lumina Edited"
+                                        )
+                                    }
+                                    exportStatus = VideoExportStatus(isExporting = false, progressPercent = 100, outputUri = outUri)
                                     showExportSheet = false
                                     viewModel.refreshLibrary()
-                                    viewModel.showBanner("Video exported to Movies/Lumina Edited.")
+                                    viewModel.showBanner("Edited video saved to Creations and Movies/Lumina Edited.")
                                     onBack()
                                 } else {
                                     exportStatus = VideoExportStatus(
                                         isExporting = false,
-                                        errorMessage = "Export failed: ${res.exceptionOrNull()?.localizedMessage ?: "Unsupported codec/effect"}"
+                                        errorMessage = "Export failed: ${res.exceptionOrNull()?.localizedMessage ?: "Unsupported format"}"
                                     )
                                 }
                             }
                         },
                         modifier = Modifier.fillMaxWidth().testTag("confirm_video_export_btn")
-                    ) { Text("Start Local Export (${project.exportResolution.label})") }
+                    ) { Text("Save edited copy (${project.exportResolution.label})") }
                 }
                 Spacer(Modifier.height(16.dp))
             }
