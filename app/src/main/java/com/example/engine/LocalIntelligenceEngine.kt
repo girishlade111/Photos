@@ -41,11 +41,25 @@ import kotlin.coroutines.resume
 import kotlin.math.abs
 import kotlin.math.sqrt
 
+enum class IntelligenceModuleState {
+    NOT_INITIALIZED,
+    READY,
+    PROCESSING,
+    PAUSED,
+    UNSUPPORTED,
+    FAILED,
+    DISABLED
+}
+
 data class IndexingProgress(
     val isRunning: Boolean = false,
     val processed: Int = 0,
     val total: Int = 0,
-    val statusText: String = "Idle"
+    val statusText: String = "Idle",
+    val faceModuleState: IntelligenceModuleState = IntelligenceModuleState.NOT_INITIALIZED,
+    val labelerModuleState: IntelligenceModuleState = IntelligenceModuleState.NOT_INITIALIZED,
+    val ocrModuleState: IntelligenceModuleState = IntelligenceModuleState.NOT_INITIALIZED,
+    val barcodeModuleState: IntelligenceModuleState = IntelligenceModuleState.NOT_INITIALIZED
 )
 
 data class SmartCategorySpec(val id: String, val name: String, val group: String)
@@ -168,33 +182,68 @@ class LocalIntelligenceEngine(
             return@withContext
         }
 
-        _progress.value = IndexingProgress(true, 0, toProcess.size, "Indexing locally...")
-
         val faceDetector = if (prefs.enableFaceGrouping) {
-            FaceDetection.getClient(
-                FaceDetectorOptions.Builder()
-                    .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
-                    .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
-                    .build()
-            )
+            runCatching {
+                FaceDetection.getClient(
+                    FaceDetectorOptions.Builder()
+                        .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+                        .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
+                        .build()
+                )
+            }.getOrNull()
         } else null
 
         val imageLabeler = if (prefs.enableSmartCategories || prefs.enablePetGrouping) {
-            ImageLabeling.getClient(
-                ImageLabelerOptions.Builder().setConfidenceThreshold(0.72f).build()
-            )
+            runCatching {
+                ImageLabeling.getClient(
+                    ImageLabelerOptions.Builder().setConfidenceThreshold(0.72f).build()
+                )
+            }.getOrNull()
         } else null
 
         val textRecognizer = if (prefs.enableOcr) {
-            TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+            runCatching { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }.getOrNull()
         } else null
 
-        val barcodeScanner = BarcodeScanning.getClient()
+        val barcodeScanner = runCatching { BarcodeScanning.getClient() }.getOrNull()
+
+        val faceState = when {
+            !prefs.enableFaceGrouping -> IntelligenceModuleState.DISABLED
+            faceDetector != null -> IntelligenceModuleState.PROCESSING
+            else -> IntelligenceModuleState.UNSUPPORTED
+        }
+        val labelerState = when {
+            !(prefs.enableSmartCategories || prefs.enablePetGrouping) -> IntelligenceModuleState.DISABLED
+            imageLabeler != null -> IntelligenceModuleState.PROCESSING
+            else -> IntelligenceModuleState.UNSUPPORTED
+        }
+        val ocrState = when {
+            !prefs.enableOcr -> IntelligenceModuleState.DISABLED
+            textRecognizer != null -> IntelligenceModuleState.PROCESSING
+            else -> IntelligenceModuleState.UNSUPPORTED
+        }
+        val barcodeState = if (barcodeScanner != null) IntelligenceModuleState.PROCESSING else IntelligenceModuleState.UNSUPPORTED
+
+        _progress.value = IndexingProgress(
+            isRunning = true,
+            processed = 0,
+            total = toProcess.size,
+            statusText = "Indexing locally...",
+            faceModuleState = faceState,
+            labelerModuleState = labelerState,
+            ocrModuleState = ocrState,
+            barcodeModuleState = barcodeState
+        )
 
         try {
             toProcess.forEachIndexed { idx, item ->
                 yield()
-                _progress.value = IndexingProgress(true, idx + 1, toProcess.size, "Analyzing ${item.displayName}")
+                _progress.value = _progress.value.copy(
+                    isRunning = true,
+                    processed = idx + 1,
+                    total = toProcess.size,
+                    statusText = "Analyzing ${item.displayName}"
+                )
 
                 val current = dao.getMetadataOverride(item.id) ?: MediaMetadataOverrideEntity(mediaId = item.id)
 
@@ -266,8 +315,10 @@ class LocalIntelligenceEngine(
                                         SmartCategoryMediaCrossRef(categoryId = catId, mediaId = item.id, confidence = 0.8f)
                                     )
                                 }
-                                if (prefs.enablePetGrouping && detectedPetType != null) {
-                                    assignToPetGroup(dao, item.id, detectedPetType!!, sampleBmp)
+                                if (prefs.enablePetGrouping) {
+                                    detectedPetType?.let { petType ->
+                                        assignToPetGroup(dao, item.id, petType, sampleBmp)
+                                    }
                                 }
                             }
 
@@ -307,11 +358,13 @@ class LocalIntelligenceEngine(
                             }
 
                             // Offline QR & Barcode Detection
-                            val barcodes = runCatching { barcodeScanner.process(inputImage).awaitTask() }.getOrNull().orEmpty()
-                            if (barcodes.isNotEmpty()) {
-                                qrCodes = barcodes.mapNotNull { it.rawValue }.distinct().joinToString(" | ").take(1000)
-                                if (qrCodes.isNotBlank()) {
-                                    dao.insertSmartCategoryRef(SmartCategoryMediaCrossRef("qr_codes", item.id, 0.99f))
+                            if (barcodeScanner != null) {
+                                val barcodes = runCatching { barcodeScanner.process(inputImage).awaitTask() }.getOrNull().orEmpty()
+                                if (barcodes.isNotEmpty()) {
+                                    qrCodes = barcodes.mapNotNull { it.rawValue }.distinct().joinToString(" | ").take(1000)
+                                    if (qrCodes.isNotBlank()) {
+                                        dao.insertSmartCategoryRef(SmartCategoryMediaCrossRef("qr_codes", item.id, 0.99f))
+                                    }
                                 }
                             }
 
@@ -352,30 +405,41 @@ class LocalIntelligenceEngine(
                     )
                 )
             }
-            _progress.value = IndexingProgress(false, toProcess.size, toProcess.size, "Indexed ${toProcess.size} items locally")
+            _progress.value = _progress.value.copy(
+                isRunning = false,
+                processed = toProcess.size,
+                total = toProcess.size,
+                statusText = "Indexed ${toProcess.size} items locally",
+                faceModuleState = if (faceState == IntelligenceModuleState.PROCESSING) IntelligenceModuleState.READY else faceState,
+                labelerModuleState = if (labelerState == IntelligenceModuleState.PROCESSING) IntelligenceModuleState.READY else labelerState,
+                ocrModuleState = if (ocrState == IntelligenceModuleState.PROCESSING) IntelligenceModuleState.READY else ocrState,
+                barcodeModuleState = if (barcodeState == IntelligenceModuleState.PROCESSING) IntelligenceModuleState.READY else barcodeState
+            )
         } finally {
             runCatching { faceDetector?.close() }
             runCatching { imageLabeler?.close() }
             runCatching { textRecognizer?.close() }
-            runCatching { barcodeScanner.close() }
+            runCatching { barcodeScanner?.close() }
         }
     }
 
     suspend fun scanSingleImageOcrAndQr(uri: Uri): Pair<String, List<String>> = withContext(Dispatchers.Default) {
         val bmp = decodeBoundedBitmap(uri, 1024) ?: return@withContext "" to emptyList()
-        val textRec = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-        val barcodeRec = BarcodeScanning.getClient()
+        val textRec = runCatching { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }.getOrNull()
+        val barcodeRec = runCatching { BarcodeScanning.getClient() }.getOrNull()
         try {
             val img = InputImage.fromBitmap(bmp, 0)
-            val txt = runCatching { textRec.process(img).awaitTask() }.getOrNull()?.text?.trim() ?: ""
-            val codes = runCatching { barcodeRec.process(img).awaitTask() }.getOrNull().orEmpty()
-                .mapNotNull { it.rawValue }
-                .distinct()
+            val txt = textRec?.let { rec -> runCatching { rec.process(img).awaitTask() }.getOrNull()?.text?.trim() } ?: ""
+            val codes = barcodeRec?.let { rec ->
+                runCatching { rec.process(img).awaitTask() }.getOrNull().orEmpty()
+                    .mapNotNull { it.rawValue }
+                    .distinct()
+            }.orEmpty()
             txt to codes
         } finally {
             bmp.recycle()
-            runCatching { textRec.close() }
-            runCatching { barcodeRec.close() }
+            runCatching { textRec?.close() }
+            runCatching { barcodeRec?.close() }
         }
     }
 

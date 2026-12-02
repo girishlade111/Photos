@@ -78,10 +78,10 @@ fun BackupCenterScreen(
                 }
             }
 
-            if (backupStatus != null) {
+            backupStatus?.let { statusMsg ->
                 item {
                     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
-                        Text(backupStatus!!, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
+                        Text(statusMsg, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
                     }
                 }
             }
@@ -185,7 +185,10 @@ fun BackupCenterScreen(
                         if (availability.googlePhotosInstalled && !prefs.offlineMode) {
                             OutlinedButton(onClick = {
                                 val launch = context.packageManager.getLaunchIntentForPackage("com.google.android.apps.photos")
-                                if (launch != null) context.startActivity(launch)
+                                if (launch != null) {
+                                    runCatching { context.startActivity(launch) }
+                                        .onFailure { viewModel.showBanner("Unable to launch Google Photos.") }
+                                }
                             }) { Text("Open Google Photos App") }
                         }
                     }

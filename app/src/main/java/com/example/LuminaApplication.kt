@@ -19,30 +19,16 @@ import com.example.engine.PrivateVaultEngine
 
 class LuminaApplication : Application(), ImageLoaderFactory {
 
-    lateinit var database: LuminaDatabase
-        private set
-    lateinit var preferences: UserPreferencesRepository
-        private set
-    lateinit var mediaRepository: MediaStoreRepository
-        private set
-    lateinit var motionPhotoEngine: MotionPhotoEngine
-        private set
-    lateinit var intelligenceEngine: LocalIntelligenceEngine
-        private set
-    lateinit var privateVaultEngine: PrivateVaultEngine
-        private set
-    lateinit var externalIntegrationEngine: ExternalIntegrationEngine
-        private set
+    val database: LuminaDatabase by lazy { LuminaDatabase.getInstance(this) }
+    val preferences: UserPreferencesRepository by lazy { UserPreferencesRepository(this) }
+    val motionPhotoEngine: MotionPhotoEngine by lazy { MotionPhotoEngine(this) }
+    val mediaRepository: MediaStoreRepository by lazy { MediaStoreRepository(this, motionPhotoEngine) }
+    val intelligenceEngine: LocalIntelligenceEngine by lazy { LocalIntelligenceEngine(this, database, motionPhotoEngine) }
+    val privateVaultEngine: PrivateVaultEngine by lazy { PrivateVaultEngine(this, database) }
+    val externalIntegrationEngine: ExternalIntegrationEngine by lazy { ExternalIntegrationEngine(this, database, preferences) }
 
     override fun onCreate() {
         super.onCreate()
-        database = LuminaDatabase.getInstance(this)
-        preferences = UserPreferencesRepository(this)
-        motionPhotoEngine = MotionPhotoEngine(this)
-        mediaRepository = MediaStoreRepository(this, motionPhotoEngine)
-        intelligenceEngine = LocalIntelligenceEngine(this, database, motionPhotoEngine)
-        privateVaultEngine = PrivateVaultEngine(this, database)
-        externalIntegrationEngine = ExternalIntegrationEngine(this, database, preferences)
     }
 
     override fun newImageLoader(): ImageLoader {

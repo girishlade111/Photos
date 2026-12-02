@@ -112,16 +112,15 @@ fun PhotoEditorScreen(
     // Re-render live preview off main thread whenever state updates
     LaunchedEffect(sourcePreviewBmp, state) {
         val src = sourcePreviewBmp ?: return@LaunchedEffect
+        if (src.isRecycled) return@LaunchedEffect
         val rendered = PhotoEditorEngine.renderEditedBitmap(src, state)
-        val prev = renderedPreviewBmp
         renderedPreviewBmp = rendered
-        if (prev != null && prev !== src) runCatching { prev.recycle() }
     }
 
     DisposableEffect(Unit) {
         onDispose {
-            runCatching { sourcePreviewBmp?.recycle() }
-            runCatching { renderedPreviewBmp?.recycle() }
+            sourcePreviewBmp = null
+            renderedPreviewBmp = null
         }
     }
 
@@ -217,7 +216,7 @@ fun PhotoEditorScreen(
                     .padding(10.dp)
             ) {
                 val displayBmp = if (showOriginalCompare) sourcePreviewBmp else (renderedPreviewBmp ?: sourcePreviewBmp)
-                if (displayBmp == null) {
+                if (displayBmp == null || displayBmp.isRecycled) {
                     CircularProgressIndicator(color = Color(0xFFF5B759))
                 } else {
                     Image(

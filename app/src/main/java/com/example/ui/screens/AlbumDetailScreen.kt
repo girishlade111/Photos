@@ -32,6 +32,7 @@ fun AlbumDetailScreen(
     onRequestTrash: (List<MediaItem>) -> Unit
 ) {
     val allMedia by viewModel.allMedia.collectAsState()
+    val visibleMedia by viewModel.visibleMedia.collectAsState()
     val prefs by viewModel.preferences.collectAsState()
     val folderConfigs by viewModel.folderConfigs.collectAsState()
     val virtualAlbums by viewModel.virtualAlbums.collectAsState()
@@ -39,7 +40,7 @@ fun AlbumDetailScreen(
     val personRefs by viewModel.personMediaRefs.collectAsState()
     val catRefs by viewModel.smartCategoryRefs.collectAsState()
 
-    val items = remember(albumId, allMedia, virtualAlbums, memberships, personRefs, catRefs) {
+    val items = remember(albumId, allMedia, visibleMedia, virtualAlbums, memberships, personRefs, catRefs) {
         viewModel.resolveAlbumMedia(albumId)
     }
 
@@ -215,6 +216,7 @@ fun SlideshowOverlay(
     items: List<MediaItem>,
     onClose: () -> Unit
 ) {
+    androidx.activity.compose.BackHandler(onBack = onClose)
     var index by remember { mutableIntStateOf(0) }
     var isPlaying by remember { mutableStateOf(true) }
     var intervalSec by remember { mutableIntStateOf(3) }

@@ -105,10 +105,12 @@ class PrivateVaultEngine(
 
     fun verifyCredential(secret: String, expectedHashHex: String, saltHex: String): Boolean {
         if (expectedHashHex.isBlank() || saltHex.isBlank()) return false
-        val salt = saltHex.hexToBytes()
-        val computed = pbkdf2(secret, salt)
-        val expected = expectedHashHex.hexToBytes()
-        return MessageDigest.isEqual(computed, expected)
+        return runCatching {
+            val salt = saltHex.hexToBytes()
+            val computed = pbkdf2(secret, salt)
+            val expected = expectedHashHex.hexToBytes()
+            MessageDigest.isEqual(computed, expected)
+        }.getOrDefault(false)
     }
 
     private fun pbkdf2(secret: String, salt: ByteArray): ByteArray {

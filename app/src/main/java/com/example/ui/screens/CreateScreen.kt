@@ -55,9 +55,10 @@ fun CreateScreen(
     val allMedia by viewModel.visibleMedia.collectAsState()
     var activeTool by remember { mutableStateOf<CreateToolType?>(null) }
 
-    if (activeTool != null) {
+    val currentTool = activeTool
+    if (currentTool != null) {
         CreateToolWorkspace(
-            tool = activeTool!!,
+            tool = currentTool,
             allMedia = allMedia,
             viewModel = viewModel,
             onBack = { activeTool = null },

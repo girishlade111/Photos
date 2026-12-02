@@ -292,7 +292,9 @@ fun MapAlbumScreen(
                 Button(
                     enabled = placeLabel.isNotBlank() && pickedItem != null,
                     onClick = {
-                        viewModel.updateMediaMetadata(pickedItem!!.id, placeLabel = placeLabel.trim())
+                        pickedItem?.let { item ->
+                            viewModel.updateMediaMetadata(item.id, placeLabel = placeLabel.trim())
+                        }
                         showUnknownLocationDialog = false
                     }
                 ) { Text("Save Label") }

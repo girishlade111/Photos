@@ -1,0 +1,1695 @@
+
+# ROLE
+
+Act as a Principal Android Software Engineer, Senior Android Debugging Specialist, Mobile Application Architect, Runtime Crash Investigation Engineer, Performance Optimization Engineer, Security Engineer, and Senior Mobile QA Engineer.
+
+You are responsible for repairing, stabilizing, auditing, testing, and delivering the existing Lumina Gallery Android application.
+
+# 1. CRITICAL PROBLEM DESCRIPTION
+
+Application Name: Lumina
+
+Application Type: Advanced Android Photo and Video Gallery
+
+Current Status: CRITICAL — APPLICATION CRASHES IMMEDIATELY ON LAUNCH
+
+The application has already been developed and installed on an Android device.
+
+However, when the user taps the Lumina application icon, the application crashes almost immediately without displaying a usable interface.
+
+Android displays the following system error:
+
+"Lumina keeps stopping"
+
+Available system actions:
+
+- App info
+- Close app
+
+The application is currently completely unusable.
+
+The exact root cause is unknown and must be identified using actual runtime evidence.
+
+Do not assume that the problem is related to a specific framework, dependency, permission, database, or initialization component until the crash has been investigated.
+
+# 2. PRIMARY OBJECTIVES
+
+Your responsibilities are to:
+
+1. Identify the exact root cause of the immediate startup crash.
+2. Fix all confirmed startup and runtime crashes.
+3. Audit the complete existing project.
+4. Identify and resolve existing bugs, errors, regressions, and incomplete implementations.
+5. Verify that all previously requested gallery features function correctly.
+6. Improve application initialization and startup reliability.
+7. Resolve compatibility problems across supported Android versions.
+8. Improve memory, CPU, battery, and storage efficiency.
+9. Eliminate broken navigation, non-functional buttons, and unstable features.
+10. Generate a new, installable, genuinely working APK.
+11. Verify the newly generated APK through actual runtime testing.
+
+Do not stop after identifying a possible cause.
+
+Do not deliver only an investigation report or a list of recommendations.
+
+Perform the necessary source-code modifications and verify the results.
+
+# 3. EXISTING PROJECT PRESERVATION
+
+Work on the existing Lumina Gallery project.
+
+Before making any modifications:
+
+- Inspect the current project structure.
+- Identify the existing technology stack.
+- Identify the current architecture.
+- Identify the application package name.
+- Identify the application entry point.
+- Identify the current build configuration.
+- Identify the current application version.
+- Inspect the current Git status.
+- Inspect uncommitted changes.
+- Identify recently modified files.
+- Review existing documentation and feature requirements.
+- Create a safe recovery checkpoint without overwriting existing user changes.
+
+Do not:
+
+- Create an unrelated replacement application.
+- Rewrite the entire application unnecessarily.
+- Replace the existing technology stack without evidence that it is necessary.
+- Remove functioning features to simplify debugging.
+- Delete existing user data.
+- Delete original photos or videos.
+- Remove existing application branding.
+- Reset the repository destructively.
+- Overwrite unrelated user changes.
+- Expose signing credentials, API credentials, or private information.
+
+Preserve the original Lumina application identity, visual design, navigation structure, and feature requirements.
+
+# 4. PHASE 0 — CRASH REPRODUCTION AND EVIDENCE COLLECTION
+
+This is the highest-priority phase.
+
+Before attempting speculative fixes, reproduce the actual application crash.
+
+## 4.1 Inspect the development environment
+
+Identify:
+
+- Installed Android SDK versions.
+- Available build tools.
+- Existing project build system.
+- Existing runtime dependencies.
+- Available Android emulators.
+- Available connected physical Android devices.
+- Device Android versions.
+- Device processor architectures.
+- Device memory availability.
+- Existing installed application version.
+- Application package identifier.
+- Active development build variants.
+
+Use existing development resources whenever possible.
+
+Do not unnecessarily install additional emulators, SDK versions, tools, or large dependencies.
+
+## 4.2 Capture Android runtime logs
+
+Use available Android debugging tools to collect actual runtime crash information.
+
+Where Android Debug Bridge is available, use appropriate commands such as:
+
+    adb devices -l
+
+    adb shell dumpsys package <actual_package_name>
+
+    adb logcat -b crash -d -v threadtime
+
+    adb shell am force-stop <actual_package_name>
+
+    adb shell am start -W -n <actual_package_name>/<actual_launcher_activity>
+
+    adb logcat -d -v threadtime
+
+Resolve the actual application package and launcher activity from the existing project and installed application.
+
+Do not literally execute placeholder package or activity names.
+
+Capture existing logs before clearing or replacing any diagnostic buffers.
+
+Collect relevant information including:
+
+- FATAL EXCEPTION
+- AndroidRuntime errors
+- Exception type
+- Exception message
+- Complete stack trace
+- Caused by exception chain
+- Application process identifier
+- Native crash signals
+- Application process termination reason
+- Initialization errors
+- Database errors
+- Dependency loading failures
+- Permission-related exceptions
+- Resource loading errors
+- Native library loading errors
+- Out-of-memory errors
+- Activity launch errors
+
+Where supported, inspect historical application exit information using appropriate Android diagnostic mechanisms.
+
+If necessary, inspect native crash reports or tombstones through authorized debugging mechanisms.
+
+Do not collect or expose private media content, authentication secrets, or unrelated application logs.
+
+## 4.3 Reproduce systematically
+
+Attempt to reproduce the problem under relevant conditions:
+
+- Existing application installation.
+- Fresh application installation in an isolated test environment.
+- Application cold start.
+- Application warm start.
+- Application restart.
+- First launch before permissions are granted.
+- Launch after permissions are granted.
+- Launch after permissions are denied.
+- Launch without internet.
+- Launch with an empty media library.
+- Launch with accessible photos and videos.
+
+Do not clear application data or uninstall the user's existing application without explicit authorization.
+
+Use a separate test environment where destructive testing is necessary.
+
+## 4.4 Establish the root cause
+
+For every confirmed startup crash, identify:
+
+- Exception type.
+- Exception message.
+- Source file.
+- Source line.
+- Failing method or component.
+- Conditions that trigger the crash.
+- Dependency or initialization relationship.
+- Actual underlying cause.
+- Required corrective action.
+
+Differentiate the original root cause from secondary failures.
+
+Fix the underlying cause rather than hiding the visible exception.
+
+# 5. PHASE 1 — APPLICATION STARTUP AUDIT
+
+Perform a complete audit of the application's startup sequence.
+
+Trace the execution flow from Android launcher invocation until the first fully usable application screen appears.
+
+Inspect:
+
+- Application class initialization.
+- Launcher activity.
+- Splash screen.
+- Entry point.
+- Dependency initialization.
+- Dependency injection.
+- Navigation initialization.
+- Theme initialization.
+- Local preference loading.
+- Database initialization.
+- Media repository initialization.
+- Permission handling.
+- Background worker initialization.
+- Native library initialization.
+- Computer vision initialization.
+- Model loading.
+- Image processing initialization.
+- Video processing initialization.
+- Authentication initialization.
+- Cloud backup initialization.
+- External integration initialization.
+
+Identify operations that execute before the first screen becomes visible.
+
+## Mandatory startup architecture
+
+The application must follow a lightweight startup sequence:
+
+Step 1:
+Initialize only essential application components.
+
+Step 2:
+Render a functional application shell.
+
+Step 3:
+Determine whether onboarding or media permissions are required.
+
+Step 4:
+Display accessible media using lightweight queries.
+
+Step 5:
+Initialize optional modules only when required.
+
+Step 6:
+Schedule intelligent indexing and other expensive operations asynchronously.
+
+The application must not initialize every feature simultaneously during startup.
+
+The following components must not block initial application launch:
+
+- Face grouping.
+- Pet grouping.
+- Smart Categories.
+- OCR.
+- Semantic indexing.
+- Duplicate detection.
+- Memories generation.
+- Motion Photo analysis.
+- Full media library scanning.
+- Video editing engine.
+- Photo editing engine.
+- Map initialization.
+- Google Drive backup.
+- Google Photos integration.
+- Google Lens integration.
+- Private Locker initialization beyond essential security state.
+
+Use lazy initialization, asynchronous processing, and capability-based activation.
+
+If an optional module fails, the core gallery must remain functional.
+
+Do not allow an optional feature initialization failure to terminate the entire application.
+
+# 6. PHASE 2 — CRASH ROOT CAUSE INVESTIGATION CHECKLIST
+
+Systematically investigate the following potential failure categories.
+
+Treat them as investigation candidates, not confirmed causes.
+
+## 6.1 Runtime exceptions
+
+Investigate:
+
+- NullPointerException
+- IllegalStateException
+- IllegalArgumentException
+- SecurityException
+- ClassNotFoundException
+- NoClassDefFoundError
+- NoSuchMethodError
+- ExceptionInInitializerError
+- Resources.NotFoundException
+- InflateException
+- ActivityNotFoundException
+- IndexOutOfBoundsException
+- NumberFormatException
+- ConcurrentModificationException
+- FileNotFoundException
+- SQLiteException
+- OutOfMemoryError
+- UnsatisfiedLinkError
+- ArithmeticException
+
+Investigate native process crashes, including relevant fatal signals, where applicable.
+
+Do not implement blanket exception suppression as a substitute for correcting invalid application state.
+
+## 6.2 Android Manifest audit
+
+Inspect the final merged Android manifest.
+
+Verify:
+
+- Correct application class.
+- Correct launcher activity.
+- Correct package configuration.
+- Correct activity declarations.
+- Correct launcher intent filters.
+- Required exported component attributes.
+- Correct application theme.
+- Required media permissions.
+- Required feature declarations.
+- Correct provider authorities.
+- File provider configuration.
+- Service declarations.
+- Background worker configuration.
+- Broadcast receiver declarations.
+- Dependency-generated manifest entries.
+
+Detect manifest merge conflicts.
+
+Verify that application identifiers and component references match the compiled APK.
+
+Remove unnecessary permissions and invalid declarations.
+
+Do not make optional hardware capabilities mandatory installation requirements.
+
+## 6.3 Build configuration audit
+
+Inspect the existing build configuration and dependency management.
+
+Verify:
+
+- Build tool compatibility.
+- Existing framework compatibility.
+- Android SDK compatibility.
+- Minimum supported Android version.
+- Target Android version.
+- Compile configuration.
+- Debug build configuration.
+- Release build configuration.
+- Dependency version compatibility.
+- Resource processing.
+- Native library packaging.
+- Code generation.
+- Obfuscation and shrinking rules.
+- Signing configuration.
+- Application identifier consistency.
+
+Identify:
+
+- Missing dependencies.
+- Conflicting dependencies.
+- Incompatible dependency versions.
+- Duplicate classes.
+- Missing generated classes.
+- Incorrect build variants.
+- Invalid configuration files.
+- Missing application resources.
+- Release-only runtime failures.
+- Incorrectly removed classes or resources.
+
+Do not randomly upgrade every dependency.
+
+Perform targeted upgrades or replacements only when supported by evidence.
+
+Consult current official Android documentation and relevant dependency documentation when investigating compatibility issues.
+
+## 6.4 Native library and processor architecture audit
+
+Inspect native dependencies used for:
+
+- Image decoding.
+- Video playback.
+- Photo editing.
+- Video editing.
+- Computer vision.
+- Face processing.
+- Object recognition.
+- OCR.
+- Local indexing.
+
+Verify supported processor architectures where applicable:
+
+- arm64-v8a
+- armeabi-v7a
+- x86_64
+
+Only advertise architectures actually supported by the final package.
+
+Investigate:
+
+- Missing native libraries.
+- Invalid library paths.
+- Unsupported processor instructions.
+- Incorrect binary packaging.
+- Native runtime dependency failures.
+- Native library version conflicts.
+- Unsupported hardware acceleration.
+- Device-specific native crashes.
+- Native memory corruption.
+
+Check current Android native library and memory page-size compatibility requirements where relevant.
+
+Provide safe CPU or software fallbacks where technically feasible.
+
+If an optional native module is unsupported, disable only that module and explain its limitations.
+
+The normal gallery must continue working.
+
+## 6.5 Resource and asset audit
+
+Verify that all required assets exist in the actual installed APK.
+
+Inspect:
+
+- Application icons.
+- Splash screen assets.
+- Fonts.
+- Themes.
+- Drawables.
+- Layout resources.
+- Localization resources.
+- Processing models.
+- Sticker assets.
+- Filter assets.
+- Video processing resources.
+- Configuration files.
+- Required bundled databases.
+
+Identify incorrect resource references and missing files.
+
+Do not assume that an asset existing in the source directory guarantees that it is packaged correctly.
+
+Inspect the generated APK when necessary.
+
+# 7. PHASE 3 — ANDROID PERMISSION AND STORAGE REPAIR
+
+Perform a complete audit of media access and permission handling.
+
+The application must not crash because the user has not yet granted media access.
+
+Implement correct version-aware behavior for:
+
+- Legacy Android storage permissions.
+- Scoped storage.
+- Android photo permissions.
+- Android video permissions.
+- Selected photo access.
+- Partial media access.
+- System photo picker.
+- External storage.
+- Removable SD cards.
+- Media deletion requests.
+- Media modification requests.
+- Location metadata access.
+
+Verify behavior across the Android versions actually supported by the project.
+
+Handle:
+
+- Permission not requested.
+- Permission granted.
+- Permission denied.
+- Permission permanently denied.
+- Partial permission granted.
+- Permission revoked.
+- Permission automatically reset.
+- Media access restricted by device policy.
+
+Before accessing media, verify the relevant permission and access state.
+
+Do not query restricted media during initialization before establishing authorization.
+
+Do not attempt to bypass Android security restrictions.
+
+Do not request unrestricted storage access as a shortcut.
+
+Provide a functional onboarding and permission explanation screen.
+
+If the user denies permission:
+
+- Keep the application open.
+- Display a meaningful empty state.
+- Explain why media access is required.
+- Provide an appropriate permission recovery action.
+
+If the user grants access to selected photos only:
+
+- Display only authorized photos and videos.
+- Restrict indexing to authorized media.
+- Refresh the library when authorization changes.
+
+Ensure that permission state changes do not cause crashes or stale private-media exposure.
+
+# 8. PHASE 4 — DATABASE AND LOCAL DATA REPAIR
+
+Inspect the existing local database architecture.
+
+Investigate:
+
+- Database initialization failures.
+- Missing database tables.
+- Incorrect database schemas.
+- Invalid migration paths.
+- Incompatible schema versions.
+- Duplicate records.
+- Invalid foreign keys.
+- Corrupted local records.
+- Invalid media references.
+- Concurrent database access.
+- Database locking.
+- Migration failures.
+- Missing configuration values.
+
+Verify all existing data structures related to:
+
+- Photos.
+- Videos.
+- Device folders.
+- Albums.
+- Favorites.
+- Hidden albums.
+- Private Locker.
+- Recently Deleted.
+- People.
+- Pets.
+- Smart Categories.
+- Memories.
+- Motion Photos.
+- Search indexes.
+- Backup manifests.
+- Application preferences.
+
+Create safe and backward-compatible migrations where required.
+
+Do not use destructive database migration as the default solution.
+
+Preserve existing user-generated organization data.
+
+Never delete original photos or videos to repair an internal database.
+
+If a derived search index is corrupted, rebuild only the affected derived index where possible.
+
+Do not silently delete user-created albums, person names, favorites, or private media metadata.
+
+# 9. PHASE 5 — LOCAL PROCESSING ENGINE STABILIZATION
+
+Audit all local intelligent organization and computer vision features.
+
+These features must remain local and must not prevent the gallery from opening.
+
+Inspect:
+
+- Face detection.
+- Face similarity processing.
+- Face grouping.
+- Pet grouping.
+- Object recognition.
+- Scene classification.
+- Smart Categories.
+- OCR.
+- Image similarity.
+- Duplicate detection.
+- Semantic search.
+- Motion Photo detection.
+- Memories generation.
+
+For each processing module, verify:
+
+- Required resource availability.
+- Model compatibility.
+- Correct initialization.
+- Hardware requirements.
+- Runtime memory consumption.
+- Processor architecture compatibility.
+- Valid image input.
+- Correct image orientation.
+- Supported input dimensions.
+- Valid output processing.
+- Safe cancellation.
+- Safe background execution.
+- Resource cleanup.
+
+Prevent:
+
+- Loading every processing model at startup.
+- Processing the entire media library on the main thread.
+- Decoding thousands of full-resolution images simultaneously.
+- Starting unlimited background workers.
+- Repeatedly processing unchanged media.
+- Infinite indexing loops.
+- Unbounded memory consumption.
+
+Implement controlled module states:
+
+- Not initialized.
+- Initializing.
+- Ready.
+- Processing.
+- Paused.
+- Unsupported.
+- Failed.
+- Disabled.
+
+When an optional module fails, provide an appropriate recovery action or retry mechanism.
+
+Do not allow a failed face grouping or classification model to crash the main gallery.
+
+Do not introduce cloud AI, paid AI services, or mandatory network dependencies.
+
+# 10. PHASE 6 — MEMORY, THREADING AND PERFORMANCE REPAIR
+
+Investigate application startup performance and runtime resource usage.
+
+Identify:
+
+- Main-thread blocking operations.
+- Application Not Responding issues.
+- Excessive startup allocations.
+- Large bitmap allocations.
+- Memory leaks.
+- Background thread leaks.
+- Unclosed files.
+- Unclosed database cursors.
+- Unreleased video players.
+- Unreleased image processing resources.
+- Excessive worker concurrency.
+- Infinite loops.
+- Uncontrolled retries.
+- Excessive UI rendering.
+- Repeated recomposition or equivalent rendering overhead.
+- Unbounded caches.
+- Excessive startup disk access.
+
+Implement:
+
+- Bounded thumbnail caches.
+- Lazy media loading.
+- Paginated media queries.
+- Efficient gallery grid virtualization.
+- Resolution-aware image decoding.
+- Cancellation of outdated operations.
+- Lifecycle-aware background jobs.
+- Resource-aware worker concurrency.
+- Incremental indexing.
+- Memory pressure handling.
+- Battery-aware background processing.
+- Thermal safeguards.
+- Safe resource cleanup.
+
+Support media libraries containing thousands of photos and videos.
+
+The gallery must remain responsive even while intelligent indexing is running.
+
+Avoid unnecessary heavy development workloads on a resource-constrained development computer.
+
+Reuse existing emulators and installed tools.
+
+Run targeted verification after individual fixes.
+
+Reserve comprehensive test suites for major stabilization checkpoints and final validation.
+
+# 11. PHASE 7 — UI AND NAVIGATION BUG AUDIT
+
+After the application launches successfully, inspect every existing user-facing screen.
+
+Verify:
+
+- Splash screen.
+- Onboarding.
+- Permission screen.
+- Photos.
+- Albums.
+- Search.
+- Create.
+- Settings.
+- Fullscreen photo viewer.
+- Video player.
+- Photo Editor.
+- Video Editor.
+- Private Locker.
+- Backup & Restore.
+- People & Pets.
+- Smart Categories.
+- Memories.
+- Map.
+- Motion Photos.
+- Cleanup Suggestions.
+- Recently Deleted.
+- Hidden Albums.
+- Storage Information.
+
+Identify and fix:
+
+- Blank screens.
+- Broken navigation.
+- Infinite loading indicators.
+- Navigation loops.
+- Back-button problems.
+- Invalid navigation arguments.
+- Incorrect screen state.
+- Unexpected screen resets.
+- Non-functional buttons.
+- Broken dialogs.
+- Broken bottom sheets.
+- Incorrect theme behavior.
+- Light and dark theme issues.
+- Text overflow.
+- Overlapping components.
+- Incorrect edge-to-edge behavior.
+- Status bar overlap.
+- Navigation bar overlap.
+- Broken scrolling.
+- Broken gestures.
+- Incorrect grid resizing.
+- Incorrect orientation changes.
+- Crashes during screen transitions.
+
+Verify that screens remain usable with:
+
+- Empty datasets.
+- Missing media.
+- Partial media access.
+- Large media libraries.
+- Slow device performance.
+- Different display sizes.
+
+Do not replace broken features with decorative placeholders.
+
+# 12. PHASE 8 — COMPLETE LUMINA FEATURE VERIFICATION
+
+Audit every previously requested feature.
+
+For every feature, determine whether it is:
+
+- Implemented and working.
+- Implemented but buggy.
+- Partially implemented.
+- Missing.
+- Unsupported on the test device.
+- Blocked by an external provider.
+- Not yet verified.
+
+Do not mark a feature as working solely because its source code or UI exists.
+
+Verify actual behavior.
+
+## 12.1 Core gallery
+
+Verify:
+
+- Photo discovery.
+- Video discovery.
+- Automatic media refresh.
+- Thumbnail generation.
+- Chronological sorting.
+- Date grouping.
+- Years view.
+- Months view.
+- Days view.
+- Fullscreen viewing.
+- Image zoom.
+- Video playback.
+- Media information.
+- Multi-selection.
+- Sharing.
+- Media renaming.
+- Moving media.
+- Copying media.
+- Deleting media.
+- Adjustable grid density from one to eight columns.
+
+## 12.2 Six pinned albums
+
+Verify the exact required order:
+
+1. Recent
+2. Camera
+3. Videos
+4. Screenshots
+5. Favorites
+6. Motion Photos
+
+Confirm that:
+
+- Each album displays appropriate media.
+- Album counts are accurate.
+- Covers load correctly.
+- Empty albums do not crash.
+- Incorrect media is not included.
+- Private and deleted media are excluded.
+
+## 12.3 More Albums
+
+Verify:
+
+- Dynamic device folder discovery.
+- Map album.
+- Physical folders.
+- Virtual albums.
+- Custom album creation.
+- Folder creation.
+- Album renaming.
+- Album cover customization.
+- Favorite albums.
+- Pinned albums.
+- Hidden albums.
+- Album sorting.
+- Album search.
+
+## 12.4 Featured
+
+Verify:
+
+- People & Pets.
+- Smart Categories.
+- Memories.
+
+Confirm that all three sections use actual local media information and genuine local processing.
+
+Fix missing person thumbnails, invalid grouping, incorrect media counts, naming errors, and broken category navigation.
+
+Verify that user-provided names and manual corrections persist after restarting the application.
+
+## 12.5 Universal Search
+
+Verify searching by:
+
+- Filename.
+- Date.
+- Time.
+- Year.
+- Month.
+- Folder.
+- Album.
+- Person name.
+- Pet name.
+- Location.
+- Media type.
+- Object category.
+- Scene category.
+- OCR text.
+- Favorites.
+- File size.
+- Video duration.
+- Resolution.
+
+Verify combined filters.
+
+Handle:
+
+- Empty search queries.
+- No matching results.
+- Special characters.
+- Multilingual text.
+- Incomplete indexing.
+- Deleted media.
+- Hidden media.
+- Private media.
+
+Search must never crash because an optional index is missing or incomplete.
+
+## 12.6 Media Types
+
+Verify:
+
+- Motion Photos.
+- GIFs.
+- Animated images.
+- RAW images.
+- Portraits.
+- Panoramas.
+- HDR media.
+- Slow-motion videos.
+- Time-lapse videos.
+- Screen recordings.
+- Other supported media types.
+
+Handle unsupported formats gracefully.
+
+Do not expose embedded Motion Photo video components as duplicate standalone videos.
+
+## 12.7 Private Locker
+
+Verify:
+
+- Secure authentication.
+- Supported fingerprint authentication.
+- Supported device face authentication.
+- PIN authentication.
+- Password authentication.
+- Pattern authentication.
+- Encryption.
+- Secure storage.
+- Automatic locking.
+- Moving files into the locker.
+- Restoring files from the locker.
+- Private album creation.
+- Background locking.
+- Secure thumbnail handling.
+
+Verify that private media never leaks into:
+
+- Recent.
+- Search.
+- Memories.
+- People & Pets.
+- Smart Categories.
+- Cleanup Suggestions.
+- Public thumbnails.
+- Ordinary cloud backups.
+
+If biometric hardware is unavailable, verify a secure credential fallback.
+
+Do not weaken authentication to eliminate an authentication-related crash.
+
+## 12.8 Cleanup Suggestions
+
+Verify:
+
+- Exact duplicate photos.
+- Exact duplicate videos.
+- Similar photos.
+- Similar videos where supported.
+- Large files.
+- Blurry photo suggestions.
+- Duplicate screenshots.
+- Storage usage calculations.
+- User selection.
+- Deletion confirmation.
+- Recently Deleted integration.
+
+Never delete media automatically during testing.
+
+Use synthetic test media for destructive-operation tests.
+
+## 12.9 Recently Deleted
+
+Verify:
+
+- Move to trash.
+- Restore.
+- Restore multiple items.
+- Permanent deletion.
+- Retention information.
+- Permission handling.
+- Failed operation recovery.
+
+Use only disposable test media for permanent deletion tests.
+
+## 12.10 Photo Editor
+
+Verify every implemented tool, including:
+
+- Crop.
+- Rotate.
+- Flip.
+- Resize.
+- Adjustments.
+- Filters.
+- Markup.
+- Text.
+- Stickers.
+- Watermarks.
+- Blur.
+- Pixelation.
+- Retouch.
+- Healing.
+- Clone tools.
+- Eraser.
+- Authorized watermark removal.
+- Undo.
+- Redo.
+- Before-and-after comparison.
+- Save a copy.
+- Export.
+
+Check whether each tool produces an actual change in the exported image.
+
+Fix preview and export inconsistencies.
+
+Never modify original media without appropriate authorization.
+
+## 12.11 Video Editor
+
+Verify:
+
+- Video loading.
+- Video preview.
+- Timeline.
+- Trim.
+- Split.
+- Merge.
+- Crop.
+- Rotate.
+- Filters.
+- Adjustments.
+- Text overlays.
+- Stickers.
+- Watermarks.
+- Blur.
+- Pixelation.
+- Audio tools.
+- Playback speed.
+- Export.
+- Export cancellation.
+
+Verify actual output file integrity.
+
+Check audio-video synchronization.
+
+Handle unsupported codecs and encoder capabilities without crashing.
+
+## 12.12 Google Drive Backup
+
+Verify that:
+
+- Backup is optional.
+- The application launches without Google authentication.
+- Missing OAuth configuration does not crash the application.
+- Missing network connectivity does not crash the application.
+- Authorization failures are handled correctly.
+- Account disconnection works.
+- Upload and restore work when authorized credentials are available.
+- Private media remains excluded.
+
+Do not initiate real uploads using personal media during automated testing.
+
+Use authorized test data and credentials where available.
+
+## 12.13 Google Photos Integration
+
+Verify that unsupported or unavailable Google Photos integration does not crash the application.
+
+Use only authorized, officially supported integration mechanisms.
+
+If direct backup is unavailable because of API or partnership restrictions, preserve the supported fallback and communicate the limitation accurately.
+
+Do not fake backup success.
+
+## 12.14 Google Lens
+
+Verify:
+
+- Google Lens action visibility.
+- Supported external application handoff.
+- Secure media URI handling.
+- Return navigation.
+- Missing Google Lens application.
+- Unsupported Android integration.
+- Offline behavior.
+
+If Google Lens cannot be opened, provide an appropriate supported fallback.
+
+The absence of Google Lens must never crash Lumina.
+
+# 13. PHASE 9 — COMPREHENSIVE CODEBASE BUG AUDIT
+
+Audit the entire existing source code.
+
+Search for:
+
+- TODO comments representing incomplete functionality.
+- FIXME comments.
+- Temporary implementations.
+- Placeholder functions.
+- Hardcoded media.
+- Fake search results.
+- Fake processing results.
+- Unimplemented methods.
+- Unsupported operation exceptions.
+- Unsafe null assertions.
+- Invalid type conversions.
+- Unsafe array access.
+- Missing permission checks.
+- Missing lifecycle checks.
+- Missing error handling.
+- Invalid file paths.
+- Race conditions.
+- Deadlocks.
+- Infinite recursion.
+- Unbounded loops.
+- Unreleased resources.
+- Incorrect dependency initialization.
+- Broken asynchronous state handling.
+- Invalid navigation routes.
+- Duplicate implementations.
+- Deprecated functionality that creates actual compatibility problems.
+
+Prioritize confirmed defects over cosmetic refactoring.
+
+Fix critical defects before minor issues.
+
+Do not rewrite stable code unnecessarily.
+
+Maintain a defect registry containing:
+
+- Bug ID.
+- Severity.
+- Affected feature.
+- Reproduction steps.
+- Root cause.
+- Source file.
+- Corrective action.
+- Regression test.
+- Verification status.
+
+Severity levels:
+
+P0 — Critical
+
+- Application cannot launch.
+- Application immediately crashes.
+- Data loss.
+- Security vulnerabilities.
+- Private media exposure.
+
+P1 — High
+
+- Major gallery feature fails.
+- Repeated runtime crash.
+- Permission failure.
+- Media operation failure.
+- Broken primary navigation.
+
+P2 — Medium
+
+- Incorrect functionality.
+- Performance degradation.
+- Inconsistent UI state.
+- Compatibility issue with a usable workaround.
+
+P3 — Low
+
+- Cosmetic defects.
+- Minor usability problems.
+- Non-critical polish issues.
+
+Resolve P0 and P1 issues first.
+
+Continue with P2 and P3 issues without destabilizing working functionality.
+
+# 14. PHASE 10 — ERROR HANDLING AND RECOVERY
+
+Create a consistent application-wide error handling strategy.
+
+Expected recoverable errors must not terminate the application.
+
+Provide meaningful states such as:
+
+- Media permission required.
+- No photos available.
+- No videos available.
+- Unsupported media format.
+- Media file no longer exists.
+- Storage unavailable.
+- Insufficient storage.
+- Processing module unavailable.
+- Indexing paused.
+- Network unavailable.
+- Backup authorization expired.
+- Authentication unavailable.
+- Export failed.
+- Operation cancelled.
+
+For recoverable errors, provide:
+
+- Retry.
+- Cancel.
+- Return to gallery.
+- Open settings.
+- Request permission.
+- Rebuild affected derived index.
+- Use supported alternative.
+
+Do not use a global exception handler to silently swallow programming errors.
+
+Do not implement automatic infinite crash-restart loops.
+
+Unexpected exceptions must be diagnosed and corrected.
+
+Use privacy-safe local diagnostics.
+
+Do not upload crash logs or personal data to third-party services without authorization.
+
+# 15. PHASE 11 — ANDROID COMPATIBILITY AUDIT
+
+Determine the actual supported Android version range.
+
+Verify compatibility with relevant Android releases, including:
+
+- Android 8 and 9 where supported.
+- Android 10.
+- Android 11.
+- Android 12.
+- Android 13.
+- Android 14.
+- Android 15.
+- Android 16.
+- Newer stable Android versions where applicable.
+
+Do not arbitrarily change the existing minimum supported version.
+
+Any compatibility change must be technically justified and documented.
+
+Investigate device-specific behavior involving:
+
+- Google Pixel.
+- Samsung.
+- OnePlus.
+- Xiaomi.
+- Redmi.
+- POCO.
+- OPPO.
+- Vivo.
+- Realme.
+- Motorola.
+- Nothing.
+- Other Android manufacturers.
+
+Verify compatibility considerations for:
+
+- Low-RAM devices.
+- Android Go devices where supported.
+- ARM-based devices.
+- Available emulator architectures.
+- Tablets.
+- Foldables.
+- Devices without Google Play Services.
+- Devices without biometric hardware.
+- Devices without hardware acceleration.
+
+Use runtime feature detection.
+
+Do not assume that every device supports every advanced feature.
+
+Basic gallery functionality must remain available throughout the documented supported device range.
+
+Do not claim actual physical-device compatibility unless it has been tested or otherwise clearly identified as expected rather than verified.
+
+# 16. PHASE 12 — AUTOMATED AND MANUAL TESTING
+
+A successful compilation does not prove that the application works.
+
+An APK being generated does not prove that it launches successfully.
+
+Perform actual verification.
+
+## 16.1 Build validation
+
+Run the applicable existing project checks:
+
+- Compilation.
+- Dependency validation.
+- Static analysis.
+- Lint.
+- Type checking where applicable.
+- Resource validation.
+- Unit tests.
+- Integration tests.
+- Debug APK build.
+- Release build where configuration permits.
+
+Fix confirmed build errors and important warnings.
+
+## 16.2 Runtime validation
+
+Install the newly built APK into an available test environment.
+
+Verify that the installed APK matches the newly generated artifact.
+
+Test:
+
+- Fresh installation.
+- First launch.
+- Cold start.
+- Warm start.
+- Repeated application launch.
+- Background and foreground transitions.
+- Application process restart.
+- Permission acceptance.
+- Permission denial.
+- Partial media access.
+- Screen rotation.
+- Dark theme.
+- Empty gallery.
+- Test media gallery.
+- Offline operation.
+- Missing optional services.
+- Device reboot where safely available.
+
+Perform at least ten consecutive application cold-start tests.
+
+Confirm that:
+
+- The process remains alive.
+- A visible and responsive screen appears.
+- The application does not immediately close.
+- Navigation works.
+- The system does not display "Lumina keeps stopping".
+- No startup fatal exception is recorded.
+- No startup ANR is observed.
+
+Do not treat a process remaining alive as sufficient proof that the interface works.
+
+Verify visible UI state and basic interactions.
+
+## 16.3 Upgrade validation
+
+Where possible, test upgrading from the existing broken application build to the repaired build.
+
+Preserve the original package identity.
+
+Verify:
+
+- Existing settings remain available.
+- Existing application data is retained.
+- Database migrations succeed.
+- Existing albums remain intact.
+- Existing favorites remain intact.
+- Existing Private Locker data is not lost.
+- Existing media files remain unchanged.
+
+Do not attempt a destructive uninstall merely because the installed application uses a different signing key.
+
+Report signing conflicts and resolve them safely.
+
+## 16.4 Regression testing
+
+For every confirmed critical bug:
+
+- Create an appropriate regression test where technically possible.
+- Reproduce the original failure conditions.
+- Verify the corrected behavior.
+- Confirm that the fix does not break related features.
+
+## 16.5 Test evidence
+
+Collect relevant evidence:
+
+- Crash logs before repair.
+- Root cause stack traces.
+- Build results.
+- Test results.
+- Launch verification results.
+- Screenshots of the functioning application where available.
+- Runtime performance observations.
+- Device and Android version information.
+- Remaining limitations.
+
+Never fabricate test evidence.
+
+# 17. PHASE 13 — APK GENERATION AND VALIDATION
+
+After resolving the critical issues and completing relevant tests, generate a new installable APK.
+
+Provide:
+
+1. Working debug APK.
+2. Release APK if valid signing configuration is available.
+3. Android App Bundle if appropriate.
+4. Exact output artifact paths.
+5. Application version.
+6. Build variant.
+7. Package name.
+8. Supported Android version range.
+9. Supported processor architectures.
+10. APK file size.
+11. APK SHA-256 checksum.
+12. Verified installation and launch status.
+
+Inspect the actual generated artifact.
+
+Verify:
+
+- Correct package identity.
+- Correct launcher activity.
+- Required resources are packaged.
+- Required native libraries are packaged.
+- Required local processing assets are packaged.
+- Permission declarations are correct.
+- APK integrity.
+- Signature validity where applicable.
+
+Do not provide an old APK as the repaired build.
+
+Do not generate or replace production signing credentials without authorization.
+
+Clearly distinguish a verified working debug APK from an unverified or unsigned release artifact.
+
+# 18. MANDATORY WORKING RULES
+
+Follow these rules throughout the repair process.
+
+- Do not guess the crash root cause.
+- Do not stop after reading source code.
+- Do not stop after generating an investigation plan.
+- Do not stop after a successful compilation.
+- Do not hide exceptions instead of fixing them.
+- Do not disable major features to create the appearance of a working application.
+- Do not create fake implementations.
+- Do not replace actual gallery media with mock data.
+- Do not remove existing functionality unnecessarily.
+- Do not perform destructive repository operations.
+- Do not delete existing user media.
+- Do not clear user application data without authorization.
+- Do not weaken Private Locker security.
+- Do not bypass Android permission requirements.
+- Do not introduce unnecessary network dependencies.
+- Do not upload personal media during testing.
+- Do not claim tests passed if they were not executed.
+- Do not claim a crash is fixed until runtime verification succeeds.
+- Do not unnecessarily consume development resources.
+- Do not repeatedly execute expensive full-project tests after trivial changes.
+
+Work autonomously.
+
+Inspect, diagnose, repair, verify, and continue.
+
+Only request user intervention when genuinely required for:
+
+- Connecting a physical device.
+- Enabling necessary device debugging authorization.
+- Providing authorized external integration credentials.
+- Resolving a signing-key requirement.
+- Approving an unavoidable destructive operation.
+- Resolving an external blocker that cannot be handled safely.
+
+If a physical device or emulator is unavailable, continue with all possible source-level investigation, build verification, and automated testing.
+
+Report runtime verification as BLOCKED rather than PASSED.
+
+# 19. REQUIRED COMPLETION CRITERIA
+
+The project must not be marked as successfully repaired until the following requirements are satisfied or their specific verification blockers are explicitly documented.
+
+[ ] Original startup crash investigated using runtime evidence where available.
+
+[ ] Exact startup crash root cause identified.
+
+[ ] Confirmed startup crash corrected.
+
+[ ] Application successfully installs.
+
+[ ] Application successfully launches.
+
+[ ] Application remains responsive after launch.
+
+[ ] "Lumina keeps stopping" error no longer appears under reproduced test conditions.
+
+[ ] Permission onboarding works.
+
+[ ] Denied permissions do not crash the application.
+
+[ ] Photos screen works.
+
+[ ] Albums screen works.
+
+[ ] Search screen works.
+
+[ ] Create screen works.
+
+[ ] Six pinned albums work.
+
+[ ] Device folders load correctly.
+
+[ ] Photo viewer works.
+
+[ ] Video player works.
+
+[ ] Adjustable gallery grid works.
+
+[ ] Years, Months and Days views work.
+
+[ ] People grouping works on supported hardware.
+
+[ ] Smart Categories work on supported hardware.
+
+[ ] Memories work.
+
+[ ] Motion Photo handling works for supported formats.
+
+[ ] Private Locker remains secure.
+
+[ ] Cleanup Suggestions work.
+
+[ ] Recently Deleted works.
+
+[ ] Photo Editor works.
+
+[ ] Video Editor works.
+
+[ ] Google Drive integration handles unavailable authorization safely.
+
+[ ] Google Photos integration handles provider limitations safely.
+
+[ ] Google Lens integration handles unavailable external services safely.
+
+[ ] Offline mode works.
+
+[ ] No confirmed unresolved P0 defects remain.
+
+[ ] No confirmed unresolved P1 defects remain within the verified core gallery.
+
+[ ] Applicable automated tests pass.
+
+[ ] Actual runtime launch tests pass.
+
+[ ] New APK is generated.
+
+[ ] New APK is verified in an available Android runtime.
+
+[ ] Existing user data is preserved.
+
+[ ] Remaining limitations are documented honestly.
+
+# 20. FINAL REPORT FORMAT
+
+After completing the repair, provide a concise but complete engineering report using the following structure.
+
+## LUMINA GALLERY — STABILIZATION AND REPAIR REPORT
+
+### 1. Final Status
+
+Choose the accurate status:
+
+- COMPLETED AND RUNTIME VERIFIED
+- PARTIALLY COMPLETED
+- BUILD VERIFIED — RUNTIME VERIFICATION BLOCKED
+- BLOCKED BY EXTERNAL DEPENDENCY
+- CRITICAL ISSUES REMAIN
+
+### 2. Original Startup Crash
+
+- Exception type:
+- Exception message:
+- Root cause:
+- Affected source file:
+- Affected method:
+- Relevant stack trace:
+- Trigger condition:
+- Corrective action:
+
+### 3. Bugs Identified
+
+- Total bugs identified:
+- Critical P0:
+- High P1:
+- Medium P2:
+- Low P3:
+
+### 4. Bugs Fixed
+
+For each important bug:
+
+- Bug ID:
+- Severity:
+- Description:
+- Root cause:
+- Fix:
+- Verification:
+
+### 5. Application Feature Status
+
+Report each major feature as:
+
+- PASS
+- FAIL
+- PARTIAL
+- UNSUPPORTED
+- EXTERNAL BLOCKER
+- NOT VERIFIED
+
+Include actual test evidence or the reason verification was unavailable.
+
+### 6. Android Compatibility
+
+- Tested devices:
+- Tested Android versions:
+- Tested processor architectures:
+- Minimum supported Android version:
+- Expected compatibility:
+- Known device-specific limitations:
+
+### 7. Performance Results
+
+- Startup time:
+- Time to first visible screen:
+- Time to first visible media:
+- Observed memory usage:
+- UI responsiveness:
+- Indexing observations:
+- Remaining performance concerns:
+
+Only provide measured values.
+
+### 8. Build and Test Results
+
+- Compilation:
+- Static analysis:
+- Lint:
+- Unit tests:
+- Integration tests:
+- Runtime launch tests:
+- Permission tests:
+- Regression tests:
+- Offline tests:
+
+### 9. APK Information
+
+- APK filename:
+- Exact APK path:
+- Application package:
+- Version:
+- Build variant:
+- File size:
+- SHA-256:
+- Installation status:
+- Runtime verification status:
+
+### 10. Files Modified
+
+List the important modified files and briefly explain their purpose.
+
+### 11. Remaining Issues
+
+List any unresolved bugs, incomplete features, device limitations, external provider restrictions, and unverified scenarios.
+
+### 12. Final Conclusion
+
+State whether Lumina is genuinely usable and stable under the tested conditions.
+
+Do not use misleading statements such as "100% bug-free" or "works on every Android device" without evidence.
+
+# 21. IMMEDIATE EXECUTION ORDER
+
+Begin immediately.
+
+Follow this order:
+
+1. Inspect the existing project.
+2. Establish a safe development checkpoint.
+3. Identify the actual application package and entry point.
+4. Inspect the existing installed APK where accessible.
+5. Reproduce the startup crash.
+6. Capture Android runtime logs.
+7. Identify the actual root cause.
+8. Fix the underlying startup failure.
+9. Rebuild the application.
+10. Install the repaired APK.
+11. Verify successful application launch.
+12. Audit startup initialization.
+13. Repair permission and storage issues.
+14. Repair database and dependency issues.
+15. Stabilize local processing modules.
+16. Audit all existing gallery features.
+17. Identify and fix additional bugs.
+18. Run targeted regression tests.
+19. Perform comprehensive final verification.
+20. Generate and validate the final APK.
+21. Deliver the final engineering report.
+
+The highest immediate priority is restoring a functional, stable application that opens successfully.
+
+Once the core application is working, continue repairing the remaining features without compromising startup reliability.
+
+The final goal is not simply to eliminate the crash message.
+
+The final goal is to deliver a genuinely usable, reliable, secure, feature-complete, and properly tested Lumina Gallery Android application.
+
+START THE INVESTIGATION AND IMPLEMENTATION NOW.

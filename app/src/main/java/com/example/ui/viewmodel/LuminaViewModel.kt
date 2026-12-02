@@ -8,8 +8,10 @@ import com.example.LuminaApplication
 import com.example.data.local.*
 import com.example.data.model.*
 import com.example.engine.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -39,9 +41,8 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
     val vaultEngine = app.privateVaultEngine
     val externalEngine = app.externalIntegrationEngine
 
-    val preferences: StateFlow<UserPreferences> = prefsRepo.preferencesFlow
-        .stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferences())
-
+    // All MutableStateFlow backing fields declared FIRST before any derived StateFlow/combine
+    // to prevent initialization-order NullPointerExceptions under Dispatchers.Main.immediate.
     private val _rawMedia = MutableStateFlow<List<MediaItem>>(emptyList())
     private val _pickedSessionMedia = MutableStateFlow<List<MediaItem>>(emptyList())
     private val _trashedMedia = MutableStateFlow<List<MediaItem>>(emptyList())
@@ -59,24 +60,56 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
     private val _statusBanner = MutableStateFlow<String?>(null)
     val statusBanner: StateFlow<String?> = _statusBanner.asStateFlow()
 
-    // Reactive Room flows
-    val virtualAlbums = dao.observeVirtualAlbums().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val albumMemberships = dao.observeAlbumMemberships().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val metadataOverrides = dao.observeMetadataOverrides().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val folderConfigs = dao.observeFolderConfigs().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val pinnedCovers = dao.observePinnedCovers().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val personGroups = dao.observePersonGroups().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val personMediaRefs = dao.observePersonMediaRefs().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val smartCategories = dao.observeSmartCategories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val smartCategoryRefs = dao.observeSmartCategoryRefs().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val memories = dao.observeMemories().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val memoryMediaRefs = dao.observeMemoryMediaRefs().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val vaultAlbums = dao.observeVaultAlbums().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val vaultItems = dao.observeVaultItems().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val backupRecords = dao.observeBackupRecords().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val orgHistory = dao.observeOrgHistory().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val searchHistory = dao.observeSearchHistory().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val editorPresets = dao.observeEditorPresets().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    // Cleanup Suggestions State
+    private val _cleanupState = MutableStateFlow(CleanupAnalysisState())
+    val cleanupState: StateFlow<CleanupAnalysisState> = _cleanupState.asStateFlow()
+
+    // Search State
+    private val _searchFilter = MutableStateFlow(SearchFilterState())
+    val searchFilter: StateFlow<SearchFilterState> = _searchFilter.asStateFlow()
+
+    // Multi-selection State
+    private val _selectedMediaIds = MutableStateFlow<Set<Long>>(emptySet())
+    val selectedMediaIds: StateFlow<Set<Long>> = _selectedMediaIds.asStateFlow()
+
+    // Private Locker Session State
+    private val _isVaultUnlocked = MutableStateFlow(false)
+    val isVaultUnlocked: StateFlow<Boolean> = _isVaultUnlocked.asStateFlow()
+    private var lastVaultActiveMillis = 0L
+
+    // Compare Selection State
+    private val _compareMediaIds = MutableStateFlow<List<Long>>(emptyList())
+    val compareMediaIds: StateFlow<List<Long>> = _compareMediaIds.asStateFlow()
+
+    // Pending Backup Status
+    private val _backupStatusMessage = MutableStateFlow<String?>(null)
+    val backupStatusMessage: StateFlow<String?> = _backupStatusMessage.asStateFlow()
+
+    private var refreshJob: Job? = null
+    private var indexingJob: Job? = null
+    private var hasSyncedPermissionOnce = false
+
+    val preferences: StateFlow<UserPreferences> = prefsRepo.preferencesFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserPreferences())
+
+    // Reactive Room flows (lazy/subscribed to keep cold startup ultra-lightweight)
+    val virtualAlbums = dao.observeVirtualAlbums().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val albumMemberships = dao.observeAlbumMemberships().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val metadataOverrides = dao.observeMetadataOverrides().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val folderConfigs = dao.observeFolderConfigs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val pinnedCovers = dao.observePinnedCovers().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val personGroups = dao.observePersonGroups().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val personMediaRefs = dao.observePersonMediaRefs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val smartCategories = dao.observeSmartCategories().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val smartCategoryRefs = dao.observeSmartCategoryRefs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val memories = dao.observeMemories().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val memoryMediaRefs = dao.observeMemoryMediaRefs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val vaultAlbums = dao.observeVaultAlbums().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val vaultItems = dao.observeVaultItems().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val backupRecords = dao.observeBackupRecords().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val orgHistory = dao.observeOrgHistory().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val searchHistory = dao.observeSearchHistory().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val editorPresets = dao.observeEditorPresets().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val indexingProgress = intelligenceEngine.progress
 
     // Merged media library (MediaStore + Zero-Permission Photo Picker imports + Room metadata overrides)
@@ -109,7 +142,7 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
                 dateTakenMillis = ov.captureDateOverrideMillis ?: item.dateTakenMillis
             )
         }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // Ordinary visible gallery items (excludes private, trashed, hidden, archived when configured)
     val visibleMedia: StateFlow<List<MediaItem>> = combine(
@@ -126,7 +159,7 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
                 item.bucketId !in excludedTimelineBuckets
         }
         sortMediaList(filtered, prefs.sortOrder)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // SECTION 1: Six Permanent Pinned Albums in exact required order
     val sixPinnedAlbums: StateFlow<List<AlbumCollection>> = combine(
@@ -200,7 +233,7 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
                 isPinned = true
             )
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // SECTION 2: More Albums (Map virtual album prominently first + dynamic physical folders + virtual/smart albums)
     val moreAlbums: StateFlow<List<AlbumCollection>> = combine(
@@ -284,7 +317,7 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
             addAll(virtualList)
             addAll(physicalAlbums)
         }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // SECTION 4: Media Types (Motion Photos & GIFs required first, plus reliable detected collections)
     val mediaTypeCollections: StateFlow<List<AlbumCollection>> = combine(
@@ -327,7 +360,7 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
             buildType("EDITED", "Edited Media", active.filter { it.isEdited }),
             buildType("TRANSPARENT", "Transparent Images", active.filter { it.hasTransparency })
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // Map Location Clusters (coordinate-grid clustering + manual place labels; never fabricates names)
     val locationClusters: StateFlow<List<LocationCluster>> = allMedia.map { media ->
@@ -357,14 +390,15 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
                 isManualLabel = isManual
             )
         }.sortedByDescending { it.items.size }
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    // Storage Statistics
+    // Storage Statistics (runs strictly off main thread on Dispatchers.IO and reactively tracks cleanupState)
     val storageStats: StateFlow<StorageStats> = combine(
         allMedia,
         trashedMedia,
-        vaultItems
-    ) { media, trashed, vault ->
+        vaultItems,
+        _cleanupState
+    ) { media, trashed, _, cleanup ->
         val active = media.filter { !it.isTrashed }
         val photos = active.filter { !it.isVideo }
         val videos = active.filter { it.isVideo }
@@ -375,7 +409,9 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
         val volumeBreakdown = active.groupBy { it.volumeName.ifBlank { "Internal Storage" } }
             .mapValues { (_, list) -> list.sumOf { it.sizeBytes } }
             .toList()
-        val dbSize = app.getDatabasePath("lumina_gallery.db")?.length() ?: 0L
+        val dbSize = runCatching { app.getDatabasePath("lumina_gallery.db")?.length() ?: 0L }.getOrDefault(0L)
+        val cacheBytes = runCatching { mediaRepo.getAppCacheSizeBytes() }.getOrDefault(0L)
+        val vaultBytes = runCatching { vaultEngine.totalVaultSizeBytes() }.getOrDefault(0L)
         StorageStats(
             totalCount = active.size,
             photoCount = photos.size,
@@ -386,23 +422,15 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
             screenshotBytes = active.filter { it.isScreenshot }.sumOf { it.sizeBytes },
             motionPhotoBytes = active.filter { it.isMotionPhoto }.sumOf { it.sizeBytes },
             downloadBytes = active.filter { it.relativePath.contains("Download", ignoreCase = true) }.sumOf { it.sizeBytes },
-            privateLockerBytes = vaultEngine.totalVaultSizeBytes(),
+            privateLockerBytes = vaultBytes,
             recentlyDeletedBytes = trashed.sumOf { it.sizeBytes },
-            appCacheBytes = mediaRepo.getAppCacheSizeBytes(),
+            appCacheBytes = cacheBytes,
             localIndexBytes = dbSize,
-            recoverableBytes = _cleanupState.value.totalRecoverableBytes + mediaRepo.getAppCacheSizeBytes(),
+            recoverableBytes = cleanup.totalRecoverableBytes + cacheBytes,
             folderBreakdown = folderBreakdown,
             volumeBreakdown = volumeBreakdown
         )
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, StorageStats())
-
-    // Cleanup Suggestions State
-    private val _cleanupState = MutableStateFlow(CleanupAnalysisState())
-    val cleanupState: StateFlow<CleanupAnalysisState> = _cleanupState.asStateFlow()
-
-    // Search State
-    private val _searchFilter = MutableStateFlow(SearchFilterState())
-    val searchFilter: StateFlow<SearchFilterState> = _searchFilter.asStateFlow()
+    }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), StorageStats())
 
     val searchResults: StateFlow<List<MediaItem>> = combine(
         allMedia,
@@ -431,85 +459,100 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
         val eligible = media.filter { !it.isTrashed && !it.isHidden && it.bucketId !in excludedBuckets }
 
         applyUniversalSearch(eligible, filter, people, personRefs, categories, catRefs)
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-
-    // Multi-selection State
-    private val _selectedMediaIds = MutableStateFlow<Set<Long>>(emptySet())
-    val selectedMediaIds: StateFlow<Set<Long>> = _selectedMediaIds.asStateFlow()
-
-    // Private Locker Session State
-    private val _isVaultUnlocked = MutableStateFlow(false)
-    val isVaultUnlocked: StateFlow<Boolean> = _isVaultUnlocked.asStateFlow()
-    private var lastVaultActiveMillis = 0L
-
-    // Compare Selection State
-    private val _compareMediaIds = MutableStateFlow<List<Long>>(emptyList())
-    val compareMediaIds: StateFlow<List<Long>> = _compareMediaIds.asStateFlow()
-
-    // Pending Backup Status
-    private val _backupStatusMessage = MutableStateFlow<String?>(null)
-    val backupStatusMessage: StateFlow<String?> = _backupStatusMessage.asStateFlow()
-
-    private var indexingJob: Job? = null
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun updatePermissionState(granted: Boolean, partial: Boolean = false) {
+        val prevGranted = _hasMediaPermission.value
+        val prevPartial = _isPartialAccess.value
         _hasMediaPermission.value = granted
         _isPartialAccess.value = partial
-        if (granted || partial) {
+        val shouldRefresh = (granted || partial) && (!hasSyncedPermissionOnce || !prevGranted || prevPartial != partial)
+        hasSyncedPermissionOnce = true
+        if (shouldRefresh) {
             refreshLibrary()
         }
     }
 
     fun refreshLibrary() {
-        viewModelScope.launch {
+        refreshJob?.cancel()
+        refreshJob = viewModelScope.launch {
             _isLoadingMedia.value = true
-            val ovMap = dao.getAllMetadataOverrides().associateBy { it.mediaId }
-            val loaded = mediaRepo.loadAllMedia(ovMap, includeTrashed = false)
-            val trashed = mediaRepo.loadAllMedia(ovMap, includeTrashed = true)
-            _rawMedia.value = loaded
-            _trashedMedia.value = trashed
-            _isLoadingMedia.value = false
+            try {
+                val ovMap = dao.getAllMetadataOverrides().associateBy { it.mediaId }
+                val loaded = mediaRepo.loadAllMedia(ovMap, includeTrashed = false)
+                val trashed = mediaRepo.loadAllMedia(ovMap, includeTrashed = true)
+                _rawMedia.value = loaded
+                _trashedMedia.value = trashed
 
-            // Refresh automatic memories and incremental local CV indexing off main thread
-            launchBackgroundOrganization(loaded)
+                // Defer optional local ML Kit indexing until after initial gallery frame settles
+                if (loaded.isNotEmpty()) {
+                    launchBackgroundOrganization(loaded)
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: SecurityException) {
+                _hasMediaPermission.value = false
+                showBanner("Media permission is required to scan device folders.")
+            } catch (_: Exception) {
+                showBanner("Unable to refresh device media right now.")
+            } finally {
+                _isLoadingMedia.value = false
+            }
         }
     }
 
     fun importPickedMedia(uris: List<Uri>) {
         if (uris.isEmpty()) return
         viewModelScope.launch {
-            val imported = mediaRepo.createImportedMediaItems(uris)
-            _pickedSessionMedia.value = (_pickedSessionMedia.value + imported).distinctBy { it.uri }
-            showBanner("Added ${imported.size} selected item(s) to gallery view.")
-            launchBackgroundOrganization(allMedia.value)
+            try {
+                val imported = mediaRepo.createImportedMediaItems(uris)
+                _pickedSessionMedia.value = (_pickedSessionMedia.value + imported).distinctBy { it.uri }
+                showBanner("Added ${imported.size} selected item(s) to gallery view.")
+                if (imported.isNotEmpty()) {
+                    launchBackgroundOrganization((_rawMedia.value + _pickedSessionMedia.value).distinctBy { it.id })
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Exception) {
+                showBanner("Unable to import selected media.")
+            }
         }
     }
 
     private fun launchBackgroundOrganization(media: List<MediaItem>, forceRebuild: Boolean = false) {
         indexingJob?.cancel()
         indexingJob = viewModelScope.launch(Dispatchers.Default) {
-            val prefs = preferences.value
-            val configs = folderConfigs.value
-            val excludedIndexing = configs.filter { it.excludeIndexing || it.isHidden }.map { it.bucketId }.toSet()
-            val excludedMemories = configs.filter { it.excludeMemories || it.isHidden }.map { it.bucketId }.toSet()
-            val excludedPeopleIds = personGroups.value.filter { it.isExcludedFromMemories || it.isHidden }.map { it.id }.toSet()
-            val excludedPersonMedia = personMediaRefs.value.filter { it.groupId in excludedPeopleIds }.map { it.mediaId }.toSet()
+            try {
+                if (!forceRebuild) delay(600L)
+                val prefs = preferences.value
+                val configs = dao.observeFolderConfigs().first()
+                val excludedIndexing = configs.filter { it.excludeIndexing || it.isHidden }.map { it.bucketId }.toSet()
+                val excludedMemories = configs.filter { it.excludeMemories || it.isHidden }.map { it.bucketId }.toSet()
+                val groups = dao.getAllPersonGroups()
+                val excludedPeopleIds = groups.filter { it.isExcludedFromMemories || it.isHidden }.map { it.id }.toSet()
+                val refs = dao.observePersonMediaRefs().first()
+                val excludedPersonMedia = refs.filter { it.groupId in excludedPeopleIds }.map { it.mediaId }.toSet()
 
-            MemoriesGenerator.refreshAutomaticMemories(
-                database = app.database,
-                media = media,
-                excludedBuckets = excludedMemories,
-                excludedPersonMediaIds = excludedPersonMedia,
-                enabled = prefs.enableMemories
-            )
+                MemoriesGenerator.refreshAutomaticMemories(
+                    database = app.database,
+                    media = media,
+                    excludedBuckets = excludedMemories,
+                    excludedPersonMediaIds = excludedPersonMedia,
+                    enabled = prefs.enableMemories
+                )
 
-            intelligenceEngine.runIncrementalIndexing(
-                media = media,
-                prefs = prefs,
-                excludedBucketIds = excludedIndexing,
-                forceRebuild = forceRebuild
-            )
-            runCleanupScanInternal()
+                intelligenceEngine.runIncrementalIndexing(
+                    media = media,
+                    prefs = prefs,
+                    excludedBucketIds = excludedIndexing,
+                    forceRebuild = forceRebuild
+                )
+                runCleanupScanInternal(media)
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                // Optional local intelligence must never crash the gallery process
+            }
         }
     }
 
@@ -518,33 +561,49 @@ class LuminaViewModel(application: Application) : AndroidViewModel(application) 
             dao.resetAllDerivedIndexes()
             dao.clearAutoSmartCategoryRefs()
             showBanner("Rebuilding local face, category, OCR & duplicate indexes...")
-            launchBackgroundOrganization(allMedia.value, forceRebuild = true)
+            val current = (_rawMedia.value + _pickedSessionMedia.value).distinctBy { it.id }
+            launchBackgroundOrganization(current, forceRebuild = true)
+        }
+    }
+
+    fun clearSearchHistory() {
+        viewModelScope.launch(Dispatchers.IO) {
+            dao.clearSearchHistory()
         }
     }
 
     fun runCleanupScan() {
-        viewModelScope.launch { runCleanupScanInternal() }
+        viewModelScope.launch(Dispatchers.Default) {
+            val snapshot = allMedia.value.ifEmpty { (_rawMedia.value + _pickedSessionMedia.value).distinctBy { it.id } }
+            runCleanupScanInternal(snapshot)
+        }
     }
 
-    private suspend fun runCleanupScanInternal() {
+    private suspend fun runCleanupScanInternal(sourceMedia: List<MediaItem> = allMedia.value) {
         _cleanupState.update { it.copy(isScanning = true) }
-        val media = allMedia.value.filter { !it.isTrashed && !it.isHidden }
-        val ovMap = dao.getAllMetadataOverrides().associateBy { it.mediaId }
-        val protectFav = preferences.value.protectFavoritesFromCleanup
-        val (exact, similar, blurry) = intelligenceEngine.computeCleanupSuggestions(media, ovMap, protectFav)
-        val largeVids = media.filter { it.isVideo && it.sizeBytes >= 25L * 1024L * 1024L }.sortedByDescending { it.sizeBytes }
-        val thirtyDaysAgo = System.currentTimeMillis() - 30L * 86_400_000L
-        val oldShots = media.filter { it.isScreenshot && it.effectiveDateMillis < thirtyDaysAgo }
-        val recBytes = exact.sumOf { it.recoverableBytes } + similar.sumOf { it.recoverableBytes }
-        _cleanupState.value = CleanupAnalysisState(
-            isScanning = false,
-            exactDuplicates = exact,
-            similarGroups = similar,
-            blurryPhotos = blurry,
-            largeVideos = largeVids,
-            oldScreenshots = oldShots,
-            totalRecoverableBytes = recBytes
-        )
+        try {
+            val media = sourceMedia.filter { !it.isTrashed && !it.isHidden }
+            val ovMap = dao.getAllMetadataOverrides().associateBy { it.mediaId }
+            val protectFav = preferences.value.protectFavoritesFromCleanup
+            val (exact, similar, blurry) = intelligenceEngine.computeCleanupSuggestions(media, ovMap, protectFav)
+            val largeVids = media.filter { it.isVideo && it.sizeBytes >= 25L * 1024L * 1024L }.sortedByDescending { it.sizeBytes }
+            val thirtyDaysAgo = System.currentTimeMillis() - 30L * 86_400_000L
+            val oldShots = media.filter { it.isScreenshot && it.effectiveDateMillis < thirtyDaysAgo }
+            val recBytes = exact.sumOf { it.recoverableBytes } + similar.sumOf { it.recoverableBytes }
+            _cleanupState.value = CleanupAnalysisState(
+                isScanning = false,
+                exactDuplicates = exact,
+                similarGroups = similar,
+                blurryPhotos = blurry,
+                largeVideos = largeVids,
+                oldScreenshots = oldShots,
+                totalRecoverableBytes = recBytes
+            )
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (_: Exception) {
+            _cleanupState.update { it.copy(isScanning = false) }
+        }
     }
 
     // ---- Media Actions ----

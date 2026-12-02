@@ -213,11 +213,18 @@ fun VideoEditorScreen(
                                     style = MaterialTheme.typography.labelMedium,
                                     color = Color.White
                                 )
+                                val safeStart = clip.trimStartMs.toFloat().coerceIn(0f, maxDur)
+                                val safeEnd = clip.trimEndMs.toFloat().coerceIn(safeStart, maxDur)
                                 RangeSlider(
-                                    value = clip.trimStartMs.toFloat()..clip.trimEndMs.toFloat().coerceIn(clip.trimStartMs.toFloat(), maxDur),
+                                    value = safeStart..safeEnd,
                                     onValueChange = { r ->
                                         updateActiveClip {
-                                            it.copy(trimStartMs = r.start.toLong(), trimEndMs = r.endInclusive.toLong().coerceAtLeast(r.start.toLong() + 300L))
+                                            val nextStart = r.start.toLong().coerceIn(0L, clip.durationMs.coerceAtLeast(1000L))
+                                            val nextEnd = r.endInclusive.toLong().coerceIn(
+                                                (nextStart + 300L).coerceAtMost(clip.durationMs.coerceAtLeast(1000L)),
+                                                clip.durationMs.coerceAtLeast(1000L)
+                                            )
+                                            it.copy(trimStartMs = nextStart, trimEndMs = nextEnd)
                                         }
                                     },
                                     valueRange = 0f..maxDur

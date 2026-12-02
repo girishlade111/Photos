@@ -145,7 +145,8 @@ fun MediaViewerScreen(
             state = pagerState,
             modifier = Modifier.fillMaxSize()
         ) { page ->
-            val item = mediaList[page]
+            val item = mediaList.getOrNull(page) ?: return@HorizontalPager
+            val motionFile = extractedMotionFile
             if (item.isVideo) {
                 VideoPlayerPage(
                     uri = item.uri,
@@ -156,9 +157,9 @@ fun MediaViewerScreen(
                     autoplay = prefs.videoAutoplay,
                     onTapToggleChrome = { showChrome = !showChrome }
                 )
-            } else if (item.id == currentItem.id && isPlayingMotion && extractedMotionFile != null) {
+            } else if (item.id == currentItem.id && isPlayingMotion && motionFile != null) {
                 VideoPlayerPage(
-                    uri = Uri.fromFile(extractedMotionFile!!),
+                    uri = Uri.fromFile(motionFile),
                     isActivePage = true,
                     speed = 1.0f,
                     loop = true,
@@ -401,7 +402,11 @@ fun MediaViewerScreen(
                             putExtra(Intent.EXTRA_STREAM, currentItem.uri)
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                        context.startActivity(Intent.createChooser(shareIntent, "Share media"))
+                        runCatching {
+                            context.startActivity(Intent.createChooser(shareIntent, "Share media"))
+                        }.onFailure {
+                            viewModel.showBanner("No compatible app found to share media.")
+                        }
                     }
                 )
                 ViewerActionButton(
@@ -488,7 +493,11 @@ fun MediaViewerScreen(
                         putExtra(Intent.EXTRA_STREAM, currentItem.uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    context.startActivity(Intent.createChooser(shareIntent, "Open with..."))
+                    runCatching {
+                        context.startActivity(Intent.createChooser(shareIntent, "Open with..."))
+                    }.onFailure {
+                        viewModel.showBanner("No compatible app found to open media.")
+                    }
                 }) { Text("Share / Open With") }
             }
         )
@@ -661,7 +670,11 @@ fun MediaViewerScreen(
                                     putExtra(Intent.EXTRA_STREAM, sanitizedUri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
-                                context.startActivity(Intent.createChooser(share, "Share privacy-cleaned copy"))
+                                runCatching {
+                                    context.startActivity(Intent.createChooser(share, "Share privacy-cleaned copy"))
+                                }.onFailure {
+                                    viewModel.showBanner("No compatible app found to share copy.")
+                                }
                             }
                         }
                     },

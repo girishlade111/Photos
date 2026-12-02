@@ -222,7 +222,7 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
                 ) {
                     Text("Recent Searches", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextButton(onClick = { viewModel.viewModelScopeClearSearchHistory() }) { Text("Clear") }
+                    TextButton(onClick = { viewModel.clearSearchHistory() }) { Text("Clear") }
                 }
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = 14.dp),
@@ -338,8 +338,3 @@ fun SearchScreen(
     }
 }
 
-private fun LuminaViewModel.viewModelScopeClearSearchHistory() {
-    kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
-        dao.clearSearchHistory()
-    }
-}

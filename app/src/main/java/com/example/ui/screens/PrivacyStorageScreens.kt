@@ -112,12 +112,18 @@ fun PrivateLockerScreen(
         if (authenticators == BiometricManager.Authenticators.BIOMETRIC_STRONG) {
             infoBuilder.setNegativeButtonText("Use App PIN")
         }
-        prompt.authenticate(infoBuilder.build())
+        runCatching {
+            prompt.authenticate(infoBuilder.build())
+        }.onFailure {
+            authError = it.localizedMessage ?: "Biometric authentication is unavailable on this device."
+        }
     }
 
     // Fullscreen decrypted vault item viewer (auto-wipes temp file on close)
-    if (isUnlocked && viewingVaultItem != null) {
-        val vItem = viewingVaultItem!!
+    val activeVaultItem = viewingVaultItem
+    if (isUnlocked && activeVaultItem != null) {
+        val vItem = activeVaultItem
+        androidx.activity.compose.BackHandler { viewingVaultItem = null }
         LaunchedEffect(vItem.id) {
             viewingDecryptedFile = viewModel.vaultEngine.decryptToSessionFile(vItem)
         }
@@ -320,6 +326,11 @@ fun PrivateLockerScreen(
             }
         } else {
             // Unlocked Private Locker Contents
+            val vaultTotalBytes by produceState(initialValue = 0L, key1 = vaultItems) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    viewModel.vaultEngine.totalVaultSizeBytes()
+                }
+            }
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -328,7 +339,7 @@ fun PrivateLockerScreen(
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
                         Text(
-                            "${vaultItems.size} encrypted item(s) • ${formatFileSize(viewModel.vaultEngine.totalVaultSizeBytes())}",
+                            "${vaultItems.size} encrypted item(s) • ${formatFileSize(vaultTotalBytes)}",
                             style = MaterialTheme.typography.labelLarge
                         )
                         TextButton(onClick = { showImportPicker = true }) { Text("+ Lock Media") }
@@ -358,8 +369,9 @@ fun PrivateLockerScreen(
                                 thumbBmp = viewModel.vaultEngine.decryptThumbnailBitmap(vItem)
                             }
                             DisposableEffect(vItem.id) {
-                                onDispose { runCatching { thumbBmp?.recycle() } }
+                                onDispose { thumbBmp = null }
                             }
+                            val bmp = thumbBmp
                             Box(
                                 modifier = Modifier
                                     .aspectRatio(1f)
@@ -367,9 +379,9 @@ fun PrivateLockerScreen(
                                     .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                                     .clickable { viewingVaultItem = vItem }
                             ) {
-                                if (thumbBmp != null) {
+                                if (bmp != null && !bmp.isRecycled) {
                                     Image(
-                                        bitmap = thumbBmp!!.asImageBitmap(),
+                                        bitmap = bmp.asImageBitmap(),
                                         contentDescription = vItem.originalName,
                                         contentScale = ContentScale.Crop,
                                         modifier = Modifier.fillMaxSize()

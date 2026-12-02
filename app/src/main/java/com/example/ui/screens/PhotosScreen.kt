@@ -821,7 +821,7 @@ private fun resolveAnchorMediaId(sections: List<DaySection>, mode: TimelineMode,
         if (gridIndex == cursor) return sec.items.firstOrNull()?.id
         cursor++
         if (gridIndex < cursor + sec.items.size) {
-            return sec.items[(gridIndex - cursor).coerceIn(0, sec.items.lastIndex)].id
+            return sec.items.getOrNull(gridIndex - cursor)?.id
         }
         cursor += sec.items.size
     }

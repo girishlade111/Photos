@@ -259,7 +259,7 @@ class ExternalIntegrationEngine(
         val rootDoc = DocumentFile.fromTreeUri(context, treeUri) ?: return@withContext "Backup folder unavailable."
         val backupDir = rootDoc.findFile("LuminaBackup") ?: rootDoc
         var restored = 0
-        fun walk(dir: DocumentFile, folderName: String) {
+        suspend fun walk(dir: DocumentFile, folderName: String) {
             dir.listFiles().forEach { child ->
                 if (child.isDirectory) {
                     walk(child, child.name ?: folderName)
@@ -273,9 +273,7 @@ class ExternalIntegrationEngine(
                             val name = if (conflictPolicy == "KEEP_BOTH") "Restored_${child.name ?: "media"}" else (child.name ?: "Restored_${System.currentTimeMillis()}")
                             val isVid = mime.startsWith("video/")
                             val rel = if (isVid) "Movies/Lumina Restored/$folderName" else "Pictures/Lumina Restored/$folderName"
-                            val saved = kotlinx.coroutines.runBlocking {
-                                mediaRepo.saveBytesToGallery(bytes, name, mime, rel, isVid)
-                            }
+                            val saved = mediaRepo.saveBytesToGallery(bytes, name, mime, rel, isVid)
                             if (saved != null) restored++
                         }
                     }

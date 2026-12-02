@@ -131,11 +131,6 @@ class MainActivity : FragmentActivity() {
                 }
             }
 
-            // Initial permission check on launch
-            LaunchedEffect(Unit) {
-                checkAndSyncMediaPermissions()
-            }
-
             fun requestMediaPermissions() {
                 val perms = when {
                     Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> arrayOf(
@@ -149,11 +144,16 @@ class MainActivity : FragmentActivity() {
                     )
                     else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
                 }
-                permissionLauncher.launch(perms)
+                runCatching { permissionLauncher.launch(perms) }
+                    .onFailure { viewModel.showBanner("Unable to open system permission dialog.") }
             }
 
             fun launchPhotoPicker() {
-                photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                runCatching {
+                    photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo))
+                }.onFailure {
+                    viewModel.showBanner("System Photo Picker is unavailable on this device.")
+                }
             }
 
             fun requestTrashMedia(items: List<MediaItem>, trash: Boolean) {
@@ -161,7 +161,11 @@ class MainActivity : FragmentActivity() {
                 if (uris.isEmpty()) return
                 val pi = viewModel.mediaRepo.createTrashIntent(uris, trash)
                 if (pi != null) {
-                    mediaStoreIntentLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                    runCatching {
+                        mediaStoreIntentLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                    }.onFailure {
+                        viewModel.showBanner("Unable to launch Android Trash confirmation.")
+                    }
                 } else {
                     viewModel.showBanner("Android 11+ MediaStore Trash requires system confirmation.")
                 }
@@ -172,7 +176,11 @@ class MainActivity : FragmentActivity() {
                 if (uris.isEmpty()) return
                 val pi = viewModel.mediaRepo.createPermanentDeleteIntent(uris)
                 if (pi != null) {
-                    mediaStoreIntentLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                    runCatching {
+                        mediaStoreIntentLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                    }.onFailure {
+                        viewModel.showBanner("Unable to launch Android delete confirmation.")
+                    }
                 }
             }
 
@@ -181,7 +189,9 @@ class MainActivity : FragmentActivity() {
                     viewModel.importToPrivateLocker(item) { publicUri ->
                         val pi = viewModel.mediaRepo.createPermanentDeleteIntent(listOf(publicUri))
                         if (pi != null) {
-                            mediaStoreIntentLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                            runCatching {
+                                mediaStoreIntentLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                            }
                         }
                     }
                 }
@@ -445,8 +455,14 @@ class MainActivity : FragmentActivity() {
                                     BackupCenterScreen(
                                         viewModel = viewModel,
                                         onBack = { navController.popBackStack() },
-                                        onPickLocalBackupFolder = { safBackupFolderLauncher.launch(null) },
-                                        onPickMigrationJsonImport = { migrationImportLauncher.launch(arrayOf("application/json")) }
+                                        onPickLocalBackupFolder = {
+                                            runCatching { safBackupFolderLauncher.launch(null) }
+                                                .onFailure { viewModel.showBanner("No folder picker available on this device.") }
+                                        },
+                                        onPickMigrationJsonImport = {
+                                            runCatching { migrationImportLauncher.launch(arrayOf("application/json")) }
+                                                .onFailure { viewModel.showBanner("No file picker available on this device.") }
+                                        }
                                     )
                                 }
 
@@ -501,12 +517,21 @@ class MainActivity : FragmentActivity() {
         viewModel.updatePermissionState(granted = fullGranted || partialGranted, partial = partialGranted)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     private fun resolveShortcutRoute(intent: Intent?): String {
-        return when (intent?.getStringExtra("shortcut_route")) {
+        val key = intent?.getStringExtra("lumina_shortcut")
+            ?: intent?.getStringExtra("shortcut_route")
+        return when (key) {
             "search" -> LuminaRoutes.SEARCH
             "albums" -> LuminaRoutes.ALBUMS
             "create" -> LuminaRoutes.CREATE
             "favorites" -> LuminaRoutes.albumDetail("pinned_favorites", "Favorites")
+            "recent" -> LuminaRoutes.albumDetail("pinned_recent", "Recent")
+            "camera" -> LuminaRoutes.albumDetail("pinned_camera", "Camera")
             else -> LuminaRoutes.PHOTOS
         }
     }
