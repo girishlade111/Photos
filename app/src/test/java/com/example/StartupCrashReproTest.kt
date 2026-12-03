@@ -192,13 +192,13 @@ class LuminaUiNavigationTest {
     }
 
     @Test
-    fun coldStart_rendersPhotosPermissionStateAndBottomNavigation() {
+    fun coldStart_rendersPhotosAndFloatingNavigation() {
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Lumina").assertIsDisplayed()
-        composeRule.onNodeWithTag("nav_tab_photos").assertIsDisplayed()
-        composeRule.onNodeWithTag("nav_tab_albums").assertIsDisplayed()
-        composeRule.onNodeWithTag("nav_tab_search").assertIsDisplayed()
-        composeRule.onNodeWithTag("nav_tab_create").assertIsDisplayed()
+        composeRule.onNodeWithTag("floating_nav_pill").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_photos").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_albums").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_search").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_create_fab").assertIsDisplayed()
     }
 
     @Test
@@ -206,7 +206,7 @@ class LuminaUiNavigationTest {
         composeRule.waitForIdle()
 
         // 1. Albums tab & verify all 6 pinned albums exist
-        composeRule.onNodeWithTag("nav_tab_albums").performClick()
+        composeRule.onNodeWithTag("nav_albums").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("pinned_album_pinned_recent").assertIsDisplayed()
         composeRule.onNodeWithTag("pinned_album_pinned_camera").assertIsDisplayed()
@@ -244,9 +244,9 @@ class LuminaUiNavigationTest {
         composeRule.onNodeWithTag("memories_back_btn").performClick()
         composeRule.waitForIdle()
 
-        // Open Private Locker, Cleanup, Backup Center
-        composeRule.onNodeWithTag("albums_screen_list").performScrollToNode(hasTestTag("more_private_locker"))
-        composeRule.onNodeWithTag("more_private_locker").performClick()
+        // Open unified Private Album, Cleanup, Backup Center
+        composeRule.onNodeWithTag("albums_screen_list").performScrollToNode(hasTestTag("more_private_album"))
+        composeRule.onNodeWithTag("more_private_album").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("vault_back_btn").performClick()
         composeRule.waitForIdle()
@@ -264,17 +264,21 @@ class LuminaUiNavigationTest {
         composeRule.waitForIdle()
 
         // 2. Search tab
-        composeRule.onNodeWithTag("nav_tab_search").performClick()
+        composeRule.onNodeWithTag("nav_search").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("universal_search_input").assertIsDisplayed()
 
-        // 3. Create tab
-        composeRule.onNodeWithTag("nav_tab_create").performClick()
+        // 3. Create bottom sheet -> More Tools (Create Studio)
+        composeRule.onNodeWithTag("nav_create_fab").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("create_option_more_tools").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("create_studio_list").assertIsDisplayed()
+        composeRule.onNodeWithTag("create_studio_back").performClick()
+        composeRule.waitForIdle()
 
         // 4. Return to Photos & open Settings
-        composeRule.onNodeWithTag("nav_tab_photos").performClick()
+        composeRule.onNodeWithTag("nav_photos").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag("topbar_settings_button").performClick()
         composeRule.waitForIdle()
